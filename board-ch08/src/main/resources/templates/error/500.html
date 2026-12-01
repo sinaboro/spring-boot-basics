@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<!-- 500 화면 (8장). 처리하지 못한 예외가 나면 Spring Boot 가 이 화면을 보여 준다.
+     자세한 원인(예외 내용)은 사용자에게 보여 주지 않고, 서버 콘솔(로그)에서 확인한다. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('서버 오류')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="center">
+    <h1>500 - 서버에 문제가 생겼습니다</h1>
+    <p class="muted">잠시 뒤에 다시 해 보세요. 계속되면 관리자에게 알려 주세요.</p>
+    <p><a class="button" th:href="@{/posts}">글 목록으로</a></p>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

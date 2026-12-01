@@ -1,0 +1,20 @@
+/* 4장 예제 화면의 모양. static 폴더의 파일은 주소 /css/style.css 로 그대로 내려간다 */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Malgun Gothic", sans-serif; color: #1f2937; background: #f5f6f8; }
+header { display: flex; justify-content: space-between; align-items: center; padding: 14px 28px; background: #6db33f; }
+header a { color: #fff; text-decoration: none; margin-left: 16px; }
+header .logo { font-weight: bold; font-size: 20px; margin-left: 0; }
+main { max-width: 760px; margin: 28px auto; padding: 24px 32px; background: #fff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+h1 { margin-top: 0; }
+table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+th, td { padding: 9px 10px; border-bottom: 1px solid #e5e7eb; text-align: left; }
+th { background: #f0f7ea; }
+a { color: #2f6f12; }
+.muted { color: #6b7280; }
+.card { padding: 12px 18px; border: 1px solid #d8e9cc; border-radius: 8px; background: #f8fcf5; }
+.error { color: #c0392b; font-weight: bold; }
+.inline-form { display: flex; gap: 8px; }
+.inline-form input { padding: 8px; border: 1px solid #cbd5e1; border-radius: 4px; }
+.inline-form input[type=text] { flex: 1; }
+button { padding: 8px 16px; border: 0; border-radius: 4px; background: #6db33f; color: #fff; cursor: pointer; }
+footer { text-align: center; color: #9ca3af; font-size: 13px; padding: 16px; }

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<!-- 모든 화면이 함께 쓰는 조각 (7장). 다른 화면에서 th:replace="~{fragments/layout :: 이름}" 으로 끼워 넣는다 -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' - Spring 게시판'">제목</title>
+    <link rel="stylesheet" th:href="@{/css/board.css}">
+</head>
+<body>
+
+<header th:fragment="header" class="top">
+    <a class="logo" th:href="@{/posts}">🌱 Spring 게시판</a>
+    <nav><a th:href="@{/posts}">글 목록</a><a th:href="@{/posts/new}">글쓰기</a></nav>
+</header>
+
+<!-- 알림 띠: 컨트롤러가 addFlashAttribute("message", ...) 로 남긴 글이 있을 때만 보인다 -->
+<div th:fragment="flash" th:if="${message}" class="flash" th:text="${message}">알림</div>
+
+<footer th:fragment="footer" class="bottom">Spring Boot 기초 과정 · 게시판 실습</footer>
+
+</body>
+</html>

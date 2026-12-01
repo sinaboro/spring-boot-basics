@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<!-- 403 화면 (10장). 권한이 없는 일(남의 글 고치기·지우기)을 하려고 하면 Spring Security 가 403 으로 응답하고,
+     Spring Boot 가 templates/error/403.html 을 찾아 보여 준다 -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('권한 없음')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="center">
+    <h1>403 - 권한이 없습니다</h1>
+    <p class="muted">글쓴이만 고치거나 지울 수 있습니다.</p>
+    <p><a class="button" th:href="@{/posts}">글 목록으로</a></p>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

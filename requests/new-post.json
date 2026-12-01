@@ -1,0 +1,5 @@
+{
+  "title": "API 로 쓴 글",
+  "content": "curl 로 보낸 JSON 이 글이 되었습니다.",
+  "author": "api"
+}

@@ -1,0 +1,11 @@
+# Gradle·IntelliJ
+build/
+.gradle/
+.idea/
+*.iml
+out/
+HELP.md
+# 도구
+__pycache__/
+*.pyc
+tools/out/_*

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<!-- 여러 화면이 함께 쓰는 조각(fragment) 모음 (4장). th:fragment 로 이름을 붙이고, 다른 화면에서 th:replace 로 끼워 넣는다 -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <title th:text="${title} + ' - 카페 메뉴'">제목</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">  <!-- @{...}: 앱의 주소를 만들어 준다 (static/css/style.css) -->
+</head>
+<body>
+<header th:fragment="header">
+    <a class="logo" th:href="@{/menus}">☕ 카페 메뉴</a>
+    <nav><a th:href="@{/menus}">메뉴 목록</a> <a th:href="@{/api/menus}">JSON 보기</a></nav>
+</header>
+<footer th:fragment="footer">Spring Boot 기초 · 4장 Thymeleaf 예제</footer>
+</body>
+</html>

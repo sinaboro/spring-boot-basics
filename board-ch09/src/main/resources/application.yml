@@ -1,0 +1,26 @@
+# 게시판 설정 (5장, 9장에서 springdoc 추가). 저장소 맨 위의 docker-compose.yml 로 띄운 PostgreSQL 에 접속한다.
+spring:
+  application:
+    name: board
+  datasource:
+    url: jdbc:postgresql://localhost:5435/board   # jdbc:postgresql://주소:포트/DB이름
+    username: board
+    password: board1234
+  jpa:
+    hibernate:
+      ddl-auto: update        # 엔티티 클래스를 보고 테이블을 만들거나 고친다 (연습용. 실제 서비스에서는 쓰지 않는다)
+    show-sql: true            # 실행하는 SQL 을 콘솔에 보여 준다 (공부할 때 켜 둔다)
+    properties:
+      hibernate:
+        format_sql: true      # SQL 을 줄을 나눠 보기 좋게
+    open-in-view: false       # DB 연결은 서비스 안에서만 쓴다 (화면에는 DTO 로 넘긴다 - 6장)
+
+server:
+  port: 8080
+  servlet:
+    session:
+      tracking-modes: cookie   # 로그인·알림용 세션 번호를 쿠키로만 (주소에 ;jsessionid= 가 붙지 않게)
+
+springdoc:
+  swagger-ui:
+    path: /docs              # API 문서 화면 주소 http://localhost:8080/docs (9장)

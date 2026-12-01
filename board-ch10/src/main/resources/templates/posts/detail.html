@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<!-- 글 읽기 (7장) -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${post.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <article class="post">
+        <h1 th:text="${post.title}">제목</h1>
+        <p class="meta">
+            <span th:text="${post.authorName}">홍길동</span> ·
+            <span th:text="${#temporals.format(post.createdAt, 'yyyy-MM-dd HH:mm')}">작성일</span> ·
+            조회 <span th:text="${post.viewCount}">0</span>
+            <!-- 고친 적이 있으면(작성 시각과 다르면) 고친 시각도 -->
+            <span th:if="${post.updatedAt != post.createdAt}"
+                  th:text="'· 고침 ' + ${#temporals.format(post.updatedAt, 'MM-dd HH:mm')}"></span>
+        </p>
+        <!-- th:text 는 < > 같은 글자를 그대로 글자로 보여 준다 (HTML 로 해석하지 않아 안전하다). 줄바꿈은 CSS(pre-line)로 -->
+        <div class="content" th:text="${post.content}">내용</div>
+    </article>
+
+    <div class="actions">
+        <a class="button light" th:href="@{/posts}">목록</a>
+        <!-- 10장: 로그인한 사람이 글쓴이일 때만 고치기·지우기 단추를 보여 준다 (서버에서도 한 번 더 검사한다) -->
+        <th:block th:if="${loginName == post.authorUsername}">
+            <a class="button" th:href="@{/posts/{id}/edit(id=${post.id})}">고치기</a>
+            <!-- 지우기는 POST 폼으로 보낸다. onsubmit 의 confirm 이 "정말?" 을 묻고, 취소하면 보내지 않는다 -->
+            <form th:action="@{/posts/{id}/delete(id=${post.id})}" method="post" onsubmit="return confirm('정말 지울까요?')">
+                <button type="submit" class="danger">지우기</button>
+            </form>
+        </th:block>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

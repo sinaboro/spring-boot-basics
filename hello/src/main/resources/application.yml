@@ -1,0 +1,10 @@
+# 애플리케이션 설정 (1·2장). 들여쓰기(빈칸 2칸)로 단계를 나눈다. 탭은 쓰지 않는다.
+spring:
+  application:
+    name: hello
+
+server:
+  port: 8080            # 내장 서버 포트 (바꾸면 주소도 http://localhost:바꾼번호)
+
+app:
+  report-title: 1반 성적 보고서   # ReportService 가 @Value 로 읽는 우리만의 설정값 (2장)

@@ -1,0 +1,42 @@
+/* 게시판 화면 모양 (7장). static 폴더의 파일은 주소 /css/board.css 로 그대로 내려간다 */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; color: #1f2937; background: #f4f6f3; }
+a { color: #2f6f12; text-decoration: none; }
+a:hover { text-decoration: underline; }
+.top { display: flex; justify-content: space-between; align-items: center; padding: 14px 32px; background: #6db33f; }
+.top a { color: #fff; margin-left: 18px; }
+.top .logo { font-size: 20px; font-weight: bold; margin-left: 0; }
+.top .user { color: #eaf6e0; margin-left: 18px; }
+.top form { display: inline; }
+.top button { background: transparent; border: 1px solid #eaf6e0; padding: 4px 10px; margin-left: 14px; }
+main { max-width: 900px; margin: 28px auto; padding: 26px 34px; background: #fff; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+h1 { margin: 0 0 14px; font-size: 24px; }
+.title-row { display: flex; align-items: baseline; gap: 14px; }
+.muted { color: #6b7280; }
+.flash { padding: 10px 14px; margin-bottom: 16px; border-radius: 6px; background: #e8f5de; color: #2f6f12; }
+.search { display: flex; gap: 8px; margin: 8px 0 14px; }
+.search input { flex: 1; }
+input[type=text], input[type=password], textarea { width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font: inherit; }
+table.list { width: 100%; border-collapse: collapse; }
+.list th, .list td { padding: 10px 8px; border-bottom: 1px solid #e5e7eb; text-align: left; }
+.list th { background: #f0f7ea; font-size: 14px; }
+.list .num { width: 60px; text-align: center; }
+.list .who { width: 90px; }
+.list .date { width: 150px; color: #6b7280; font-size: 14px; }
+.list .empty { text-align: center; color: #9ca3af; padding: 30px; }
+.pager { display: flex; justify-content: center; gap: 6px; margin: 18px 0 4px; }
+.pager a { padding: 4px 10px; border: 1px solid #d1d5db; border-radius: 4px; }
+.pager a.current { background: #6db33f; border-color: #6db33f; color: #fff; }
+.post .meta { color: #6b7280; font-size: 14px; border-bottom: 1px solid #e5e7eb; padding-bottom: 12px; }
+.post .content { white-space: pre-line; line-height: 1.7; min-height: 120px; padding: 8px 0 20px; }
+.form label { display: block; font-weight: bold; margin: 14px 0 6px; }
+.form .error { color: #c0392b; font-size: 14px; margin-top: 4px; }
+.form .invalid { border-color: #c0392b; background: #fff7f6; }
+.global-error { padding: 10px 14px; border-radius: 6px; background: #fdecea; color: #c0392b; margin-bottom: 12px; }
+.actions { display: flex; gap: 8px; justify-content: flex-end; align-items: center; margin-top: 18px; }
+.actions form { margin: 0; }
+button, .button { display: inline-block; padding: 9px 18px; border: 0; border-radius: 6px; background: #6db33f; color: #fff; font: inherit; cursor: pointer; }
+.button.light { background: #eef2f7; color: #374151; }
+button.danger { background: #d9534f; }
+.bottom { text-align: center; color: #9ca3af; font-size: 13px; padding: 10px 0 30px; }
+.center { text-align: center; }

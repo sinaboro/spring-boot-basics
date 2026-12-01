@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<!-- 404 화면 (8장).
+     1) GlobalExceptionHandler 가 PostNotFoundException 을 받아 이 화면을 보여 준다 (message 있음)
+     2) 없는 주소(/abc)로 오면 Spring Boot 가 templates/error/404.html 을 알아서 찾아 보여 준다 (message 없음) -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('찾을 수 없음')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="center">
+    <h1>404 - 찾을 수 없습니다</h1>
+    <!-- ?: (엘비스 연산자) - 앞의 값이 없으면 뒤의 값 -->
+    <p class="muted" th:text="${message} ?: '요청한 주소의 페이지가 없습니다.'">설명</p>
+    <p><a class="button" th:href="@{/posts}">글 목록으로</a></p>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

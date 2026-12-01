@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<!-- 메뉴 목록 화면 (4장). xmlns:th 를 적어 두면 IntelliJ 가 th: 속성을 알아보고 자동 완성해 준다 -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('메뉴 목록')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main>
+    <h1>메뉴 목록</h1>
+    <!-- th:text: 태그 안의 글을 값으로 바꾼다. ${#lists.size(...)} 는 Thymeleaf 가 주는 도움 기능 -->
+    <p class="muted">모두 <b th:text="${#lists.size(menus)}">0</b>개</p>
+
+    <table>
+        <thead><tr><th>번호</th><th>이름</th><th>가격</th></tr></thead>
+        <tbody>
+        <!-- th:each: 목록의 원소 수만큼 이 <tr> 을 되풀이한다. menu 에 하나씩 들어온다 -->
+        <tr th:each="menu : ${menus}">
+            <td th:text="${menu.id}">1</td>
+            <!-- @{/menus/{id}(id=${menu.id})} → /menus/1 처럼 주소 안의 {id} 를 채운다 -->
+            <td><a th:href="@{/menus/{id}(id=${menu.id})}" th:text="${menu.name}">아메리카노</a></td>
+            <!-- #numbers.formatInteger: 3000 → 3,000 처럼 세 자리마다 쉼표 -->
+            <td th:text="${#numbers.formatInteger(menu.price, 1, 'COMMA')} + '원'">3,000원</td>
+        </tr>
+        </tbody>
+    </table>
+    <!-- th:if: 조건이 참일 때만 이 태그를 그린다 -->
+    <p th:if="${#lists.isEmpty(menus)}">등록된 메뉴가 없습니다.</p>
+
+    <h2>새 메뉴 등록</h2>
+    <!-- method="post" → MenuPageController 의 @PostMapping("/menus") 로 간다. 입력 칸의 name 이 @RequestParam 이름 -->
+    <form th:action="@{/menus}" method="post" class="inline-form">
+        <input type="text" name="name" placeholder="이름 (예: 카푸치노)" required>
+        <input type="number" name="price" placeholder="가격" min="0" step="100" required>
+        <button type="submit">등록</button>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

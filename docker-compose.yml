@@ -1,0 +1,22 @@
+# 게시판 실습용 PostgreSQL (5장부터). 저장소 맨 위 폴더에서:
+#   docker compose up -d      켜기 (-d: 뒤에서 실행)
+#   docker compose down       끄기 (데이터는 볼륨에 남는다)
+#   docker compose down -v    끄고 데이터까지 지우기 (-v: 볼륨 삭제. 10장 시작 전에 한 번 한다)
+name: spring-boot-basics          # 프로젝트 이름. 다른 교안의 DB 컨테이너와 섞이지 않게 정해 둔다
+
+services:
+  db:
+    image: postgres:18
+    container_name: spring-basic-db
+    environment:
+      POSTGRES_DB: board          # 처음 켤 때 만들 데이터베이스 이름
+      POSTGRES_USER: board        # 접속 사용자
+      POSTGRES_PASSWORD: board1234
+      TZ: Asia/Seoul
+    ports:
+      - "5435:5432"               # 내 PC 5435 번 → 컨테이너 5432 번 (다른 PostgreSQL 과 겹치지 않게 5435)
+    volumes:
+      - board-data:/var/lib/postgresql   # 컨테이너를 지워도 데이터가 남도록 볼륨에 저장
+
+volumes:
+  board-data:

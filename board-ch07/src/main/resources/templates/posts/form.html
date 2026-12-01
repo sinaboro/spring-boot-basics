@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<!-- 글쓰기·고치기 화면 (7장). postId 가 있으면 고치기, 없으면 글쓰기 -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${postId} ? '글 고치기' : '글쓰기')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main>
+    <h1 th:text="${postId} ? '글 고치기' : '글쓰기'">글쓰기</h1>
+
+    <!-- th:object: 이 폼과 짝이 되는 객체 (컨트롤러가 넣어 준 postForm)
+         th:field="*{title}": 그 객체의 title 과 연결 → name="title", id="title", value="지금 값" 을 만들어 준다 -->
+    <form th:action="${postId} ? @{/posts/{id}/edit(id=${postId})} : @{/posts}" th:object="${postForm}" method="post" class="form">
+        <label for="title">제목</label>
+        <input type="text" th:field="*{title}" placeholder="제목을 쓰세요">
+
+        <label for="author">글쓴이</label>
+        <!-- 고칠 때는 글쓴이를 바꾸지 못하게 readonly -->
+        <input type="text" th:field="*{author}" th:readonly="${postId != null}" placeholder="이름">
+
+        <label for="content">내용</label>
+        <textarea th:field="*{content}" rows="10" placeholder="내용을 쓰세요"></textarea>
+
+        <div class="actions">
+            <a class="button light" th:href="${postId} ? @{/posts/{id}(id=${postId})} : @{/posts}">취소</a>
+            <button type="submit" th:text="${postId} ? '고치기' : '등록'">등록</button>
+        </div>
+    </form>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

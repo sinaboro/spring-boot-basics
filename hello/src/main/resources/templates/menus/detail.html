@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<!-- 메뉴 한 개 화면 (4장). 메뉴가 없으면(null) 안내 글을 보여 준다 -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('메뉴 보기')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main>
+    <!-- th:if / th:unless: 조건이 참일 때 / 거짓일 때만 그린다 -->
+    <div th:if="${menu != null}" class="card">
+        <h1 th:text="${menu.name}">아메리카노</h1>
+        <p>가격: <b th:text="${#numbers.formatInteger(menu.price, 1, 'COMMA')} + '원'">3,000원</b></p>
+        <!-- 삼항 연산: 조건 ? 참일 때 : 거짓일 때 -->
+        <p th:text="${menu.price >= 4000} ? '조금 비싼 메뉴예요' : '부담 없는 메뉴예요'">설명</p>
+    </div>
+    <p th:unless="${menu != null}" class="error">그런 메뉴가 없습니다.</p>
+
+    <p><a th:href="@{/menus}">← 목록으로</a></p>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

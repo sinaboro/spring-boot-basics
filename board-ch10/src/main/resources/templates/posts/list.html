@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<!-- 글 목록 (7장): 검색, 표, 쪽 번호 -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('글 목록')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="title-row">
+        <h1>글 목록</h1>
+        <!-- page.totalElements: 전체 글 수 (Page 객체가 알려 준다) -->
+        <span class="muted">전체 <b th:text="${page.totalElements}">0</b>개</span>
+    </div>
+
+    <!-- 검색: GET 으로 보내므로 주소가 /posts?keyword=검색어 가 된다 -->
+    <form th:action="@{/posts}" method="get" class="search">
+        <input type="text" name="keyword" th:value="${keyword}" placeholder="제목으로 찾기">
+        <button type="submit">찾기</button>
+    </form>
+
+    <table class="list">
+        <thead><tr><th class="num">번호</th><th>제목</th><th class="who">글쓴이</th><th class="num">조회</th><th class="date">작성일</th></tr></thead>
+        <tbody>
+        <!-- page.content: 이번 쪽의 글들 (List<PostResponse>) -->
+        <tr th:each="post : ${page.content}">
+            <td class="num" th:text="${post.id}">1</td>
+            <td><a th:href="@{/posts/{id}(id=${post.id})}" th:text="${post.title}">제목</a></td>
+            <td class="who" th:text="${post.authorName}">홍길동</td>
+            <td class="num" th:text="${post.viewCount}">0</td>
+            <!-- #temporals.format: 날짜를 원하는 모양의 글자로 -->
+            <td class="date" th:text="${#temporals.format(post.createdAt, 'yyyy-MM-dd HH:mm')}">2026-12-01</td>
+        </tr>
+        <tr th:if="${page.empty}"><td colspan="5" class="empty">글이 없습니다.</td></tr>
+        </tbody>
+    </table>
+
+    <!-- 쪽 번호. page.number 는 0 부터 시작하므로 화면에는 +1 해서 보여 준다 -->
+    <nav class="pager" th:if="${page.totalPages > 1}">
+        <a th:if="${page.hasPrevious()}" th:href="@{/posts(page=${page.number - 1}, keyword=${keyword})}">‹ 이전</a>
+        <a th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}"
+           th:href="@{/posts(page=${i}, keyword=${keyword})}" th:text="${i + 1}"
+           th:classappend="${i == page.number} ? 'current'">1</a>
+        <a th:if="${page.hasNext()}" th:href="@{/posts(page=${page.number + 1}, keyword=${keyword})}">다음 ›</a>
+    </nav>
+
+    <p class="actions"><a class="button" th:href="@{/posts/new}">글쓰기</a></p>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

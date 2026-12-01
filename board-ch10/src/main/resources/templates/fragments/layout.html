@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<!-- 모든 화면이 함께 쓰는 조각 (7장, 10장에서 로그인 상태 추가). 다른 화면에서 th:replace="~{fragments/layout :: 이름}" 으로 끼워 넣는다 -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' - Spring 게시판'">제목</title>
+    <link rel="stylesheet" th:href="@{/css/board.css}">
+</head>
+<body>
+
+<header th:fragment="header" class="top">
+    <a class="logo" th:href="@{/posts}">🌱 Spring 게시판</a>
+    <nav>
+        <a th:href="@{/posts}">글 목록</a><a th:href="@{/posts/new}">글쓰기</a>
+        <!-- loginName: LoginUserAdvice 가 모든 화면에 넣어 주는 로그인 아이디 (10장) -->
+        <th:block th:if="${loginName == null}">
+            <a th:href="@{/login}">로그인</a><a th:href="@{/signup}">회원 가입</a>
+        </th:block>
+        <th:block th:if="${loginName != null}">
+            <span class="user" th:text="${loginName} + ' 님'">hong 님</span>
+            <!-- 로그아웃은 POST 로 보낸다. th:action 폼에는 Thymeleaf 가 CSRF 값을 자동으로 넣어 준다 -->
+            <form th:action="@{/logout}" method="post"><button type="submit">로그아웃</button></form>
+        </th:block>
+    </nav>
+</header>
+
+<!-- 알림 띠: 컨트롤러가 addFlashAttribute("message", ...) 로 남긴 글이 있을 때만 보인다 -->
+<div th:fragment="flash" th:if="${message}" class="flash" th:text="${message}">알림</div>
+
+<footer th:fragment="footer" class="bottom">Spring Boot 기초 과정 · 게시판 실습</footer>
+
+</body>
+</html>
