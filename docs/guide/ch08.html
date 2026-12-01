@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>8장. 입력 검증과 오류 화면 - Spring Boot 기초</title>
+<meta name="description" content="Java 기초 문법을 배운 학생이  Spring Boot 로 웹 서비스를 처음 만들어 보는 40시간(5일) 과정 의 교안과 실습 코드입니다. 작은 예제로 스프링의 원리(빈·의존성 주입·MVC)를 익힌 뒤,  회원 가입·로그인이 되는 게시판 을 완성합니다. 코드 편집·실행은  IntelliJ IDEA , 데이터베이스는 Docker 로 띄운  PostgreSQL  을 씁니다.">
+<meta property="og:title" content="8장. 입력 검증과 오류 화면 - Spring Boot 기초"><meta property="og:description" content="Java 기초 문법을 배운 학생이  Spring Boot 로 웹 서비스를 처음 만들어 보는 40시간(5일) 과정 의 교안과 실습 코드입니다. 작은 예제로 스프링의 원리(빈·의존성 주입·MVC)를 익힌 뒤,  회원 가입·로그인이 되는 게시판 을 완성합니다. 코드 편집·실행은  IntelliJ IDEA , 데이터베이스는 Docker 로 띄운  PostgreSQL  을 씁니다.">
+<meta property="og:image" content="https://sinaboro.github.io/spring-boot-basics/images/b10_detail_owner.png"><meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Crect%20width%3D%2724%27%20height%3D%2724%27%20rx%3D%275%27%20fill%3D%27%236db33f%27/%3E%3Ctext%20x%3D%2712%27%20y%3D%2717%27%20font-size%3D%2712%27%20text-anchor%3D%27middle%27%20fill%3D%27white%27%20font-family%3D%27monospace%27%20font-weight%3D%27bold%27%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
+<script>
+if(/KAKAOTALK/i.test(navigator.userAgent)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);}
+</script>
+<style>
+:root{--ink:#1f2328;--sub:#59636e;--line:#e3e6ea;--bg:#f7f8fa;--card:#fff;--navy:#1f2a37;--acc:#6db33f;--acc2:#3d7d1e;
+--note:#fff7e8;--noteline:#e8890c;--code:#f3f5f7;--out:#fbfbf3;--link:#0969da}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e6edf3;--sub:#9da7b3;--line:#30363d;--bg:#0f141a;
+--card:#161b22;--navy:#0b1017;--note:#2a2312;--noteline:#c77a12;--code:#1b222b;--out:#1d1f16;--link:#58a6ff;--acc2:#6db33f}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+a{color:var(--link)}img{max-width:100%;height:auto}
+header.top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:5}
+header.top .in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;gap:10px;align-items:center}
+header.top a{color:#fff;text-decoration:none}.logo{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.logo b{color:var(--acc)}
+header.top .sp{flex:1}header.top .btn{font-size:14px;border:1px solid #ffffff55;border-radius:8px;padding:4px 10px;white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.doc{display:grid;grid-template-columns:250px minmax(0,1fr);gap:32px;padding:24px 16px 60px;max-width:1180px;margin:0 auto}
+.side{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px}
+.side a{display:block;padding:5px 10px;border-radius:6px;color:var(--ink);text-decoration:none;line-height:1.45}
+.side a.on{background:var(--acc);color:#fff;font-weight:700}.side a:hover:not(.on){background:var(--line)}
+.side .pdf{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+article{min-width:0}
+article h1{font-size:28px;line-height:1.35;margin:0 0 20px;padding-bottom:12px;border-bottom:4px solid var(--acc)}
+article h2{font-size:22px;margin:40px 0 12px;padding-left:10px;border-left:5px solid var(--acc2)}
+article h3{font-size:18px;margin:28px 0 8px}
+figure{margin:18px 0;text-align:center}.heroimg img{max-width:760px;width:100%}figure img{border:1px solid var(--line);border-radius:8px;background:#fff}
+figcaption{font-size:13px;color:var(--sub);margin-top:6px}
+.tbl{overflow-x:auto;margin:14px 0}table{border-collapse:collapse;width:100%;font-size:15px}
+th{background:var(--navy);color:#fff;text-align:left}th,td{padding:7px 10px;border:1px solid var(--line);vertical-align:top}
+blockquote.note{margin:16px 0;padding:10px 16px;background:var(--note);border-left:5px solid var(--noteline);border-radius:6px}
+blockquote.note p{margin:6px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-family:Consolas,"D2Coding",monospace;font-size:.92em}
+p.where{margin:18px 0 -8px;font-size:14px;color:var(--sub)}p.where b{color:#1d5fa8;margin-right:6px}
+.file,.out{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:18px 0 -6px;padding:6px 12px;
+background:var(--navy);color:#dfe6ee;border-radius:8px 8px 0 0;font:13px Consolas,"Malgun Gothic",monospace}
+.out{background:#6b6b4e;color:#fff;width:max-content}
+.file a{color:var(--acc);font-family:inherit;white-space:nowrap}.file span{overflow-wrap:anywhere}
+.file+pre,.out+pre{border-top-left-radius:0;margin-top:6px}.file+pre{border-top-right-radius:0}
+.out+pre{background:var(--out)}
+pre{position:relative;background:var(--code);padding:34px 14px 12px;border-radius:8px;overflow-x:auto;border:1px solid var(--line)}
+pre{line-height:1.55}pre code{display:block;background:none;padding:0;font-size:14px;line-height:1.55}
+pre code.hljs{padding:0!important;background:none!important}
+.copy{position:absolute;top:6px;right:6px;font-size:12px;padding:3px 9px;border-radius:6px;border:1px solid var(--line);
+background:var(--card);color:var(--ink);cursor:pointer;opacity:.85}.copy:hover{opacity:1}.copy.ok{background:#2da44e;color:#fff;border-color:#2da44e}
+.pager{display:flex;gap:12px;justify-content:space-between;margin-top:48px;padding-top:20px;border-top:1px solid var(--line)}
+.pager a{flex:1;padding:12px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);background:var(--card)}
+.pager a small{display:block;color:var(--sub)}.pager .next{text-align:right}
+select.jump{display:none;width:100%;font-size:16px;padding:8px;margin-bottom:12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+@media (max-width:860px){.doc{display:block;padding-top:16px}.side{display:none}select.jump{display:block}article h1{font-size:23px}
+header.top .hide-s{display:none}}
+.hero{background:var(--navy);color:#fff;padding:44px 0 36px}
+.hero h1{font-size:38px;margin:0 0 10px;line-height:1.25}.hero h1 b{color:var(--acc)}
+.hero p{margin:6px 0;color:#c9d4e0;max-width:780px}.hero p strong{color:#fff}.hero .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.cta a{padding:11px 18px;border-radius:10px;text-decoration:none;font-weight:700}
+.cta .main{background:var(--acc);color:#fff}.cta .sub{border:1px solid #ffffff66;color:#fff}
+section{padding:36px 0 8px}section h2{font-size:24px;margin:0 0 6px}section .lead{color:var(--sub);margin:0 0 18px}
+.toc{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
+.toc a{display:flex;gap:12px;align-items:center;padding:8px;border-radius:10px;text-decoration:none;color:var(--ink);
+background:var(--card);border:1px solid var(--line)}
+.toc a:hover{border-color:var(--acc)}
+.toc img{width:96px;height:58px;object-fit:cover;object-position:left top;border:1px solid var(--line);border-radius:6px;background:#fff;flex:none}
+.toc .noimg{width:96px;height:58px;border-radius:6px;background:var(--code);flex:none}
+.dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.dl a{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;text-decoration:none;color:var(--ink)}
+.dl a:hover{border-color:var(--acc)}.dl b{font-family:Consolas,monospace}.dl small{display:block;color:var(--sub)}
+footer{padding:40px 0 50px;color:var(--sub);font-size:14px;text-align:center}
+@media (max-width:600px){.hero h1{font-size:28px}.toc{grid-template-columns:1fr}}
+</style></head><body>
+<header class="top"><div class="in">
+<a class="logo" href="../index.html"><b>Spring Boot</b> 기초</a><span class="sp"></span>
+<a class="btn hide-s" href="../guide/ch00.html">처음부터</a>
+<a class="btn" href="../index.html#chapters">목차</a>
+<a class="btn" href="../SpringBoot_%EA%B8%B0%EC%B4%88_%ED%95%99%EC%8A%B5%EA%B5%90%EC%95%88.pdf" target="_blank">PDF</a>
+<a class="btn" href="https://github.com/sinaboro/spring-boot-basics" target="_blank">GitHub</a>
+</div></header>
+<div class="doc">
+<nav class="side"><a href="ch00.html">0장 과정 안내와 실습 준비</a><a href="ch01.html">1장 Spring Boot 시작하기</a><a href="ch02.html">2장 스프링의 핵심 - 빈과 의존성 주입</a><a href="ch03.html">3장 요청과 응답 - REST API 기초</a><a href="ch04.html">4장 Thymeleaf 로 화면 만들기</a><a href="ch05.html">5장 데이터베이스와 JPA</a><a href="ch06.html">6장 계층 나누기 - 컨트롤러, 서비스, 저장소</a><a href="ch07.html">7장 프로젝트 1 - 게시판 CRUD 화면</a><a href="ch08.html" class=on>8장 입력 검증과 오류 화면</a><a href="ch09.html">9장 REST API 와 테스트</a><a href="ch10.html">10장 로그인과 권한 - Spring Security</a><a href="appA.html">부록 A 오류 해결</a><a href="appB.html">부록 B 어노테이션 한눈에 보기</a><a href="appC.html">부록 C 용어 풀이</a><a href="appD.html">부록 D 확인 문제와 실습 풀이</a><div class="pdf"><a href="../SpringBoot_%EA%B8%B0%EC%B4%88_%ED%95%99%EC%8A%B5%EA%B5%90%EC%95%88.pdf" target="_blank">📕 PDF 교안 (인쇄용)</a></div></nav>
+<article>
+<select class="jump" onchange="location.href=this.value" aria-label="장 이동"><option value="ch00.html">0장 과정 안내와 실습 준비</option><option value="ch01.html">1장 Spring Boot 시작하기</option><option value="ch02.html">2장 스프링의 핵심 - 빈과 의존성 주입</option><option value="ch03.html">3장 요청과 응답 - REST API 기초</option><option value="ch04.html">4장 Thymeleaf 로 화면 만들기</option><option value="ch05.html">5장 데이터베이스와 JPA</option><option value="ch06.html">6장 계층 나누기 - 컨트롤러, 서비스, 저장소</option><option value="ch07.html">7장 프로젝트 1 - 게시판 CRUD 화면</option><option value="ch08.html" selected>8장 입력 검증과 오류 화면</option><option value="ch09.html">9장 REST API 와 테스트</option><option value="ch10.html">10장 로그인과 권한 - Spring Security</option><option value="appA.html">부록 A 오류 해결</option><option value="appB.html">부록 B 어노테이션 한눈에 보기</option><option value="appC.html">부록 C 용어 풀이</option><option value="appD.html">부록 D 확인 문제와 실습 풀이</option></select>
+<h1 id="8장-입력-검증과-오류-화면">8장. 입력 검증과 오류 화면</h1>
+<h2 id="학습-목표">학습 목표</h2>
+<ul>
+<li>Bean Validation 어노테이션(<code>@NotBlank</code> <code>@Size</code> ...)으로 입력 규칙을 정한다.</li>
+<li><code>@Valid</code> 와 <code>BindingResult</code> 로 검증하고, 실패하면 입력 화면을 오류 메시지와 함께 다시 보여 준다.</li>
+<li><code>@ControllerAdvice</code> 로 예외를 한곳에서 처리하고 404 화면을 보여 준다.</li>
+<li><code>templates/error/</code> 의 오류 화면이 언제 쓰이는지 안다.</li>
+</ul>
+<p>이 장의 완성본은 <code>board-ch08</code> 이다. 7장의 프로젝트에 이어서 고쳐 나가자.</p>
+<h2 id="8-1-왜-서버에서-검증하나">8-1. 왜 서버에서 검증하나</h2>
+<p>7장의 폼은 제목을 비워도 저장된다. HTML 의 <code>required</code> 속성을 붙이면 브라우저가 막아 주지만, <strong>브라우저 검사는 쉽게 건너뛸 수 있다.</strong> curl 로 요청을 직접 보내거나, 개발자 도구로 <code>required</code> 를 지우면 그만이다. 그래서 <strong>검증은 반드시 서버에서</strong> 한다. 브라우저 검사는 사용자 편의를 위한 덤이다.</p>
+<h2 id="8-2-검증-규칙-붙이기">8-2. 검증 규칙 붙이기</h2>
+<p><code>spring-boot-starter-validation</code> 이 이미 들어 있다 (5-1). <code>PostForm</code> 의 필드에 규칙을 붙인다.</p>
+<div class="file"><span>📄 board-ch08/src/main/java/com/example/board/post/PostForm.java</span><a href="https://github.com/sinaboro/spring-boot-basics/blob/main/board-ch08/src/main/java/com/example/board/post/PostForm.java" target="_blank">GitHub 에서 보기</a></div>
+
+<pre><code class="language-java">package com.example.board.post;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+/**
+ * 글쓰기·글 고치기 화면의 입력 칸과 짝이 되는 DTO (6·7장) + 입력 검증 규칙 (8장).
+ * 필드 위의 검증 어노테이션은 컨트롤러에서 @Valid 를 붙였을 때 검사된다.
+ * 규칙을 어기면 message 의 글이 BindingResult 에 담겨 화면의 th:errors 로 보인다.
+ */
+public class PostForm {
+
+    @NotBlank(message = &quot;제목을 쓰세요.&quot;)                     // null, &quot;&quot;, &quot;   &quot; 모두 안 된다
+    @Size(max = 100, message = &quot;제목은 100자까지 쓸 수 있습니다.&quot;)
+    private String title;
+
+    @NotBlank(message = &quot;내용을 쓰세요.&quot;)
+    @Size(max = 4000, message = &quot;내용은 4000자까지 쓸 수 있습니다.&quot;)
+    private String content;
+
+    @NotBlank(message = &quot;글쓴이를 쓰세요.&quot;)
+    @Size(max = 30, message = &quot;글쓴이는 30자까지 쓸 수 있습니다.&quot;)
+    private String author;
+
+    public PostForm() {
+    }
+
+    public PostForm(String title, String content, String author) {
+        this.title = title;
+        this.content = content;
+        this.author = author;
+    }
+
+    public String getTitle() { return title; }
+    public void setTitle(String title) { this.title = title; }
+    public String getContent() { return content; }
+    public void setContent(String content) { this.content = content; }
+    public String getAuthor() { return author; }
+    public void setAuthor(String author) { this.author = author; }
+}
+</code></pre>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>어노테이션</th>
+<th>규칙</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@NotNull</code></td>
+<td><code>null</code> 이 아니어야</td>
+</tr>
+<tr>
+<td><code>@NotEmpty</code></td>
+<td><code>null</code>, <code>""</code> 가 아니어야</td>
+</tr>
+<tr>
+<td><code>@NotBlank</code></td>
+<td><code>null</code>, <code>""</code>, 빈칸만 있는 글 <code>"   "</code> 이 아니어야 (글자 입력에 가장 많이 쓴다)</td>
+</tr>
+<tr>
+<td><code>@Size(min, max)</code></td>
+<td>글자 수 / 목록 크기</td>
+</tr>
+<tr>
+<td><code>@Min</code>, <code>@Max</code></td>
+<td>숫자 범위</td>
+</tr>
+<tr>
+<td><code>@Email</code></td>
+<td>이메일 모양</td>
+</tr>
+<tr>
+<td><code>@Pattern(regexp)</code></td>
+<td>정규 표현식에 맞아야 (10장 아이디)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8-3-valid-와-bindingresult">8-3. @Valid 와 BindingResult</h2>
+<p>규칙을 붙이기만 해서는 검사하지 않는다. 컨트롤러에서 <strong><code>@Valid</code></strong> 를 붙여야 검사한다.</p>
+<div class="file"><span>📄 board-ch08/src/main/java/com/example/board/post/PostController.java</span><a href="https://github.com/sinaboro/spring-boot-basics/blob/main/board-ch08/src/main/java/com/example/board/post/PostController.java" target="_blank">GitHub 에서 보기</a></div>
+
+<pre><code class="language-java">package com.example.board.post;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import jakarta.validation.Valid;
+
+/**
+ * 게시판 화면 컨트롤러 (7장) + 입력 검증 (8장).
+ *   GET  /posts                 목록 (?page=0&amp;keyword=스프링)
+ *   GET  /posts/{id}            읽기
+ *   GET  /posts/new             글쓰기 화면       POST /posts              등록
+ *   GET  /posts/{id}/edit       고치기 화면       POST /posts/{id}/edit    고치기
+ *   POST /posts/{id}/delete     지우기
+ * HTML 폼은 GET 과 POST 만 보낼 수 있어서 고치기·지우기도 POST 로 받는다. (REST API 는 9장에서 PUT·DELETE)
+ */
+@Controller
+public class PostController {
+
+    private final PostService postService;
+
+    public PostController(PostService postService) {
+        this.postService = postService;
+    }
+
+    @GetMapping(&quot;/&quot;)
+    public String home() {
+        return &quot;redirect:/posts&quot;;
+    }
+
+    // Pageable: ?page=번호&amp;size=개수&amp;sort=열,방향 을 받아 준다. 값이 없으면 @PageableDefault (10개씩, 번호 큰 것부터)
+    @GetMapping(&quot;/posts&quot;)
+    public String list(@RequestParam(required = false) String keyword,
+                       @PageableDefault(size = 10, sort = &quot;id&quot;, direction = Sort.Direction.DESC) Pageable pageable,
+                       Model model) {
+        Page&lt;PostResponse&gt; page = postService.list(keyword, pageable);
+        model.addAttribute(&quot;page&quot;, page);       // 글 목록 + 전체 개수 + 지금 쪽 번호 ...
+        model.addAttribute(&quot;keyword&quot;, keyword);
+        return &quot;posts/list&quot;;
+    }
+
+    @GetMapping(&quot;/posts/{id}&quot;)
+    public String detail(@PathVariable Long id, Model model) {
+        model.addAttribute(&quot;post&quot;, postService.read(id));
+        return &quot;posts/detail&quot;;
+    }
+
+    @GetMapping(&quot;/posts/new&quot;)
+    public String newForm(Model model) {
+        model.addAttribute(&quot;postForm&quot;, new PostForm());   // 빈 폼 객체 (th:object 에 연결)
+        return &quot;posts/form&quot;;
+    }
+
+    // @ModelAttribute: 폼에서 보낸 title=..&amp;content=..&amp;author=.. 를 PostForm 객체에 채워 준다
+    // @Valid: 채운 뒤 PostForm 의 검증 규칙(@NotBlank ...)을 검사한다
+    // BindingResult: 검사 결과. 반드시 @Valid 객체 &quot;바로 뒤&quot; 에 둔다 (없으면 검증 실패 때 400 오류 화면이 나간다)
+    @PostMapping(&quot;/posts&quot;)
+    public String create(@Valid @ModelAttribute PostForm postForm, BindingResult bindingResult,
+                         RedirectAttributes redirect) {
+        if (bindingResult.hasErrors()) {
+            return &quot;posts/form&quot;;   // 저장하지 않고 입력 화면을 다시 보여 준다 (쓴 글과 오류 메시지가 그대로 남는다)
+        }
+        Long id = postService.create(postForm);
+        redirect.addFlashAttribute(&quot;message&quot;, &quot;글을 등록했습니다.&quot;);   // 다음 화면에서 한 번만 보이는 알림
+        return &quot;redirect:/posts/&quot; + id;   // PRG: 저장(POST) 뒤 읽기 화면으로 이동(Redirect)해서 보여 준다(GET)
+    }
+
+    @GetMapping(&quot;/posts/{id}/edit&quot;)
+    public String editForm(@PathVariable Long id, Model model) {
+        model.addAttribute(&quot;postId&quot;, id);
+        model.addAttribute(&quot;postForm&quot;, postService.getForm(id));
+        return &quot;posts/form&quot;;   // 글쓰기와 같은 화면을 함께 쓴다 (postId 가 있으면 고치기)
+    }
+
+    @PostMapping(&quot;/posts/{id}/edit&quot;)
+    public String edit(@PathVariable Long id, @Valid @ModelAttribute PostForm postForm, BindingResult bindingResult,
+                       Model model, RedirectAttributes redirect) {
+        if (bindingResult.hasErrors()) {
+            model.addAttribute(&quot;postId&quot;, id);   // 고치기 화면임을 알려 준다
+            return &quot;posts/form&quot;;
+        }
+        postService.update(id, postForm);
+        redirect.addFlashAttribute(&quot;message&quot;, &quot;글을 고쳤습니다.&quot;);
+        return &quot;redirect:/posts/&quot; + id;
+    }
+
+    @PostMapping(&quot;/posts/{id}/delete&quot;)
+    public String delete(@PathVariable Long id, RedirectAttributes redirect) {
+        postService.delete(id);
+        redirect.addFlashAttribute(&quot;message&quot;, id + &quot;번 글을 지웠습니다.&quot;);
+        return &quot;redirect:/posts&quot;;
+    }
+}
+</code></pre>
+<ul>
+<li><code>@Valid @ModelAttribute PostForm postForm</code> - 폼 값을 채운 뒤 규칙을 검사한다.</li>
+<li><strong><code>BindingResult bindingResult</code></strong> - 검사 결과. <strong>반드시 <code>@Valid</code> 매개변수 바로 뒤</strong>에 둔다. 이것이 있으면 검증에 실패해도 메서드가 실행되고, <code>hasErrors()</code> 로 실패를 알 수 있다.</li>
+<li>실패하면 저장하지 않고 <code>"posts/form"</code> 을 다시 돌려준다. <code>postForm</code> 은 이미 모델에 들어 있으므로 사용자가 쓴 글이 그대로 남는다.</li>
+</ul>
+<blockquote class="note">
+<p><code>BindingResult</code> 를 빼먹으면 검증에 실패할 때 메서드가 실행되지도 않고 400 오류 화면이 나간다.</p>
+</blockquote>
+<h2 id="8-4-화면에-오류-보여-주기">8-4. 화면에 오류 보여 주기</h2>
+<div class="file"><span>📄 board-ch08/src/main/resources/templates/posts/form.html</span><a href="https://github.com/sinaboro/spring-boot-basics/blob/main/board-ch08/src/main/resources/templates/posts/form.html" target="_blank">GitHub 에서 보기</a></div>
+
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;!-- 글쓰기·고치기 화면 (7장) + 검증 오류 표시 (8장). postId 가 있으면 고치기, 없으면 글쓰기 --&gt;
+&lt;html xmlns:th=&quot;http://www.thymeleaf.org&quot;&gt;
+&lt;head th:replace=&quot;~{fragments/layout :: head(${postId} ? '글 고치기' : '글쓰기')}&quot;&gt;&lt;/head&gt;
+&lt;body&gt;
+&lt;header th:replace=&quot;~{fragments/layout :: header}&quot;&gt;&lt;/header&gt;
+&lt;main&gt;
+    &lt;h1 th:text=&quot;${postId} ? '글 고치기' : '글쓰기'&quot;&gt;글쓰기&lt;/h1&gt;
+
+    &lt;!-- th:object: 이 폼과 짝이 되는 객체 (컨트롤러가 넣어 준 postForm)
+         th:field=&quot;*{title}&quot;: 그 객체의 title 과 연결 → name=&quot;title&quot;, id=&quot;title&quot;, value=&quot;지금 값&quot; 을 만들어 준다 --&gt;
+    &lt;form th:action=&quot;${postId} ? @{/posts/{id}/edit(id=${postId})} : @{/posts}&quot; th:object=&quot;${postForm}&quot; method=&quot;post&quot; class=&quot;form&quot;&gt;
+        &lt;label for=&quot;title&quot;&gt;제목&lt;/label&gt;
+        &lt;!-- th:errorclass: 이 칸에 오류가 있으면 class 에 invalid 를 더한다 (빨간 테두리) --&gt;
+        &lt;input type=&quot;text&quot; th:field=&quot;*{title}&quot; th:errorclass=&quot;invalid&quot; placeholder=&quot;제목을 쓰세요&quot;&gt;
+        &lt;!-- th:errors: 이 칸의 오류 메시지 (PostForm 의 message). 오류가 없으면 th:if 때문에 그리지 않는다 --&gt;
+        &lt;p class=&quot;error&quot; th:if=&quot;${#fields.hasErrors('title')}&quot; th:errors=&quot;*{title}&quot;&gt;제목 오류&lt;/p&gt;
+
+        &lt;label for=&quot;author&quot;&gt;글쓴이&lt;/label&gt;
+        &lt;!-- 고칠 때는 글쓴이를 바꾸지 못하게 readonly --&gt;
+        &lt;input type=&quot;text&quot; th:field=&quot;*{author}&quot; th:errorclass=&quot;invalid&quot; th:readonly=&quot;${postId != null}&quot; placeholder=&quot;이름&quot;&gt;
+        &lt;p class=&quot;error&quot; th:if=&quot;${#fields.hasErrors('author')}&quot; th:errors=&quot;*{author}&quot;&gt;글쓴이 오류&lt;/p&gt;
+
+        &lt;label for=&quot;content&quot;&gt;내용&lt;/label&gt;
+        &lt;textarea th:field=&quot;*{content}&quot; th:errorclass=&quot;invalid&quot; rows=&quot;10&quot; placeholder=&quot;내용을 쓰세요&quot;&gt;&lt;/textarea&gt;
+        &lt;p class=&quot;error&quot; th:if=&quot;${#fields.hasErrors('content')}&quot; th:errors=&quot;*{content}&quot;&gt;내용 오류&lt;/p&gt;
+
+        &lt;div class=&quot;actions&quot;&gt;
+            &lt;a class=&quot;button light&quot; th:href=&quot;${postId} ? @{/posts/{id}(id=${postId})} : @{/posts}&quot;&gt;취소&lt;/a&gt;
+            &lt;button type=&quot;submit&quot; th:text=&quot;${postId} ? '고치기' : '등록'&quot;&gt;등록&lt;/button&gt;
+        &lt;/div&gt;
+    &lt;/form&gt;
+&lt;/main&gt;
+&lt;footer th:replace=&quot;~{fragments/layout :: footer}&quot;&gt;&lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<ul>
+<li><code>#fields.hasErrors('title')</code> - title 칸에 오류가 있나.</li>
+<li><code>th:errors="*{title}"</code> - title 칸의 오류 메시지 (<code>@NotBlank(message = "...")</code> 의 글).</li>
+<li><code>th:errorclass="invalid"</code> - 오류가 있을 때만 <code>class</code> 에 <code>invalid</code> 를 더한다 (CSS 로 빨간 테두리).</li>
+</ul>
+<p>제목과 내용을 비우고 <strong>등록</strong> 을 눌러 보자.</p>
+<figure><a href="../images/b8_invalid.png" target="_blank"><img src="../images/b8_invalid.png" alt="검증 실패 - 칸마다 빨간 테두리와 메시지, 쓴 글(글쓴이)은 그대로 남았다" loading="lazy"></a><figcaption>검증 실패 - 칸마다 빨간 테두리와 메시지, 쓴 글(글쓴이)은 그대로 남았다</figcaption></figure>
+<blockquote class="note">
+<p>이 화면을 보려고 브라우저 검사를 꺼 둔 것이 아니다. 7장의 폼에는 <code>required</code> 가 없다. 연습 삼아 <code>required</code> 를 붙여 보고, 그래도 서버 검증이 필요한 까닭(8-1)을 떠올려 보자.</p>
+</blockquote>
+<h2 id="8-5-예외를-한곳에서---controlleradvice">8-5. 예외를 한곳에서 - @ControllerAdvice</h2>
+<p>7장에서 <code>/posts/999</code> 를 열면 <code>PostNotFoundException</code> 때문에 500 오류 화면이 나왔다. 컨트롤러마다 <code>try-catch</code> 를 쓰지 않고, <strong>한 클래스에서</strong> 처리하자.</p>
+<div class="file"><span>📄 board-ch08/src/main/java/com/example/board/GlobalExceptionHandler.java</span><a href="https://github.com/sinaboro/spring-boot-basics/blob/main/board-ch08/src/main/java/com/example/board/GlobalExceptionHandler.java" target="_blank">GitHub 에서 보기</a></div>
+
+<pre><code class="language-java">package com.example.board;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
+
+import com.example.board.post.PostNotFoundException;
+
+/**
+ * 모든 화면 컨트롤러의 예외를 한곳에서 처리한다 (8장).
+ * @ControllerAdvice: 여러 컨트롤러에 함께 적용되는 &quot;도우미&quot;. 컨트롤러마다 try-catch 를 쓰지 않아도 된다.
+ */
+@ControllerAdvice
+public class GlobalExceptionHandler {
+
+    // 컨트롤러·서비스 어디에서든 PostNotFoundException 이 던져지면 이 메서드가 받는다
+    @ExceptionHandler(PostNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)          // 응답 상태 코드를 404 로
+    public String handleNotFound(PostNotFoundException e, Model model) {
+        model.addAttribute(&quot;message&quot;, e.getMessage());   // &quot;999번 글이 없습니다.&quot;
+        return &quot;error/404&quot;;                              // templates/error/404.html
+    }
+}
+</code></pre>
+<ul>
+<li><strong><code>@ControllerAdvice</code></strong> - 모든 컨트롤러에 함께 적용되는 도우미 클래스.</li>
+<li><strong><code>@ExceptionHandler(예외.class)</code></strong> - 컨트롤러(와 그 안에서 부른 서비스)에서 그 예외가 던져지면 이 메서드가 대신 응답을 만든다.</li>
+<li><strong><code>@ResponseStatus(HttpStatus.NOT_FOUND)</code></strong> - 응답 상태 코드를 404 로.</li>
+</ul>
+<div class="file"><span>📄 board-ch08/src/main/resources/templates/error/404.html</span><a href="https://github.com/sinaboro/spring-boot-basics/blob/main/board-ch08/src/main/resources/templates/error/404.html" target="_blank">GitHub 에서 보기</a></div>
+
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;!-- 404 화면 (8장).
+     1) GlobalExceptionHandler 가 PostNotFoundException 을 받아 이 화면을 보여 준다 (message 있음)
+     2) 없는 주소(/abc)로 오면 Spring Boot 가 templates/error/404.html 을 알아서 찾아 보여 준다 (message 없음) --&gt;
+&lt;html xmlns:th=&quot;http://www.thymeleaf.org&quot;&gt;
+&lt;head th:replace=&quot;~{fragments/layout :: head('찾을 수 없음')}&quot;&gt;&lt;/head&gt;
+&lt;body&gt;
+&lt;header th:replace=&quot;~{fragments/layout :: header}&quot;&gt;&lt;/header&gt;
+&lt;main class=&quot;center&quot;&gt;
+    &lt;h1&gt;404 - 찾을 수 없습니다&lt;/h1&gt;
+    &lt;!-- ?: (엘비스 연산자) - 앞의 값이 없으면 뒤의 값 --&gt;
+    &lt;p class=&quot;muted&quot; th:text=&quot;${message} ?: '요청한 주소의 페이지가 없습니다.'&quot;&gt;설명&lt;/p&gt;
+    &lt;p&gt;&lt;a class=&quot;button&quot; th:href=&quot;@{/posts}&quot;&gt;글 목록으로&lt;/a&gt;&lt;/p&gt;
+&lt;/main&gt;
+&lt;footer th:replace=&quot;~{fragments/layout :: footer}&quot;&gt;&lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<figure><a href="../images/b8_404.png" target="_blank"><img src="../images/b8_404.png" alt="없는 글 - 404 화면에 예외 메시지가 보인다" loading="lazy"></a><figcaption>없는 글 - 404 화면에 예외 메시지가 보인다</figcaption></figure>
+<h2 id="8-6-spring-boot-의-오류-화면-규칙">8-6. Spring Boot 의 오류 화면 규칙</h2>
+<p>처리하지 못한 오류가 나면 Spring Boot 는 <strong><code>templates/error/상태코드.html</code></strong> 을 찾아 보여 준다. 없으면 흰 바탕의 <code>Whitelabel Error Page</code> 를 보여 준다.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>상황</th>
+<th>보이는 화면</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PostNotFoundException</code></td>
+<td><code>GlobalExceptionHandler</code> → <code>error/404.html</code> (메시지 있음)</td>
+</tr>
+<tr>
+<td>없는 주소 <code>/abc</code></td>
+<td>Spring Boot 가 <code>error/404.html</code> 을 찾아서 (메시지 없음)</td>
+</tr>
+<tr>
+<td>그 밖의 예외 (코드 오류)</td>
+<td><code>error/500.html</code></td>
+</tr>
+</tbody>
+</table></div>
+<div class="file"><span>📄 board-ch08/src/main/resources/templates/error/500.html</span><a href="https://github.com/sinaboro/spring-boot-basics/blob/main/board-ch08/src/main/resources/templates/error/500.html" target="_blank">GitHub 에서 보기</a></div>
+
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;!-- 500 화면 (8장). 처리하지 못한 예외가 나면 Spring Boot 가 이 화면을 보여 준다.
+     자세한 원인(예외 내용)은 사용자에게 보여 주지 않고, 서버 콘솔(로그)에서 확인한다. --&gt;
+&lt;html xmlns:th=&quot;http://www.thymeleaf.org&quot;&gt;
+&lt;head th:replace=&quot;~{fragments/layout :: head('서버 오류')}&quot;&gt;&lt;/head&gt;
+&lt;body&gt;
+&lt;header th:replace=&quot;~{fragments/layout :: header}&quot;&gt;&lt;/header&gt;
+&lt;main class=&quot;center&quot;&gt;
+    &lt;h1&gt;500 - 서버에 문제가 생겼습니다&lt;/h1&gt;
+    &lt;p class=&quot;muted&quot;&gt;잠시 뒤에 다시 해 보세요. 계속되면 관리자에게 알려 주세요.&lt;/p&gt;
+    &lt;p&gt;&lt;a class=&quot;button&quot; th:href=&quot;@{/posts}&quot;&gt;글 목록으로&lt;/a&gt;&lt;/p&gt;
+&lt;/main&gt;
+&lt;footer th:replace=&quot;~{fragments/layout :: footer}&quot;&gt;&lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<blockquote class="note">
+<p>500 화면에는 예외의 자세한 내용(어느 코드의 몇째 줄 ...)을 보여 주지 않는다. 공격하는 사람에게 단서가 되기 때문이다. 원인은 <strong>서버 로그(IntelliJ 실행 창)</strong> 에서 확인한다.</p>
+</blockquote>
+<h2 id="8-7-실습">8-7. 실습</h2>
+<ol>
+<li><code>PostForm</code> 의 <code>title</code> 에 <code>@Size(min = 2, ...)</code> 를 더해 한 글자 제목을 막아 보시오.</li>
+<li>글쓴이 칸에 <code>@Pattern(regexp = "[가-힣a-zA-Z0-9]+", message = "...")</code> 를 더해 특수 문자를 막아 보시오.</li>
+<li><code>templates/error/404.html</code> 의 글을 바꾸고, <code>/abc</code> 와 <code>/posts/999</code> 를 열어 둘 다 바뀌었는지 확인하시오.</li>
+<li><code>PostService</code> 의 <code>read</code> 에 일부러 <code>int x = 1 / 0;</code> 을 넣으면 어떤 화면이 나오나? 실행 창의 로그에는 무엇이 찍히나? (확인했으면 지운다)</li>
+</ol>
+<h2 id="정리">정리</h2>
+<ul>
+<li>검증 규칙은 DTO 필드에 (<code>@NotBlank</code> <code>@Size</code> ...), 검사는 컨트롤러의 <code>@Valid</code> 로.</li>
+<li><code>BindingResult</code> 는 <code>@Valid</code> 바로 뒤. 실패하면 입력 화면을 다시 돌려준다.</li>
+<li>화면에는 <code>th:errors</code> (메시지), <code>th:errorclass</code> (모양).</li>
+<li>예외는 <code>@ControllerAdvice</code> + <code>@ExceptionHandler</code> 로 한곳에서. 오류 화면은 <code>templates/error/404.html</code>, <code>500.html</code>.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li>HTML 의 <code>required</code> 가 있는데도 서버에서 다시 검증해야 하는 까닭은?</li>
+<li><code>@NotEmpty</code> 와 <code>@NotBlank</code> 의 차이는? <code>"   "</code> (빈칸 세 개)는 어느 쪽에서 걸리나?</li>
+<li><code>BindingResult</code> 를 <code>@Valid</code> 매개변수 바로 뒤에 두지 않으면?</li>
+<li><code>@ControllerAdvice</code> 클래스의 <code>@ExceptionHandler(PostNotFoundException.class)</code> 메서드는 언제 실행되나?</li>
+<li>사용자에게 500 오류의 자세한 원인을 보여 주지 않는 까닭은?</li>
+</ol>
+<nav class="pager"><a href="ch07.html"><small>← 이전</small>7장 프로젝트 1 - 게시판 CRUD 화면</a><a class="next" href="ch09.html"><small>다음 →</small>9장 REST API 와 테스트</a></nav>
+</article></div>
+<footer>Spring Boot 기초 · 강사 김대철 · <a href="https://github.com/sinaboro/spring-boot-basics">GitHub</a></footer>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/powershell.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/dockerfile.min.js"></script>
+<script>
+document.querySelectorAll('pre code').forEach(function(el){
+  if(window.hljs && !/language-(text|plaintext)/.test(el.className)){ try{ hljs.highlightElement(el); }catch(e){} }
+  var b=document.createElement('button'); b.className='copy'; b.textContent='복사';
+  b.onclick=function(){                       // 코드 상자의 글자를 그대로 클립보드에 복사
+    navigator.clipboard.writeText(el.innerText).then(function(){
+      b.textContent='복사됨'; b.classList.add('ok');
+      setTimeout(function(){ b.textContent='복사'; b.classList.remove('ok'); },1500);
+    });
+  };
+  el.parentNode.appendChild(b);
+});
+</script>
+</body></html>

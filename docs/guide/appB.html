@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>부록 B. 어노테이션 한눈에 보기 - Spring Boot 기초</title>
+<meta name="description" content="Java 기초 문법을 배운 학생이  Spring Boot 로 웹 서비스를 처음 만들어 보는 40시간(5일) 과정 의 교안과 실습 코드입니다. 작은 예제로 스프링의 원리(빈·의존성 주입·MVC)를 익힌 뒤,  회원 가입·로그인이 되는 게시판 을 완성합니다. 코드 편집·실행은  IntelliJ IDEA , 데이터베이스는 Docker 로 띄운  PostgreSQL  을 씁니다.">
+<meta property="og:title" content="부록 B. 어노테이션 한눈에 보기 - Spring Boot 기초"><meta property="og:description" content="Java 기초 문법을 배운 학생이  Spring Boot 로 웹 서비스를 처음 만들어 보는 40시간(5일) 과정 의 교안과 실습 코드입니다. 작은 예제로 스프링의 원리(빈·의존성 주입·MVC)를 익힌 뒤,  회원 가입·로그인이 되는 게시판 을 완성합니다. 코드 편집·실행은  IntelliJ IDEA , 데이터베이스는 Docker 로 띄운  PostgreSQL  을 씁니다.">
+<meta property="og:image" content="https://sinaboro.github.io/spring-boot-basics/images/b10_detail_owner.png"><meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Crect%20width%3D%2724%27%20height%3D%2724%27%20rx%3D%275%27%20fill%3D%27%236db33f%27/%3E%3Ctext%20x%3D%2712%27%20y%3D%2717%27%20font-size%3D%2712%27%20text-anchor%3D%27middle%27%20fill%3D%27white%27%20font-family%3D%27monospace%27%20font-weight%3D%27bold%27%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
+<script>
+if(/KAKAOTALK/i.test(navigator.userAgent)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);}
+</script>
+<style>
+:root{--ink:#1f2328;--sub:#59636e;--line:#e3e6ea;--bg:#f7f8fa;--card:#fff;--navy:#1f2a37;--acc:#6db33f;--acc2:#3d7d1e;
+--note:#fff7e8;--noteline:#e8890c;--code:#f3f5f7;--out:#fbfbf3;--link:#0969da}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e6edf3;--sub:#9da7b3;--line:#30363d;--bg:#0f141a;
+--card:#161b22;--navy:#0b1017;--note:#2a2312;--noteline:#c77a12;--code:#1b222b;--out:#1d1f16;--link:#58a6ff;--acc2:#6db33f}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+a{color:var(--link)}img{max-width:100%;height:auto}
+header.top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:5}
+header.top .in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;gap:10px;align-items:center}
+header.top a{color:#fff;text-decoration:none}.logo{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.logo b{color:var(--acc)}
+header.top .sp{flex:1}header.top .btn{font-size:14px;border:1px solid #ffffff55;border-radius:8px;padding:4px 10px;white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.doc{display:grid;grid-template-columns:250px minmax(0,1fr);gap:32px;padding:24px 16px 60px;max-width:1180px;margin:0 auto}
+.side{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px}
+.side a{display:block;padding:5px 10px;border-radius:6px;color:var(--ink);text-decoration:none;line-height:1.45}
+.side a.on{background:var(--acc);color:#fff;font-weight:700}.side a:hover:not(.on){background:var(--line)}
+.side .pdf{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+article{min-width:0}
+article h1{font-size:28px;line-height:1.35;margin:0 0 20px;padding-bottom:12px;border-bottom:4px solid var(--acc)}
+article h2{font-size:22px;margin:40px 0 12px;padding-left:10px;border-left:5px solid var(--acc2)}
+article h3{font-size:18px;margin:28px 0 8px}
+figure{margin:18px 0;text-align:center}.heroimg img{max-width:760px;width:100%}figure img{border:1px solid var(--line);border-radius:8px;background:#fff}
+figcaption{font-size:13px;color:var(--sub);margin-top:6px}
+.tbl{overflow-x:auto;margin:14px 0}table{border-collapse:collapse;width:100%;font-size:15px}
+th{background:var(--navy);color:#fff;text-align:left}th,td{padding:7px 10px;border:1px solid var(--line);vertical-align:top}
+blockquote.note{margin:16px 0;padding:10px 16px;background:var(--note);border-left:5px solid var(--noteline);border-radius:6px}
+blockquote.note p{margin:6px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-family:Consolas,"D2Coding",monospace;font-size:.92em}
+p.where{margin:18px 0 -8px;font-size:14px;color:var(--sub)}p.where b{color:#1d5fa8;margin-right:6px}
+.file,.out{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:18px 0 -6px;padding:6px 12px;
+background:var(--navy);color:#dfe6ee;border-radius:8px 8px 0 0;font:13px Consolas,"Malgun Gothic",monospace}
+.out{background:#6b6b4e;color:#fff;width:max-content}
+.file a{color:var(--acc);font-family:inherit;white-space:nowrap}.file span{overflow-wrap:anywhere}
+.file+pre,.out+pre{border-top-left-radius:0;margin-top:6px}.file+pre{border-top-right-radius:0}
+.out+pre{background:var(--out)}
+pre{position:relative;background:var(--code);padding:34px 14px 12px;border-radius:8px;overflow-x:auto;border:1px solid var(--line)}
+pre{line-height:1.55}pre code{display:block;background:none;padding:0;font-size:14px;line-height:1.55}
+pre code.hljs{padding:0!important;background:none!important}
+.copy{position:absolute;top:6px;right:6px;font-size:12px;padding:3px 9px;border-radius:6px;border:1px solid var(--line);
+background:var(--card);color:var(--ink);cursor:pointer;opacity:.85}.copy:hover{opacity:1}.copy.ok{background:#2da44e;color:#fff;border-color:#2da44e}
+.pager{display:flex;gap:12px;justify-content:space-between;margin-top:48px;padding-top:20px;border-top:1px solid var(--line)}
+.pager a{flex:1;padding:12px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);background:var(--card)}
+.pager a small{display:block;color:var(--sub)}.pager .next{text-align:right}
+select.jump{display:none;width:100%;font-size:16px;padding:8px;margin-bottom:12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+@media (max-width:860px){.doc{display:block;padding-top:16px}.side{display:none}select.jump{display:block}article h1{font-size:23px}
+header.top .hide-s{display:none}}
+.hero{background:var(--navy);color:#fff;padding:44px 0 36px}
+.hero h1{font-size:38px;margin:0 0 10px;line-height:1.25}.hero h1 b{color:var(--acc)}
+.hero p{margin:6px 0;color:#c9d4e0;max-width:780px}.hero p strong{color:#fff}.hero .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.cta a{padding:11px 18px;border-radius:10px;text-decoration:none;font-weight:700}
+.cta .main{background:var(--acc);color:#fff}.cta .sub{border:1px solid #ffffff66;color:#fff}
+section{padding:36px 0 8px}section h2{font-size:24px;margin:0 0 6px}section .lead{color:var(--sub);margin:0 0 18px}
+.toc{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
+.toc a{display:flex;gap:12px;align-items:center;padding:8px;border-radius:10px;text-decoration:none;color:var(--ink);
+background:var(--card);border:1px solid var(--line)}
+.toc a:hover{border-color:var(--acc)}
+.toc img{width:96px;height:58px;object-fit:cover;object-position:left top;border:1px solid var(--line);border-radius:6px;background:#fff;flex:none}
+.toc .noimg{width:96px;height:58px;border-radius:6px;background:var(--code);flex:none}
+.dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.dl a{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;text-decoration:none;color:var(--ink)}
+.dl a:hover{border-color:var(--acc)}.dl b{font-family:Consolas,monospace}.dl small{display:block;color:var(--sub)}
+footer{padding:40px 0 50px;color:var(--sub);font-size:14px;text-align:center}
+@media (max-width:600px){.hero h1{font-size:28px}.toc{grid-template-columns:1fr}}
+</style></head><body>
+<header class="top"><div class="in">
+<a class="logo" href="../index.html"><b>Spring Boot</b> 기초</a><span class="sp"></span>
+<a class="btn hide-s" href="../guide/ch00.html">처음부터</a>
+<a class="btn" href="../index.html#chapters">목차</a>
+<a class="btn" href="../SpringBoot_%EA%B8%B0%EC%B4%88_%ED%95%99%EC%8A%B5%EA%B5%90%EC%95%88.pdf" target="_blank">PDF</a>
+<a class="btn" href="https://github.com/sinaboro/spring-boot-basics" target="_blank">GitHub</a>
+</div></header>
+<div class="doc">
+<nav class="side"><a href="ch00.html">0장 과정 안내와 실습 준비</a><a href="ch01.html">1장 Spring Boot 시작하기</a><a href="ch02.html">2장 스프링의 핵심 - 빈과 의존성 주입</a><a href="ch03.html">3장 요청과 응답 - REST API 기초</a><a href="ch04.html">4장 Thymeleaf 로 화면 만들기</a><a href="ch05.html">5장 데이터베이스와 JPA</a><a href="ch06.html">6장 계층 나누기 - 컨트롤러, 서비스, 저장소</a><a href="ch07.html">7장 프로젝트 1 - 게시판 CRUD 화면</a><a href="ch08.html">8장 입력 검증과 오류 화면</a><a href="ch09.html">9장 REST API 와 테스트</a><a href="ch10.html">10장 로그인과 권한 - Spring Security</a><a href="appA.html">부록 A 오류 해결</a><a href="appB.html" class=on>부록 B 어노테이션 한눈에 보기</a><a href="appC.html">부록 C 용어 풀이</a><a href="appD.html">부록 D 확인 문제와 실습 풀이</a><div class="pdf"><a href="../SpringBoot_%EA%B8%B0%EC%B4%88_%ED%95%99%EC%8A%B5%EA%B5%90%EC%95%88.pdf" target="_blank">📕 PDF 교안 (인쇄용)</a></div></nav>
+<article>
+<select class="jump" onchange="location.href=this.value" aria-label="장 이동"><option value="ch00.html">0장 과정 안내와 실습 준비</option><option value="ch01.html">1장 Spring Boot 시작하기</option><option value="ch02.html">2장 스프링의 핵심 - 빈과 의존성 주입</option><option value="ch03.html">3장 요청과 응답 - REST API 기초</option><option value="ch04.html">4장 Thymeleaf 로 화면 만들기</option><option value="ch05.html">5장 데이터베이스와 JPA</option><option value="ch06.html">6장 계층 나누기 - 컨트롤러, 서비스, 저장소</option><option value="ch07.html">7장 프로젝트 1 - 게시판 CRUD 화면</option><option value="ch08.html">8장 입력 검증과 오류 화면</option><option value="ch09.html">9장 REST API 와 테스트</option><option value="ch10.html">10장 로그인과 권한 - Spring Security</option><option value="appA.html">부록 A 오류 해결</option><option value="appB.html" selected>부록 B 어노테이션 한눈에 보기</option><option value="appC.html">부록 C 용어 풀이</option><option value="appD.html">부록 D 확인 문제와 실습 풀이</option></select>
+<h1 id="부록-b-어노테이션-한눈에-보기">부록 B. 어노테이션 한눈에 보기</h1>
+<h2 id="빈과-설정-12장">빈과 설정 (1·2장)</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>어노테이션</th>
+<th>붙이는 곳</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@SpringBootApplication</code></td>
+<td>시작 클래스</td>
+<td>이 패키지 아래의 빈 찾기 + 자동 설정</td>
+</tr>
+<tr>
+<td><code>@Component</code></td>
+<td>클래스</td>
+<td>빈으로 등록</td>
+</tr>
+<tr>
+<td><code>@Service</code> / <code>@Repository</code></td>
+<td>클래스</td>
+<td>역할을 드러내는 <code>@Component</code></td>
+</tr>
+<tr>
+<td><code>@Configuration</code> + <code>@Bean</code></td>
+<td>클래스 + 메서드</td>
+<td>메서드가 돌려준 객체를 빈으로</td>
+</tr>
+<tr>
+<td><code>@Value("${이름:기본값}")</code></td>
+<td>생성자 매개변수</td>
+<td><code>application.yml</code> 의 값 넣기</td>
+</tr>
+<tr>
+<td><code>@Autowired</code></td>
+<td>생성자·필드</td>
+<td>주입 (생성자가 하나면 생략)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="웹-1347장">웹 (1·3·4·7장)</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>어노테이션</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@RestController</code></td>
+<td>돌려준 값이 응답 본문 (JSON)</td>
+</tr>
+<tr>
+<td><code>@Controller</code></td>
+<td>돌려준 문자열이 템플릿 이름</td>
+</tr>
+<tr>
+<td><code>@RequestMapping("/api/posts")</code></td>
+<td>클래스의 모든 주소 앞에 붙는 경로</td>
+</tr>
+<tr>
+<td><code>@GetMapping</code> <code>@PostMapping</code> <code>@PutMapping</code> <code>@DeleteMapping</code></td>
+<td>HTTP 메서드 + 주소</td>
+</tr>
+<tr>
+<td><code>@PathVariable</code></td>
+<td>주소의 <code>{id}</code></td>
+</tr>
+<tr>
+<td><code>@RequestParam</code></td>
+<td><code>?이름=값</code>, 폼 입력 하나 (<code>required = false</code> 로 없어도 되게)</td>
+</tr>
+<tr>
+<td><code>@RequestBody</code></td>
+<td>JSON 본문 → 객체</td>
+</tr>
+<tr>
+<td><code>@ModelAttribute</code></td>
+<td>폼 입력 여러 개 → 객체 (setter 로 채움)</td>
+</tr>
+<tr>
+<td><code>@PageableDefault(size, sort, direction)</code></td>
+<td><code>Pageable</code> 의 기본값</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="검증과-예외-89장">검증과 예외 (8·9장)</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>어노테이션</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@Valid</code></td>
+<td>이 매개변수를 검증 (<code>BindingResult</code> 는 바로 뒤에)</td>
+</tr>
+<tr>
+<td><code>@NotBlank</code> <code>@NotEmpty</code> <code>@NotNull</code></td>
+<td>비어 있으면 안 됨</td>
+</tr>
+<tr>
+<td><code>@Size(min, max)</code> <code>@Min</code> <code>@Max</code></td>
+<td>길이 / 숫자 범위</td>
+</tr>
+<tr>
+<td><code>@Pattern(regexp)</code> <code>@Email</code></td>
+<td>모양</td>
+</tr>
+<tr>
+<td><code>@ControllerAdvice</code> / <code>@RestControllerAdvice</code></td>
+<td>여러 컨트롤러의 공통 처리 (HTML / JSON)</td>
+</tr>
+<tr>
+<td><code>@ExceptionHandler(예외.class)</code></td>
+<td>그 예외를 받아 응답 만들기</td>
+</tr>
+<tr>
+<td><code>@ResponseStatus(HttpStatus.NOT_FOUND)</code></td>
+<td>응답 상태 코드</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="jpa-5610장">JPA (5·6·10장)</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>어노테이션</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@Entity</code> / <code>@Table(name)</code></td>
+<td>테이블과 짝인 클래스 / 테이블 이름</td>
+</tr>
+<tr>
+<td><code>@Id</code> + <code>@GeneratedValue(strategy = IDENTITY)</code></td>
+<td>기본 키, DB 가 번호 매김</td>
+</tr>
+<tr>
+<td><code>@Column(nullable, length, unique, updatable)</code></td>
+<td>열의 제약</td>
+</tr>
+<tr>
+<td><code>@ManyToOne(fetch = LAZY)</code> + <code>@JoinColumn(name)</code></td>
+<td>다대일 관계, 외래 키 열</td>
+</tr>
+<tr>
+<td><code>@PrePersist</code> / <code>@PreUpdate</code></td>
+<td>저장 / 수정 직전에 실행</td>
+</tr>
+<tr>
+<td><code>@Transactional</code> (<code>readOnly = true</code>)</td>
+<td>트랜잭션 (읽기 전용)</td>
+</tr>
+<tr>
+<td><code>@EntityGraph(attributePaths)</code></td>
+<td>관계를 JOIN 으로 함께 읽기</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="테스트-910장">테스트 (9·10장)</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>어노테이션</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@Test</code></td>
+<td>테스트 메서드</td>
+</tr>
+<tr>
+<td><code>@BeforeEach</code></td>
+<td>테스트마다 먼저 실행</td>
+</tr>
+<tr>
+<td><code>@SpringBootTest</code></td>
+<td>애플리케이션 전체를 띄워 테스트</td>
+</tr>
+<tr>
+<td><code>@AutoConfigureMockMvc</code></td>
+<td><code>MockMvc</code> 준비</td>
+</tr>
+<tr>
+<td><code>@DataJpaTest</code></td>
+<td>JPA 부분만 띄워 테스트</td>
+</tr>
+<tr>
+<td><code>@Transactional</code> (테스트)</td>
+<td>테스트마다 끝나면 되돌리기</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="thymeleaf-478장">Thymeleaf (4·7·8장)</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>문법</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>${값}</code> / <code>*{필드}</code></td>
+<td>Model 의 값 / <code>th:object</code> 객체의 필드</td>
+</tr>
+<tr>
+<td><code>@{/주소/{id}(id=${x}, page=1)}</code></td>
+<td>주소 만들기 (<code>/주소/3?page=1</code>)</td>
+</tr>
+<tr>
+<td><code>th:text</code> <code>th:value</code> <code>th:href</code> <code>th:action</code></td>
+<td>글 / 값 / 링크 / 폼 주소</td>
+</tr>
+<tr>
+<td><code>th:each="x : ${목록}"</code></td>
+<td>되풀이</td>
+</tr>
+<tr>
+<td><code>th:if</code> <code>th:unless</code></td>
+<td>조건</td>
+</tr>
+<tr>
+<td><code>th:object</code> <code>th:field</code> <code>th:errors</code> <code>th:errorclass</code></td>
+<td>폼 연결, 칸 연결, 오류 메시지, 오류일 때 class</td>
+</tr>
+<tr>
+<td><code>th:fragment</code> / <code>th:replace="~{파일 :: 조각}"</code></td>
+<td>조각 만들기 / 끼우기</td>
+</tr>
+<tr>
+<td><code>th:block</code></td>
+<td>태그 없이 묶기</td>
+</tr>
+<tr>
+<td><code>${조건} ? 'a' : 'b'</code>, <code>${값} ?: '기본'</code></td>
+<td>삼항, 값이 없을 때 기본값</td>
+</tr>
+<tr>
+<td><code>#numbers</code> <code>#lists</code> <code>#temporals</code> <code>#fields</code></td>
+<td>숫자, 목록, 날짜, 폼 오류 도움 기능</td>
+</tr>
+</tbody>
+</table></div>
+<nav class="pager"><a href="appA.html"><small>← 이전</small>부록 A 오류 해결</a><a class="next" href="appC.html"><small>다음 →</small>부록 C 용어 풀이</a></nav>
+</article></div>
+<footer>Spring Boot 기초 · 강사 김대철 · <a href="https://github.com/sinaboro/spring-boot-basics">GitHub</a></footer>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/powershell.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/dockerfile.min.js"></script>
+<script>
+document.querySelectorAll('pre code').forEach(function(el){
+  if(window.hljs && !/language-(text|plaintext)/.test(el.className)){ try{ hljs.highlightElement(el); }catch(e){} }
+  var b=document.createElement('button'); b.className='copy'; b.textContent='복사';
+  b.onclick=function(){                       // 코드 상자의 글자를 그대로 클립보드에 복사
+    navigator.clipboard.writeText(el.innerText).then(function(){
+      b.textContent='복사됨'; b.classList.add('ok');
+      setTimeout(function(){ b.textContent='복사'; b.classList.remove('ok'); },1500);
+    });
+  };
+  el.parentNode.appendChild(b);
+});
+</script>
+</body></html>

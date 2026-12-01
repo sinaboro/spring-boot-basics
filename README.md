@@ -4,6 +4,8 @@ Java 기초 문법을 배운 학생이 **Spring Boot 로 웹 서비스를 처음
 작은 예제로 스프링의 원리(빈·의존성 주입·MVC)를 익힌 뒤, **회원 가입·로그인이 되는 게시판**을 완성합니다.
 코드 편집·실행은 **IntelliJ IDEA**, 데이터베이스는 Docker 로 띄운 **PostgreSQL** 을 씁니다.
 
+**웹 교안: https://sinaboro.github.io/spring-boot-basics/** (PC·휴대폰에서 장별로 읽기, 코드 복사 단추)
+
 **교안 PDF: [docs/SpringBoot_기초_학습교안.pdf](docs/SpringBoot_기초_학습교안.pdf)**
 
 | 장 | 내용 | 프로젝트 |

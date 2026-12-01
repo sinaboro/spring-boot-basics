@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1장. Spring Boot 시작하기 - Spring Boot 기초</title>
+<meta name="description" content="Java 기초 문법을 배운 학생이  Spring Boot 로 웹 서비스를 처음 만들어 보는 40시간(5일) 과정 의 교안과 실습 코드입니다. 작은 예제로 스프링의 원리(빈·의존성 주입·MVC)를 익힌 뒤,  회원 가입·로그인이 되는 게시판 을 완성합니다. 코드 편집·실행은  IntelliJ IDEA , 데이터베이스는 Docker 로 띄운  PostgreSQL  을 씁니다.">
+<meta property="og:title" content="1장. Spring Boot 시작하기 - Spring Boot 기초"><meta property="og:description" content="Java 기초 문법을 배운 학생이  Spring Boot 로 웹 서비스를 처음 만들어 보는 40시간(5일) 과정 의 교안과 실습 코드입니다. 작은 예제로 스프링의 원리(빈·의존성 주입·MVC)를 익힌 뒤,  회원 가입·로그인이 되는 게시판 을 완성합니다. 코드 편집·실행은  IntelliJ IDEA , 데이터베이스는 Docker 로 띄운  PostgreSQL  을 씁니다.">
+<meta property="og:image" content="https://sinaboro.github.io/spring-boot-basics/images/b10_detail_owner.png"><meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Crect%20width%3D%2724%27%20height%3D%2724%27%20rx%3D%275%27%20fill%3D%27%236db33f%27/%3E%3Ctext%20x%3D%2712%27%20y%3D%2717%27%20font-size%3D%2712%27%20text-anchor%3D%27middle%27%20fill%3D%27white%27%20font-family%3D%27monospace%27%20font-weight%3D%27bold%27%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
+<script>
+if(/KAKAOTALK/i.test(navigator.userAgent)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);}
+</script>
+<style>
+:root{--ink:#1f2328;--sub:#59636e;--line:#e3e6ea;--bg:#f7f8fa;--card:#fff;--navy:#1f2a37;--acc:#6db33f;--acc2:#3d7d1e;
+--note:#fff7e8;--noteline:#e8890c;--code:#f3f5f7;--out:#fbfbf3;--link:#0969da}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e6edf3;--sub:#9da7b3;--line:#30363d;--bg:#0f141a;
+--card:#161b22;--navy:#0b1017;--note:#2a2312;--noteline:#c77a12;--code:#1b222b;--out:#1d1f16;--link:#58a6ff;--acc2:#6db33f}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+a{color:var(--link)}img{max-width:100%;height:auto}
+header.top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:5}
+header.top .in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;gap:10px;align-items:center}
+header.top a{color:#fff;text-decoration:none}.logo{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.logo b{color:var(--acc)}
+header.top .sp{flex:1}header.top .btn{font-size:14px;border:1px solid #ffffff55;border-radius:8px;padding:4px 10px;white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.doc{display:grid;grid-template-columns:250px minmax(0,1fr);gap:32px;padding:24px 16px 60px;max-width:1180px;margin:0 auto}
+.side{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px}
+.side a{display:block;padding:5px 10px;border-radius:6px;color:var(--ink);text-decoration:none;line-height:1.45}
+.side a.on{background:var(--acc);color:#fff;font-weight:700}.side a:hover:not(.on){background:var(--line)}
+.side .pdf{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+article{min-width:0}
+article h1{font-size:28px;line-height:1.35;margin:0 0 20px;padding-bottom:12px;border-bottom:4px solid var(--acc)}
+article h2{font-size:22px;margin:40px 0 12px;padding-left:10px;border-left:5px solid var(--acc2)}
+article h3{font-size:18px;margin:28px 0 8px}
+figure{margin:18px 0;text-align:center}.heroimg img{max-width:760px;width:100%}figure img{border:1px solid var(--line);border-radius:8px;background:#fff}
+figcaption{font-size:13px;color:var(--sub);margin-top:6px}
+.tbl{overflow-x:auto;margin:14px 0}table{border-collapse:collapse;width:100%;font-size:15px}
+th{background:var(--navy);color:#fff;text-align:left}th,td{padding:7px 10px;border:1px solid var(--line);vertical-align:top}
+blockquote.note{margin:16px 0;padding:10px 16px;background:var(--note);border-left:5px solid var(--noteline);border-radius:6px}
+blockquote.note p{margin:6px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-family:Consolas,"D2Coding",monospace;font-size:.92em}
+p.where{margin:18px 0 -8px;font-size:14px;color:var(--sub)}p.where b{color:#1d5fa8;margin-right:6px}
+.file,.out{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:18px 0 -6px;padding:6px 12px;
+background:var(--navy);color:#dfe6ee;border-radius:8px 8px 0 0;font:13px Consolas,"Malgun Gothic",monospace}
+.out{background:#6b6b4e;color:#fff;width:max-content}
+.file a{color:var(--acc);font-family:inherit;white-space:nowrap}.file span{overflow-wrap:anywhere}
+.file+pre,.out+pre{border-top-left-radius:0;margin-top:6px}.file+pre{border-top-right-radius:0}
+.out+pre{background:var(--out)}
+pre{position:relative;background:var(--code);padding:34px 14px 12px;border-radius:8px;overflow-x:auto;border:1px solid var(--line)}
+pre{line-height:1.55}pre code{display:block;background:none;padding:0;font-size:14px;line-height:1.55}
+pre code.hljs{padding:0!important;background:none!important}
+.copy{position:absolute;top:6px;right:6px;font-size:12px;padding:3px 9px;border-radius:6px;border:1px solid var(--line);
+background:var(--card);color:var(--ink);cursor:pointer;opacity:.85}.copy:hover{opacity:1}.copy.ok{background:#2da44e;color:#fff;border-color:#2da44e}
+.pager{display:flex;gap:12px;justify-content:space-between;margin-top:48px;padding-top:20px;border-top:1px solid var(--line)}
+.pager a{flex:1;padding:12px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);background:var(--card)}
+.pager a small{display:block;color:var(--sub)}.pager .next{text-align:right}
+select.jump{display:none;width:100%;font-size:16px;padding:8px;margin-bottom:12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+@media (max-width:860px){.doc{display:block;padding-top:16px}.side{display:none}select.jump{display:block}article h1{font-size:23px}
+header.top .hide-s{display:none}}
+.hero{background:var(--navy);color:#fff;padding:44px 0 36px}
+.hero h1{font-size:38px;margin:0 0 10px;line-height:1.25}.hero h1 b{color:var(--acc)}
+.hero p{margin:6px 0;color:#c9d4e0;max-width:780px}.hero p strong{color:#fff}.hero .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.cta a{padding:11px 18px;border-radius:10px;text-decoration:none;font-weight:700}
+.cta .main{background:var(--acc);color:#fff}.cta .sub{border:1px solid #ffffff66;color:#fff}
+section{padding:36px 0 8px}section h2{font-size:24px;margin:0 0 6px}section .lead{color:var(--sub);margin:0 0 18px}
+.toc{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
+.toc a{display:flex;gap:12px;align-items:center;padding:8px;border-radius:10px;text-decoration:none;color:var(--ink);
+background:var(--card);border:1px solid var(--line)}
+.toc a:hover{border-color:var(--acc)}
+.toc img{width:96px;height:58px;object-fit:cover;object-position:left top;border:1px solid var(--line);border-radius:6px;background:#fff;flex:none}
+.toc .noimg{width:96px;height:58px;border-radius:6px;background:var(--code);flex:none}
+.dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.dl a{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;text-decoration:none;color:var(--ink)}
+.dl a:hover{border-color:var(--acc)}.dl b{font-family:Consolas,monospace}.dl small{display:block;color:var(--sub)}
+footer{padding:40px 0 50px;color:var(--sub);font-size:14px;text-align:center}
+@media (max-width:600px){.hero h1{font-size:28px}.toc{grid-template-columns:1fr}}
+</style></head><body>
+<header class="top"><div class="in">
+<a class="logo" href="../index.html"><b>Spring Boot</b> 기초</a><span class="sp"></span>
+<a class="btn hide-s" href="../guide/ch00.html">처음부터</a>
+<a class="btn" href="../index.html#chapters">목차</a>
+<a class="btn" href="../SpringBoot_%EA%B8%B0%EC%B4%88_%ED%95%99%EC%8A%B5%EA%B5%90%EC%95%88.pdf" target="_blank">PDF</a>
+<a class="btn" href="https://github.com/sinaboro/spring-boot-basics" target="_blank">GitHub</a>
+</div></header>
+<div class="doc">
+<nav class="side"><a href="ch00.html">0장 과정 안내와 실습 준비</a><a href="ch01.html" class=on>1장 Spring Boot 시작하기</a><a href="ch02.html">2장 스프링의 핵심 - 빈과 의존성 주입</a><a href="ch03.html">3장 요청과 응답 - REST API 기초</a><a href="ch04.html">4장 Thymeleaf 로 화면 만들기</a><a href="ch05.html">5장 데이터베이스와 JPA</a><a href="ch06.html">6장 계층 나누기 - 컨트롤러, 서비스, 저장소</a><a href="ch07.html">7장 프로젝트 1 - 게시판 CRUD 화면</a><a href="ch08.html">8장 입력 검증과 오류 화면</a><a href="ch09.html">9장 REST API 와 테스트</a><a href="ch10.html">10장 로그인과 권한 - Spring Security</a><a href="appA.html">부록 A 오류 해결</a><a href="appB.html">부록 B 어노테이션 한눈에 보기</a><a href="appC.html">부록 C 용어 풀이</a><a href="appD.html">부록 D 확인 문제와 실습 풀이</a><div class="pdf"><a href="../SpringBoot_%EA%B8%B0%EC%B4%88_%ED%95%99%EC%8A%B5%EA%B5%90%EC%95%88.pdf" target="_blank">📕 PDF 교안 (인쇄용)</a></div></nav>
+<article>
+<select class="jump" onchange="location.href=this.value" aria-label="장 이동"><option value="ch00.html">0장 과정 안내와 실습 준비</option><option value="ch01.html" selected>1장 Spring Boot 시작하기</option><option value="ch02.html">2장 스프링의 핵심 - 빈과 의존성 주입</option><option value="ch03.html">3장 요청과 응답 - REST API 기초</option><option value="ch04.html">4장 Thymeleaf 로 화면 만들기</option><option value="ch05.html">5장 데이터베이스와 JPA</option><option value="ch06.html">6장 계층 나누기 - 컨트롤러, 서비스, 저장소</option><option value="ch07.html">7장 프로젝트 1 - 게시판 CRUD 화면</option><option value="ch08.html">8장 입력 검증과 오류 화면</option><option value="ch09.html">9장 REST API 와 테스트</option><option value="ch10.html">10장 로그인과 권한 - Spring Security</option><option value="appA.html">부록 A 오류 해결</option><option value="appB.html">부록 B 어노테이션 한눈에 보기</option><option value="appC.html">부록 C 용어 풀이</option><option value="appD.html">부록 D 확인 문제와 실습 풀이</option></select>
+<h1 id="1장-spring-boot-시작하기">1장. Spring Boot 시작하기</h1>
+<h2 id="학습-목표">학습 목표</h2>
+<ul>
+<li>웹 서버가 하는 일과 Spring Boot 가 무엇을 대신해 주는지 말할 수 있다.</li>
+<li>start.spring.io 로 프로젝트를 만들고, 프로젝트 폴더 구조를 읽을 수 있다.</li>
+<li>IntelliJ 에서 서버를 켜고 끄고, 브라우저로 첫 컨트롤러의 응답을 확인한다.</li>
+</ul>
+<h2 id="1-1-웹-서버와-spring-boot">1-1. 웹 서버와 Spring Boot</h2>
+<p>브라우저 주소 창에 주소를 치면 브라우저는 <strong>서버</strong>에게 <strong>요청(request)</strong> 을 보내고, 서버는 HTML 이나 JSON 같은 <strong>응답(response)</strong> 을 돌려준다. 우리가 만드는 것은 이 <strong>서버 프로그램</strong>이다.</p>
+<figure><a href="../images/fig_request.png" target="_blank"><img src="../images/fig_request.png" alt="브라우저가 요청을 보내면 Spring Boot 서버가 알맞은 메서드를 실행해 응답한다" loading="lazy"></a><figcaption>브라우저가 요청을 보내면 Spring Boot 서버가 알맞은 메서드를 실행해 응답한다</figcaption></figure>
+<p>Java 로 서버를 처음부터 만들려면 할 일이 아주 많다. 네트워크로 요청 받기, 주소에 맞는 코드 찾기, JSON 바꾸기, 데이터베이스 연결 ... <strong>Spring</strong> 은 이런 일을 대신해 주는 Java 프레임워크이고, <strong>Spring Boot</strong> 는 Spring 을 <strong>설정 없이 바로 쓸 수 있게</strong> 묶어 준 것이다.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>직접 하면</th>
+<th>Spring Boot 에서는</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>웹 서버(톰캣)를 따로 설치하고 설정</td>
+<td>프로젝트 안에 <strong>내장</strong>되어 <code>main</code> 만 실행하면 켜진다</td>
+</tr>
+<tr>
+<td>필요한 라이브러리 수십 개의 버전을 맞추기</td>
+<td><strong>스타터</strong>(starter) 하나만 넣으면 맞는 버전이 함께 들어온다</td>
+</tr>
+<tr>
+<td>XML 설정 파일 작성</td>
+<td>넣은 라이브러리를 보고 <strong>자동 설정</strong>. 바꿀 것만 <code>application.yml</code> 에</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="1-2-프로젝트-만들기---startspringio">1-2. 프로젝트 만들기 - start.spring.io</h2>
+<p>Spring Boot 프로젝트는 <strong>https://start.spring.io</strong> (Spring Initializr) 에서 만든다. 이 과정의 <code>hello</code> 프로젝트는 아래처럼 골라서 만든 것이다. (이미 저장소에 있으므로 따라 만들지 않아도 된다. 새 프로젝트를 만들 때 이렇게 한다)</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>항목</th>
+<th>고른 값</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Project</td>
+<td><strong>Gradle - Groovy</strong></td>
+<td>빌드 도구. 라이브러리를 내려받고, 컴파일하고, 실행 파일을 만든다</td>
+</tr>
+<tr>
+<td>Language</td>
+<td>Java</td>
+<td></td>
+</tr>
+<tr>
+<td>Spring Boot</td>
+<td>4.2.0</td>
+<td>가장 최근 정식 버전 (SNAPSHOT·M 이 붙은 것은 시험판)</td>
+</tr>
+<tr>
+<td>Group / Artifact</td>
+<td><code>com.example</code> / <code>hello</code></td>
+<td>패키지 이름은 둘을 이은 <code>com.example.hello</code> 가 된다</td>
+</tr>
+<tr>
+<td>Packaging</td>
+<td>Jar</td>
+<td>실행 파일 하나(.jar)로 묶는다</td>
+</tr>
+<tr>
+<td>Java</td>
+<td>21</td>
+<td>설치한 JDK 버전</td>
+</tr>
+<tr>
+<td>Dependencies</td>
+<td><strong>Spring Web</strong>, <strong>Thymeleaf</strong></td>
+<td>웹 서버 + REST API, HTML 화면 (4장)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>GENERATE</strong> 를 누르면 <code>hello.zip</code> 이 내려받아진다. 압축을 풀고 IntelliJ 로 열면 된다.</p>
+<h2 id="1-3-프로젝트-구조">1-3. 프로젝트 구조</h2>
+<p>0-4 의 방법으로 <code>C:\study\spring-boot-basics\hello</code> 를 IntelliJ 로 연다. 왼쪽 <strong>프로젝트</strong> 창에서 폴더를 펼쳐 보자.</p>
+<figure><a href="../images/fig_project.png" target="_blank"><img src="../images/fig_project.png" alt="hello 프로젝트 구조" loading="lazy"></a><figcaption>hello 프로젝트 구조</figcaption></figure>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>파일 / 폴더</th>
+<th>하는 일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>build.gradle</code></td>
+<td><strong>어떤 라이브러리를 쓸지</strong> 적는 곳 (<code>dependencies</code>). Gradle 이 읽는다</td>
+</tr>
+<tr>
+<td><code>gradlew</code>, <code>gradlew.bat</code>, <code>gradle/</code></td>
+<td>Gradle 을 설치하지 않아도 쓸 수 있게 해 주는 실행 파일 (Gradle Wrapper)</td>
+</tr>
+<tr>
+<td><code>src/main/java</code></td>
+<td>Java 코드. 패키지 <code>com.example.hello</code> 아래에 둔다</td>
+</tr>
+<tr>
+<td><code>src/main/resources</code></td>
+<td>설정(<code>application.yml</code>), HTML 템플릿(<code>templates</code>), CSS·그림(<code>static</code>)</td>
+</tr>
+<tr>
+<td><code>src/test/java</code></td>
+<td>테스트 코드 (9장)</td>
+</tr>
+<tr>
+<td><code>build/</code></td>
+<td>컴파일한 결과. Gradle 이 만든다 (Git 에 올리지 않는다)</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>build.gradle</code> 의 <code>dependencies</code> 를 보자.</p>
+<div class="file"><span>📄 hello/build.gradle</span><a href="https://github.com/sinaboro/spring-boot-basics/blob/main/hello/build.gradle" target="_blank">GitHub 에서 보기</a></div>
+
+<pre><code class="language-gradle">plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.2.0'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.example'
+version = '0.0.1-SNAPSHOT'
+description = 'Spring Boot first steps'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    testImplementation 'org.springframework.boot:spring-boot-starter-thymeleaf-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+</code></pre>
+<p><code>spring-boot-starter-webmvc</code> 한 줄이 웹 서버(톰캣), 요청 처리(Spring MVC), JSON 변환(Jackson)을 모두 가져온다. 이것이 <strong>스타터</strong>다. <code>testImplementation</code> 은 테스트할 때만 쓰는 라이브러리다.</p>
+<h2 id="1-4-시작점---main-메서드">1-4. 시작점 - main 메서드</h2>
+<div class="file"><span>📄 hello/src/main/java/com/example/hello/HelloApplication.java</span><a href="https://github.com/sinaboro/spring-boot-basics/blob/main/hello/src/main/java/com/example/hello/HelloApplication.java" target="_blank">GitHub 에서 보기</a></div>
+
+<pre><code class="language-java">package com.example.hello;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+/**
+ * 프로그램의 시작점 (1장).
+ * @SpringBootApplication 하나가 세 가지를 켠다.
+ *   1) 이 패키지(com.example.hello)와 그 아래 패키지에서 @Component·@Controller 등을 찾아 객체(빈)로 만든다
+ *   2) 넣어 둔 라이브러리(web, thymeleaf ...)에 맞는 설정을 자동으로 한다 (내장 톰캣 서버 등)
+ *   3) 이 클래스도 설정 클래스로 쓴다
+ */
+@SpringBootApplication
+public class HelloApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(HelloApplication.class, args); // 내장 서버를 켜고 요청을 기다린다
+    }
+}
+</code></pre>
+<p>Spring Boot 프로그램도 보통의 Java 프로그램처럼 <code>main</code> 에서 시작한다. <code>SpringApplication.run</code> 이 스프링을 준비하고 내장 웹 서버를 켠다.</p>
+<p><strong>@SpringBootApplication</strong> 이 붙은 클래스는 패키지의 맨 위(<code>com.example.hello</code>)에 둔다. 스프링은 <strong>이 클래스가 있는 패키지와 그 아래</strong>에서만 <code>@Controller</code> 같은 클래스를 찾기 때문이다. 다른 패키지(예: <code>com.other</code>)에 만든 컨트롤러는 동작하지 않는다.</p>
+<h2 id="1-5-첫-컨트롤러">1-5. 첫 컨트롤러</h2>
+<p><strong>컨트롤러(controller)</strong> 는 요청을 받아 처리하는 클래스다. <code>HelloController.java</code> 를 보자. (직접 만들 때는 <code>com.example.hello</code> 패키지에서 오른쪽 클릭 → <strong>새로 만들기(New) → Java 클래스</strong>)</p>
+<div class="file"><span>📄 hello/src/main/java/com/example/hello/HelloController.java</span><a href="https://github.com/sinaboro/spring-boot-basics/blob/main/hello/src/main/java/com/example/hello/HelloController.java" target="_blank">GitHub 에서 보기</a></div>
+
+<pre><code class="language-java">package com.example.hello;
+
+import java.time.LocalDateTime;
+import java.util.Map;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * 첫 컨트롤러 (1장).
+ * @RestController: 메서드가 돌려준 값을 &quot;그대로&quot; 응답 본문으로 보낸다 (글자, JSON).
+ *                  화면(HTML 템플릿)을 돌려주는 @Controller 와 다르다 (4장).
+ */
+@RestController
+public class HelloController {
+
+    // 브라우저에서 http://localhost:8080/hello 를 열면 이 메서드가 실행된다
+    @GetMapping(&quot;/hello&quot;)
+    public String hello() {
+        return &quot;안녕하세요, Spring Boot!&quot;;
+    }
+
+    // Map 이나 객체를 돌려주면 Spring 이 JSON 으로 바꿔서 보낸다 (Jackson 라이브러리)
+    @GetMapping(&quot;/hello/json&quot;)
+    public Map&lt;String, Object&gt; helloJson() {
+        return Map.of(
+                &quot;message&quot;, &quot;안녕하세요&quot;,
+                &quot;framework&quot;, &quot;Spring Boot&quot;,
+                &quot;time&quot;, LocalDateTime.now().withNano(0).toString());
+    }
+}
+</code></pre>
+<ul>
+<li><strong>@RestController</strong> - 이 클래스는 요청을 처리하는 컨트롤러이고, 메서드가 돌려준 값을 그대로 응답으로 보낸다.</li>
+<li><strong>@GetMapping("/hello")</strong> - 주소 <code>/hello</code> 로 GET 요청(브라우저 주소 창으로 여는 것)이 오면 이 메서드를 실행한다.</li>
+<li>메서드가 <code>String</code> 을 돌려주면 그 글자가, <code>Map</code> 이나 객체를 돌려주면 <strong>JSON</strong> 이 응답 본문이 된다.</li>
+</ul>
+<h2 id="1-6-서버-켜기">1-6. 서버 켜기</h2>
+<ol>
+<li><code>HelloApplication.java</code> 를 연다.</li>
+<li>
+<p><code>main</code> 왼쪽(또는 클래스 이름 왼쪽)의 <strong>초록색 ▶</strong> 를 누르고 <strong>'HelloApplication.main()' 실행</strong> 을 고른다.</p>
+<figure><a href="../images/ij_b9_run_menu.jpg" target="_blank"><img src="../images/ij_b9_run_menu.jpg" alt="▶ 를 누르면 나오는 메뉴 - 맨 위의 실행 (그림은 5장 게시판의 BoardApplication 에서 찍은 것)" loading="lazy"></a><figcaption>▶ 를 누르면 나오는 메뉴 - 맨 위의 실행 (그림은 5장 게시판의 BoardApplication 에서 찍은 것)</figcaption></figure>
+</li>
+<li>
+<p>아래쪽 <strong>실행</strong> 창에 로그가 올라온다. 마지막 즈음에 아래 두 줄이 보이면 서버가 켜진 것이다.</p>
+</li>
+</ol>
+<div class="out">실행 결과</div>
+
+<pre><code class="language-text">2026-12-01T10:48:48  INFO 932 --- [hello] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-01T10:48:48  INFO 932 --- [hello] [main] com.example.hello.HelloApplication       : Started HelloApplication in 1.78 seconds (process running for 2.25)
+</code></pre>
+<ul>
+<li><code>Tomcat started on port 8080</code> - 내장 웹 서버(톰캣)가 <strong>8080 번 포트</strong>에서 요청을 기다린다.</li>
+<li><code>Started HelloApplication in 1.8 seconds</code> - 준비 끝.</li>
+</ul>
+<p>한 번 실행한 뒤에는 위쪽 도구 막대의 ▶ (실행), ■ (중지), ↻ (다시 시작) 단추를 쓰면 된다.</p>
+<figure><a href="../images/ij_run_toolbar.jpg" target="_blank"><img src="../images/ij_run_toolbar.jpg" alt="위쪽 도구 막대 - 실행 구성 이름과 ▶ ■ 단추" loading="lazy"></a><figcaption>위쪽 도구 막대 - 실행 구성 이름과 ▶ ■ 단추</figcaption></figure>
+<blockquote class="note">
+<p><strong>코드를 고치면 서버를 다시 시작</strong>해야 반영된다 (↻ 또는 ■ 후 ▶). 다시 시작하지 않고 "왜 안 바뀌지?" 하는 일이 가장 흔하다.</p>
+<p><strong><code>Port 8080 was already in use</code></strong> 로 실패하면 이미 다른 서버(전에 켠 것)가 8080 을 쓰고 있다. 실행 창의 ■ 로 이전 것을 끄거나, 부록 A 를 본다.</p>
+</blockquote>
+<h2 id="1-7-브라우저로-확인">1-7. 브라우저로 확인</h2>
+<p>브라우저 주소 창에 다음을 열어 보자.</p>
+<ul>
+<li>http://localhost:8080/hello</li>
+</ul>
+<figure><a href="../images/h1_hello.png" target="_blank"><img src="../images/h1_hello.png" alt="/hello 의 응답 - 메서드가 돌려준 글자가 그대로 보인다" loading="lazy"></a><figcaption>/hello 의 응답 - 메서드가 돌려준 글자가 그대로 보인다</figcaption></figure>
+<ul>
+<li>http://localhost:8080/hello/json</li>
+</ul>
+<figure><a href="../images/h1_json.png" target="_blank"><img src="../images/h1_json.png" alt="/hello/json 의 응답 - Map 이 JSON 으로 바뀌었다" loading="lazy"></a><figcaption>/hello/json 의 응답 - Map 이 JSON 으로 바뀌었다</figcaption></figure>
+<p><code>localhost</code> 는 "내 컴퓨터", <code>8080</code> 은 포트 번호다. 아무 주소(예: <code>/abc</code>)를 열면 <code>Whitelabel Error Page</code> 와 <strong>404</strong> 가 나온다. 그 주소를 처리하는 메서드가 없다는 뜻이다.</p>
+<blockquote class="note">
+<p>Chrome 에서 JSON 이 한 줄로 길게 보이면 위쪽의 <strong>보기 좋게 표시(Pretty-print)</strong> 를 체크한다.</p>
+</blockquote>
+<h2 id="1-8-실습">1-8. 실습</h2>
+<ol>
+<li><code>HelloController</code> 에 <code>/bye</code> 로 오면 <code>"안녕히 가세요!"</code> 를 돌려주는 메서드를 더하고, 서버를 다시 시작해 확인하시오.</li>
+<li><code>/me</code> 로 오면 내 이름과 나이를 JSON 으로 돌려주는 메서드를 더하시오. (<code>Map.of("name", "홍길동", "age", 20)</code>)</li>
+<li><code>application.yml</code> 의 <code>server.port</code> 를 <code>9090</code> 으로 바꾸고 다시 시작하면 주소는 어떻게 바뀌나? 확인한 뒤 8080 으로 되돌리자.</li>
+</ol>
+<h2 id="정리">정리</h2>
+<ul>
+<li>Spring Boot = Spring + 내장 서버 + 스타터 + 자동 설정. <code>main</code> 하나로 서버가 켜진다.</li>
+<li>코드는 <code>src/main/java</code>, 설정·템플릿은 <code>src/main/resources</code>, 라이브러리는 <code>build.gradle</code>.</li>
+<li><code>@RestController</code> + <code>@GetMapping("/주소")</code> 메서드가 돌려준 값이 응답이 된다 (객체는 JSON).</li>
+<li>코드를 고치면 서버를 다시 시작한다.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li>Spring Boot 프로젝트를 실행할 때 별도로 톰캣을 설치하지 않아도 되는 이유는?</li>
+<li><code>build.gradle</code> 의 <code>dependencies</code> 에는 무엇을 적나?</li>
+<li><code>com.example.hello</code> 에 <code>@SpringBootApplication</code> 이 있을 때, <code>com.example.controller</code> 패키지에 만든 컨트롤러는 동작할까?</li>
+<li>메서드가 <code>Map.of("a", 1)</code> 을 돌려주면 브라우저에는 무엇이 보이나?</li>
+<li>컨트롤러를 고쳤는데 브라우저 결과가 그대로다. 무엇을 잊었을까?</li>
+</ol>
+<nav class="pager"><a href="ch00.html"><small>← 이전</small>0장 과정 안내와 실습 준비</a><a class="next" href="ch02.html"><small>다음 →</small>2장 스프링의 핵심 - 빈과 의존성 주입</a></nav>
+</article></div>
+<footer>Spring Boot 기초 · 강사 김대철 · <a href="https://github.com/sinaboro/spring-boot-basics">GitHub</a></footer>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/powershell.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/dockerfile.min.js"></script>
+<script>
+document.querySelectorAll('pre code').forEach(function(el){
+  if(window.hljs && !/language-(text|plaintext)/.test(el.className)){ try{ hljs.highlightElement(el); }catch(e){} }
+  var b=document.createElement('button'); b.className='copy'; b.textContent='복사';
+  b.onclick=function(){                       // 코드 상자의 글자를 그대로 클립보드에 복사
+    navigator.clipboard.writeText(el.innerText).then(function(){
+      b.textContent='복사됨'; b.classList.add('ok');
+      setTimeout(function(){ b.textContent='복사'; b.classList.remove('ok'); },1500);
+    });
+  };
+  el.parentNode.appendChild(b);
+});
+</script>
+</body></html>

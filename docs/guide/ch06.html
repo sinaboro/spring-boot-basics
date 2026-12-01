@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>6장. 계층 나누기 - 컨트롤러, 서비스, 저장소 - Spring Boot 기초</title>
+<meta name="description" content="Java 기초 문법을 배운 학생이  Spring Boot 로 웹 서비스를 처음 만들어 보는 40시간(5일) 과정 의 교안과 실습 코드입니다. 작은 예제로 스프링의 원리(빈·의존성 주입·MVC)를 익힌 뒤,  회원 가입·로그인이 되는 게시판 을 완성합니다. 코드 편집·실행은  IntelliJ IDEA , 데이터베이스는 Docker 로 띄운  PostgreSQL  을 씁니다.">
+<meta property="og:title" content="6장. 계층 나누기 - 컨트롤러, 서비스, 저장소 - Spring Boot 기초"><meta property="og:description" content="Java 기초 문법을 배운 학생이  Spring Boot 로 웹 서비스를 처음 만들어 보는 40시간(5일) 과정 의 교안과 실습 코드입니다. 작은 예제로 스프링의 원리(빈·의존성 주입·MVC)를 익힌 뒤,  회원 가입·로그인이 되는 게시판 을 완성합니다. 코드 편집·실행은  IntelliJ IDEA , 데이터베이스는 Docker 로 띄운  PostgreSQL  을 씁니다.">
+<meta property="og:image" content="https://sinaboro.github.io/spring-boot-basics/images/b10_detail_owner.png"><meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Crect%20width%3D%2724%27%20height%3D%2724%27%20rx%3D%275%27%20fill%3D%27%236db33f%27/%3E%3Ctext%20x%3D%2712%27%20y%3D%2717%27%20font-size%3D%2712%27%20text-anchor%3D%27middle%27%20fill%3D%27white%27%20font-family%3D%27monospace%27%20font-weight%3D%27bold%27%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
+<script>
+if(/KAKAOTALK/i.test(navigator.userAgent)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);}
+</script>
+<style>
+:root{--ink:#1f2328;--sub:#59636e;--line:#e3e6ea;--bg:#f7f8fa;--card:#fff;--navy:#1f2a37;--acc:#6db33f;--acc2:#3d7d1e;
+--note:#fff7e8;--noteline:#e8890c;--code:#f3f5f7;--out:#fbfbf3;--link:#0969da}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e6edf3;--sub:#9da7b3;--line:#30363d;--bg:#0f141a;
+--card:#161b22;--navy:#0b1017;--note:#2a2312;--noteline:#c77a12;--code:#1b222b;--out:#1d1f16;--link:#58a6ff;--acc2:#6db33f}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+a{color:var(--link)}img{max-width:100%;height:auto}
+header.top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:5}
+header.top .in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;gap:10px;align-items:center}
+header.top a{color:#fff;text-decoration:none}.logo{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.logo b{color:var(--acc)}
+header.top .sp{flex:1}header.top .btn{font-size:14px;border:1px solid #ffffff55;border-radius:8px;padding:4px 10px;white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.doc{display:grid;grid-template-columns:250px minmax(0,1fr);gap:32px;padding:24px 16px 60px;max-width:1180px;margin:0 auto}
+.side{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px}
+.side a{display:block;padding:5px 10px;border-radius:6px;color:var(--ink);text-decoration:none;line-height:1.45}
+.side a.on{background:var(--acc);color:#fff;font-weight:700}.side a:hover:not(.on){background:var(--line)}
+.side .pdf{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+article{min-width:0}
+article h1{font-size:28px;line-height:1.35;margin:0 0 20px;padding-bottom:12px;border-bottom:4px solid var(--acc)}
+article h2{font-size:22px;margin:40px 0 12px;padding-left:10px;border-left:5px solid var(--acc2)}
+article h3{font-size:18px;margin:28px 0 8px}
+figure{margin:18px 0;text-align:center}.heroimg img{max-width:760px;width:100%}figure img{border:1px solid var(--line);border-radius:8px;background:#fff}
+figcaption{font-size:13px;color:var(--sub);margin-top:6px}
+.tbl{overflow-x:auto;margin:14px 0}table{border-collapse:collapse;width:100%;font-size:15px}
+th{background:var(--navy);color:#fff;text-align:left}th,td{padding:7px 10px;border:1px solid var(--line);vertical-align:top}
+blockquote.note{margin:16px 0;padding:10px 16px;background:var(--note);border-left:5px solid var(--noteline);border-radius:6px}
+blockquote.note p{margin:6px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-family:Consolas,"D2Coding",monospace;font-size:.92em}
+p.where{margin:18px 0 -8px;font-size:14px;color:var(--sub)}p.where b{color:#1d5fa8;margin-right:6px}
+.file,.out{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:18px 0 -6px;padding:6px 12px;
+background:var(--navy);color:#dfe6ee;border-radius:8px 8px 0 0;font:13px Consolas,"Malgun Gothic",monospace}
+.out{background:#6b6b4e;color:#fff;width:max-content}
+.file a{color:var(--acc);font-family:inherit;white-space:nowrap}.file span{overflow-wrap:anywhere}
+.file+pre,.out+pre{border-top-left-radius:0;margin-top:6px}.file+pre{border-top-right-radius:0}
+.out+pre{background:var(--out)}
+pre{position:relative;background:var(--code);padding:34px 14px 12px;border-radius:8px;overflow-x:auto;border:1px solid var(--line)}
+pre{line-height:1.55}pre code{display:block;background:none;padding:0;font-size:14px;line-height:1.55}
+pre code.hljs{padding:0!important;background:none!important}
+.copy{position:absolute;top:6px;right:6px;font-size:12px;padding:3px 9px;border-radius:6px;border:1px solid var(--line);
+background:var(--card);color:var(--ink);cursor:pointer;opacity:.85}.copy:hover{opacity:1}.copy.ok{background:#2da44e;color:#fff;border-color:#2da44e}
+.pager{display:flex;gap:12px;justify-content:space-between;margin-top:48px;padding-top:20px;border-top:1px solid var(--line)}
+.pager a{flex:1;padding:12px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);background:var(--card)}
+.pager a small{display:block;color:var(--sub)}.pager .next{text-align:right}
+select.jump{display:none;width:100%;font-size:16px;padding:8px;margin-bottom:12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+@media (max-width:860px){.doc{display:block;padding-top:16px}.side{display:none}select.jump{display:block}article h1{font-size:23px}
+header.top .hide-s{display:none}}
+.hero{background:var(--navy);color:#fff;padding:44px 0 36px}
+.hero h1{font-size:38px;margin:0 0 10px;line-height:1.25}.hero h1 b{color:var(--acc)}
+.hero p{margin:6px 0;color:#c9d4e0;max-width:780px}.hero p strong{color:#fff}.hero .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.cta a{padding:11px 18px;border-radius:10px;text-decoration:none;font-weight:700}
+.cta .main{background:var(--acc);color:#fff}.cta .sub{border:1px solid #ffffff66;color:#fff}
+section{padding:36px 0 8px}section h2{font-size:24px;margin:0 0 6px}section .lead{color:var(--sub);margin:0 0 18px}
+.toc{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
+.toc a{display:flex;gap:12px;align-items:center;padding:8px;border-radius:10px;text-decoration:none;color:var(--ink);
+background:var(--card);border:1px solid var(--line)}
+.toc a:hover{border-color:var(--acc)}
+.toc img{width:96px;height:58px;object-fit:cover;object-position:left top;border:1px solid var(--line);border-radius:6px;background:#fff;flex:none}
+.toc .noimg{width:96px;height:58px;border-radius:6px;background:var(--code);flex:none}
+.dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.dl a{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;text-decoration:none;color:var(--ink)}
+.dl a:hover{border-color:var(--acc)}.dl b{font-family:Consolas,monospace}.dl small{display:block;color:var(--sub)}
+footer{padding:40px 0 50px;color:var(--sub);font-size:14px;text-align:center}
+@media (max-width:600px){.hero h1{font-size:28px}.toc{grid-template-columns:1fr}}
+</style></head><body>
+<header class="top"><div class="in">
+<a class="logo" href="../index.html"><b>Spring Boot</b> 기초</a><span class="sp"></span>
+<a class="btn hide-s" href="../guide/ch00.html">처음부터</a>
+<a class="btn" href="../index.html#chapters">목차</a>
+<a class="btn" href="../SpringBoot_%EA%B8%B0%EC%B4%88_%ED%95%99%EC%8A%B5%EA%B5%90%EC%95%88.pdf" target="_blank">PDF</a>
+<a class="btn" href="https://github.com/sinaboro/spring-boot-basics" target="_blank">GitHub</a>
+</div></header>
+<div class="doc">
+<nav class="side"><a href="ch00.html">0장 과정 안내와 실습 준비</a><a href="ch01.html">1장 Spring Boot 시작하기</a><a href="ch02.html">2장 스프링의 핵심 - 빈과 의존성 주입</a><a href="ch03.html">3장 요청과 응답 - REST API 기초</a><a href="ch04.html">4장 Thymeleaf 로 화면 만들기</a><a href="ch05.html">5장 데이터베이스와 JPA</a><a href="ch06.html" class=on>6장 계층 나누기 - 컨트롤러, 서비스, 저장소</a><a href="ch07.html">7장 프로젝트 1 - 게시판 CRUD 화면</a><a href="ch08.html">8장 입력 검증과 오류 화면</a><a href="ch09.html">9장 REST API 와 테스트</a><a href="ch10.html">10장 로그인과 권한 - Spring Security</a><a href="appA.html">부록 A 오류 해결</a><a href="appB.html">부록 B 어노테이션 한눈에 보기</a><a href="appC.html">부록 C 용어 풀이</a><a href="appD.html">부록 D 확인 문제와 실습 풀이</a><div class="pdf"><a href="../SpringBoot_%EA%B8%B0%EC%B4%88_%ED%95%99%EC%8A%B5%EA%B5%90%EC%95%88.pdf" target="_blank">📕 PDF 교안 (인쇄용)</a></div></nav>
+<article>
+<select class="jump" onchange="location.href=this.value" aria-label="장 이동"><option value="ch00.html">0장 과정 안내와 실습 준비</option><option value="ch01.html">1장 Spring Boot 시작하기</option><option value="ch02.html">2장 스프링의 핵심 - 빈과 의존성 주입</option><option value="ch03.html">3장 요청과 응답 - REST API 기초</option><option value="ch04.html">4장 Thymeleaf 로 화면 만들기</option><option value="ch05.html">5장 데이터베이스와 JPA</option><option value="ch06.html" selected>6장 계층 나누기 - 컨트롤러, 서비스, 저장소</option><option value="ch07.html">7장 프로젝트 1 - 게시판 CRUD 화면</option><option value="ch08.html">8장 입력 검증과 오류 화면</option><option value="ch09.html">9장 REST API 와 테스트</option><option value="ch10.html">10장 로그인과 권한 - Spring Security</option><option value="appA.html">부록 A 오류 해결</option><option value="appB.html">부록 B 어노테이션 한눈에 보기</option><option value="appC.html">부록 C 용어 풀이</option><option value="appD.html">부록 D 확인 문제와 실습 풀이</option></select>
+<h1 id="6장-계층-나누기---컨트롤러-서비스-저장소">6장. 계층 나누기 - 컨트롤러, 서비스, 저장소</h1>
+<h2 id="학습-목표">학습 목표</h2>
+<ul>
+<li>컨트롤러·서비스·저장소가 각각 무슨 일을 맡는지 말할 수 있다.</li>
+<li>엔티티를 바로 내보내지 않고 <strong>DTO</strong> 로 바꿔 화면·API 에 넘긴다.</li>
+<li><code>@Transactional</code> 과 <strong>변경 감지</strong>로 데이터를 고친다.</li>
+<li>없는 데이터를 찾을 때 예외를 던진다.</li>
+</ul>
+<h2 id="6-1-세-계층">6-1. 세 계층</h2>
+<p>게시판의 요청 하나는 세 계층을 차례로 지나간다.</p>
+<figure><a href="../images/fig_layers.png" target="_blank"><img src="../images/fig_layers.png" alt="요청은 컨트롤러 → 서비스 → 저장소 → DB 로, 결과는 거꾸로 돌아온다" loading="lazy"></a><figcaption>요청은 컨트롤러 → 서비스 → 저장소 → DB 로, 결과는 거꾸로 돌아온다</figcaption></figure>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>계층</th>
+<th>클래스</th>
+<th>맡는 일</th>
+<th>하지 않는 일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>웹</td>
+<td><code>PostController</code></td>
+<td>요청 값 받기, 서비스 부르기, 화면/응답 정하기</td>
+<td>DB 직접 다루기</td>
+</tr>
+<tr>
+<td>서비스</td>
+<td><code>PostService</code></td>
+<td>업무 규칙(조회수 올리기, 권한 검사), <strong>트랜잭션</strong></td>
+<td>HTML·JSON 모양 신경 쓰기</td>
+</tr>
+<tr>
+<td>저장소</td>
+<td><code>PostRepository</code></td>
+<td>DB 에 저장·조회</td>
+<td>업무 판단</td>
+</tr>
+</tbody>
+</table></div>
+<p>왜 나눌까? <strong>같은 서비스를 여러 입구에서 다시 쓸 수 있기 때문이다.</strong> 9장에서 JSON API 컨트롤러를 더할 때, 서비스는 한 줄도 고치지 않고 그대로 쓴다. 그리고 각 계층을 따로 시험(테스트)하기도 쉽다.</p>
+<h2 id="6-2-dto---엔티티-대신-내보내는-상자">6-2. DTO - 엔티티 대신 내보내는 상자</h2>
+<p><strong>DTO(Data Transfer Object)</strong> 는 계층 사이에서 값을 나르는 단순한 상자다. 게시판에는 두 종류가 있다.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>DTO</th>
+<th>방향</th>
+<th>쓰는 곳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PostForm</code></td>
+<td>화면 → 서버</td>
+<td>글쓰기·고치기 폼의 입력 값</td>
+</tr>
+<tr>
+<td><code>PostResponse</code></td>
+<td>서버 → 화면</td>
+<td>목록·읽기 화면에 보여 줄 값</td>
+</tr>
+</tbody>
+</table></div>
+<div class="file"><span>📄 board-ch07/src/main/java/com/example/board/post/PostResponse.java</span><a href="https://github.com/sinaboro/spring-boot-basics/blob/main/board-ch07/src/main/java/com/example/board/post/PostResponse.java" target="_blank">GitHub 에서 보기</a></div>
+
+<pre><code class="language-java">package com.example.board.post;
+
+import java.time.LocalDateTime;
+
+/**
+ * 화면과 API 로 내보내는 게시글 DTO (6장).
+ * 엔티티(Post)를 그대로 내보내지 않고, 보여 줄 값만 골라 담는다.
+ *   - 엔티티를 고쳐도 화면·API 모양이 따라 바뀌지 않는다
+ *   - 화면에서 실수로 엔티티를 고치는 일이 없다
+ */
+public record PostResponse(Long id, String title, String content, String author, int viewCount,
+                           LocalDateTime createdAt, LocalDateTime updatedAt) {
+
+    // 엔티티 → DTO 로 바꾸는 정적 메서드.  PostResponse.from(post)
+    public static PostResponse from(Post post) {
+        return new PostResponse(post.getId(), post.getTitle(), post.getContent(), post.getAuthor(),
+                post.getViewCount(), post.getCreatedAt(), post.getUpdatedAt());
+    }
+}
+</code></pre>
+<div class="file"><span>📄 board-ch07/src/main/java/com/example/board/post/PostForm.java</span><a href="https://github.com/sinaboro/spring-boot-basics/blob/main/board-ch07/src/main/java/com/example/board/post/PostForm.java" target="_blank">GitHub 에서 보기</a></div>
+
+<pre><code class="language-java">package com.example.board.post;
+
+/**
+ * 글쓰기·글 고치기 화면의 입력 칸과 짝이 되는 DTO (6·7장).
+ * 화면의 th:field=&quot;*{title}&quot; 이 getTitle / setTitle 로 값을 읽고 넣으므로
+ * record 가 아니라 getter·setter 가 있는 보통 클래스로 만든다.
+ */
+public class PostForm {
+
+    private String title;
+    private String content;
+    private String author;
+
+    public PostForm() {
+    }
+
+    public PostForm(String title, String content, String author) {
+        this.title = title;
+        this.content = content;
+        this.author = author;
+    }
+
+    public String getTitle() { return title; }
+    public void setTitle(String title) { this.title = title; }
+    public String getContent() { return content; }
+    public void setContent(String content) { this.content = content; }
+    public String getAuthor() { return author; }
+    public void setAuthor(String author) { this.author = author; }
+}
+</code></pre>
+<p>엔티티(<code>Post</code>)를 그대로 화면에 넘기지 않는 까닭:</p>
+<ul>
+<li><strong>엔티티를 고쳐도 화면·API 모양이 흔들리지 않는다.</strong> 10장에서 글쓴이가 회원(Member) 객체로 바뀌어도, 화면은 <code>PostResponse</code> 의 이름만 보면 된다.</li>
+<li>화면에서 실수로 엔티티를 고치거나, 보여 주면 안 되는 값(비밀번호 등)이 새어 나가는 일을 막는다.</li>
+<li><code>application.yml</code> 의 <code>open-in-view: false</code> 덕분에 DB 연결은 서비스 안에서 끝난다. 화면을 그릴 때 엔티티를 건드리면 오류가 나므로, 서비스가 DTO 로 바꿔서 넘겨야 한다.</li>
+</ul>
+<h2 id="6-3-서비스와-트랜잭션">6-3. 서비스와 트랜잭션</h2>
+<div class="file"><span>📄 board-ch07/src/main/java/com/example/board/post/PostService.java</span><a href="https://github.com/sinaboro/spring-boot-basics/blob/main/board-ch07/src/main/java/com/example/board/post/PostService.java" target="_blank">GitHub 에서 보기</a></div>
+
+<pre><code class="language-java">package com.example.board.post;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * 게시글 업무 로직 (6장). 컨트롤러는 요청·응답만, 저장소는 DB 만, 그 사이의 &quot;일&quot; 은 서비스가 한다.
+ * @Transactional: 메서드 하나를 한 묶음(트랜잭션)으로 실행한다. 중간에 예외가 나면 모두 되돌린다(rollback).
+ *   클래스에 readOnly = true 를 걸어 두고, 데이터를 바꾸는 메서드에만 @Transactional 을 다시 붙인다.
+ */
+@Service
+@Transactional(readOnly = true)
+public class PostService {
+
+    private final PostRepository postRepository;
+
+    public PostService(PostRepository postRepository) {
+        this.postRepository = postRepository;
+    }
+
+    // 목록: 검색어가 비어 있으면 &quot;&quot; 로 찾으므로 모든 글이 나온다 (LIKE '%%')
+    public Page&lt;PostResponse&gt; list(String keyword, Pageable pageable) {
+        String word = keyword == null ? &quot;&quot; : keyword.trim();
+        return postRepository.findByTitleContaining(word, pageable).map(PostResponse::from);
+    }
+
+    // 읽기: 조회수를 1 올리고 돌려준다. 값이 바뀌므로 readOnly 가 아닌 @Transactional
+    @Transactional
+    public PostResponse read(Long id) {
+        Post post = findPost(id);
+        post.increaseViewCount();   // save 를 부르지 않아도 된다: 트랜잭션이 끝날 때 바뀐 값을 JPA 가 UPDATE 한다 (변경 감지)
+        return PostResponse.from(post);
+    }
+
+    // 고치기 화면에 채울 값 (조회수는 올리지 않는다)
+    public PostForm getForm(Long id) {
+        Post post = findPost(id);
+        return new PostForm(post.getTitle(), post.getContent(), post.getAuthor());
+    }
+
+    @Transactional
+    public Long create(PostForm form) {
+        Post saved = postRepository.save(new Post(form.getTitle(), form.getContent(), form.getAuthor()));
+        return saved.getId();
+    }
+
+    @Transactional
+    public void update(Long id, PostForm form) {
+        findPost(id).update(form.getTitle(), form.getContent());   // 역시 변경 감지로 UPDATE
+    }
+
+    @Transactional
+    public void delete(Long id) {
+        postRepository.delete(findPost(id));   // 없는 번호면 findPost 에서 예외
+    }
+
+    private Post findPost(Long id) {
+        return postRepository.findById(id).orElseThrow(() -&gt; new PostNotFoundException(id));
+    }
+}
+</code></pre>
+<h3 id="transactional">@Transactional</h3>
+<p><strong>트랜잭션</strong>은 "모두 성공하거나, 모두 없던 일로" 하는 작업 묶음이다. 예를 들어 계좌 이체에서 출금은 됐는데 입금 중 오류가 나면 출금도 되돌려야 한다.</p>
+<ul>
+<li>메서드에 <code>@Transactional</code> 을 붙이면 메서드가 시작할 때 트랜잭션을 열고, 끝나면 <strong>커밋</strong>(확정), 예외가 나면 <strong>롤백</strong>(되돌리기)한다.</li>
+<li>클래스에 <code>@Transactional(readOnly = true)</code> 를 붙이면 모든 메서드가 읽기 전용이 된다. 데이터를 바꾸는 메서드에만 <code>@Transactional</code> 을 다시 붙인다.</li>
+</ul>
+<h3 id="변경-감지---save-없이-고치기">변경 감지 - save 없이 고치기</h3>
+<p><code>update</code> 와 <code>read</code> 를 보면 엔티티를 고친 뒤 <code>save</code> 를 부르지 않는다.</p>
+<pre><code class="language-java">@Transactional
+public void update(Long id, PostForm form) {
+    findPost(id).update(form.getTitle(), form.getContent());   // 고치기만 했다
+}
+</code></pre>
+<p>트랜잭션 안에서 읽어 온 엔티티는 JPA 가 지켜보고 있다가, <strong>트랜잭션이 끝날 때 바뀐 값이 있으면 알아서 <code>UPDATE</code> 를 실행</strong>한다. 이것을 <strong>변경 감지(dirty checking)</strong> 라 한다. 글을 읽을 때 로그를 보면 조회수를 올리는 <code>UPDATE</code> 가 실행되는 것을 볼 수 있다.</p>
+<div class="out">실행 결과</div>
+
+<pre><code class="language-text">Hibernate: 
+    select
+        p1_0.id,
+        p1_0.author,
+        p1_0.content,
+        p1_0.created_at,
+        p1_0.title,
+        p1_0.updated_at,
+        p1_0.view_count 
+    from
+        posts p1_0 
+    where
+        p1_0.id=?
+Hibernate: 
+    update
+        posts 
+    set
+        author=?,
+        content=?,
+        title=?,
+        updated_at=?,
+        view_count=? 
+    where
+        id=?
+</code></pre>
+<p><code>select</code> 로 글을 읽고, 트랜잭션이 끝날 때 <code>update</code> 가 저절로 실행됐다. (Hibernate 는 기본으로 바뀌지 않은 열까지 모두 <code>set</code> 에 넣는다)</p>
+<blockquote class="note">
+<p><strong>고친 시각(updatedAt) 은 어디서 바꿀까?</strong> JPA 에는 UPDATE 직전에 불리는 <code>@PreUpdate</code> 가 있지만, 쓰면 <strong>조회수만 올라가도</strong> UPDATE 가 일어나 "고친 글" 이 되어 버린다. 그래서 <code>Post</code> 는 고친 시각을 <code>update(title, content)</code> 메서드 안에서만 바꾼다. 무엇이 "고친 것" 인지는 업무 규칙이므로 코드에 드러나게 쓰는 편이 낫다.</p>
+</blockquote>
+<h2 id="6-4-없는-글---예외-던지기">6-4. 없는 글 - 예외 던지기</h2>
+<p><code>findPost</code> 는 글이 없으면 예외를 던진다.</p>
+<div class="file"><span>📄 board-ch07/src/main/java/com/example/board/post/PostNotFoundException.java</span><a href="https://github.com/sinaboro/spring-boot-basics/blob/main/board-ch07/src/main/java/com/example/board/post/PostNotFoundException.java" target="_blank">GitHub 에서 보기</a></div>
+
+<pre><code class="language-java">package com.example.board.post;
+
+/**
+ * 없는 글 번호를 찾을 때 던지는 예외 (6장).
+ * RuntimeException 을 물려받으면 메서드마다 throws 를 쓰지 않아도 된다.
+ * 7장까지는 이 예외가 나면 Spring Boot 의 기본 오류 화면(500)이 나오고, 8장에서 404 화면으로 바꾼다.
+ */
+public class PostNotFoundException extends RuntimeException {
+
+    public PostNotFoundException(Long id) {
+        super(id + &quot;번 글이 없습니다.&quot;);
+    }
+}
+</code></pre>
+<p><code>Optional.orElseThrow(...)</code> 는 값이 있으면 꺼내고, 없으면 주어진 예외를 던진다. <code>null</code> 을 돌려주고 쓰는 쪽마다 <code>if (post == null)</code> 을 검사하는 것보다 안전하다.</p>
+<p>7장까지는 이 예외를 잡는 곳이 없어서 <code>/posts/999</code> 를 열면 Spring Boot 의 기본 오류 화면(500)이 나온다. 8장에서 "글이 없습니다" 404 화면으로 바꾼다.</p>
+<h2 id="6-5-실습">6-5. 실습</h2>
+<ol>
+<li><code>PostService</code> 에 <code>long countByAuthor(String author)</code> 를 더하시오. 5장의 쿼리 메서드 <code>countByAuthor</code> 를 부르면 된다. (읽기만 하므로 <code>@Transactional</code> 을 따로 붙이지 않는다)</li>
+<li><code>PostResponse</code> 에 글 내용의 앞 20글자만 담는 <code>summary</code> 값을 더하려면 어디를 고쳐야 하나? (<code>from</code> 메서드)</li>
+<li><code>read</code> 메서드에서 <code>@Transactional</code> 을 지우면 조회수가 올라갈까? 해 보고 까닭을 생각해 보자. (확인 후 되돌린다)</li>
+</ol>
+<h2 id="정리">정리</h2>
+<ul>
+<li>컨트롤러(요청·응답) → 서비스(업무·트랜잭션) → 저장소(DB). 서비스는 여러 컨트롤러가 함께 쓴다.</li>
+<li>화면·API 에는 엔티티 대신 DTO(<code>PostResponse</code>)를, 입력은 DTO(<code>PostForm</code>)로 받는다.</li>
+<li><code>@Transactional</code>: 성공하면 커밋, 예외면 롤백. 트랜잭션 안에서 고친 엔티티는 변경 감지로 저장된다.</li>
+<li>없는 데이터는 <code>orElseThrow</code> 로 예외를 던진다.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li>계층을 나누면 좋은 점 두 가지는?</li>
+<li><code>PostResponse</code> 를 record 로, <code>PostForm</code> 을 getter·setter 클래스로 만든 까닭은?</li>
+<li>변경 감지란 무엇인가? 언제 <code>UPDATE</code> 가 실행되나?</li>
+<li><code>@Transactional</code> 메서드 안에서 예외가 나면 그 메서드에서 바꾼 데이터는 어떻게 되나?</li>
+<li>서비스 클래스에 <code>@Transactional(readOnly = true)</code> 를 붙이고, 일부 메서드에 <code>@Transactional</code> 을 다시 붙이는 까닭은?</li>
+</ol>
+<nav class="pager"><a href="ch05.html"><small>← 이전</small>5장 데이터베이스와 JPA</a><a class="next" href="ch07.html"><small>다음 →</small>7장 프로젝트 1 - 게시판 CRUD 화면</a></nav>
+</article></div>
+<footer>Spring Boot 기초 · 강사 김대철 · <a href="https://github.com/sinaboro/spring-boot-basics">GitHub</a></footer>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/powershell.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/dockerfile.min.js"></script>
+<script>
+document.querySelectorAll('pre code').forEach(function(el){
+  if(window.hljs && !/language-(text|plaintext)/.test(el.className)){ try{ hljs.highlightElement(el); }catch(e){} }
+  var b=document.createElement('button'); b.className='copy'; b.textContent='복사';
+  b.onclick=function(){                       // 코드 상자의 글자를 그대로 클립보드에 복사
+    navigator.clipboard.writeText(el.innerText).then(function(){
+      b.textContent='복사됨'; b.classList.add('ok');
+      setTimeout(function(){ b.textContent='복사'; b.classList.remove('ok'); },1500);
+    });
+  };
+  el.parentNode.appendChild(b);
+});
+</script>
+</body></html>

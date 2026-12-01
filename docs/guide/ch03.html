@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3장. 요청과 응답 - REST API 기초 - Spring Boot 기초</title>
+<meta name="description" content="Java 기초 문법을 배운 학생이  Spring Boot 로 웹 서비스를 처음 만들어 보는 40시간(5일) 과정 의 교안과 실습 코드입니다. 작은 예제로 스프링의 원리(빈·의존성 주입·MVC)를 익힌 뒤,  회원 가입·로그인이 되는 게시판 을 완성합니다. 코드 편집·실행은  IntelliJ IDEA , 데이터베이스는 Docker 로 띄운  PostgreSQL  을 씁니다.">
+<meta property="og:title" content="3장. 요청과 응답 - REST API 기초 - Spring Boot 기초"><meta property="og:description" content="Java 기초 문법을 배운 학생이  Spring Boot 로 웹 서비스를 처음 만들어 보는 40시간(5일) 과정 의 교안과 실습 코드입니다. 작은 예제로 스프링의 원리(빈·의존성 주입·MVC)를 익힌 뒤,  회원 가입·로그인이 되는 게시판 을 완성합니다. 코드 편집·실행은  IntelliJ IDEA , 데이터베이스는 Docker 로 띄운  PostgreSQL  을 씁니다.">
+<meta property="og:image" content="https://sinaboro.github.io/spring-boot-basics/images/b10_detail_owner.png"><meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Crect%20width%3D%2724%27%20height%3D%2724%27%20rx%3D%275%27%20fill%3D%27%236db33f%27/%3E%3Ctext%20x%3D%2712%27%20y%3D%2717%27%20font-size%3D%2712%27%20text-anchor%3D%27middle%27%20fill%3D%27white%27%20font-family%3D%27monospace%27%20font-weight%3D%27bold%27%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
+<script>
+if(/KAKAOTALK/i.test(navigator.userAgent)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);}
+</script>
+<style>
+:root{--ink:#1f2328;--sub:#59636e;--line:#e3e6ea;--bg:#f7f8fa;--card:#fff;--navy:#1f2a37;--acc:#6db33f;--acc2:#3d7d1e;
+--note:#fff7e8;--noteline:#e8890c;--code:#f3f5f7;--out:#fbfbf3;--link:#0969da}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e6edf3;--sub:#9da7b3;--line:#30363d;--bg:#0f141a;
+--card:#161b22;--navy:#0b1017;--note:#2a2312;--noteline:#c77a12;--code:#1b222b;--out:#1d1f16;--link:#58a6ff;--acc2:#6db33f}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+a{color:var(--link)}img{max-width:100%;height:auto}
+header.top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:5}
+header.top .in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;gap:10px;align-items:center}
+header.top a{color:#fff;text-decoration:none}.logo{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.logo b{color:var(--acc)}
+header.top .sp{flex:1}header.top .btn{font-size:14px;border:1px solid #ffffff55;border-radius:8px;padding:4px 10px;white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.doc{display:grid;grid-template-columns:250px minmax(0,1fr);gap:32px;padding:24px 16px 60px;max-width:1180px;margin:0 auto}
+.side{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px}
+.side a{display:block;padding:5px 10px;border-radius:6px;color:var(--ink);text-decoration:none;line-height:1.45}
+.side a.on{background:var(--acc);color:#fff;font-weight:700}.side a:hover:not(.on){background:var(--line)}
+.side .pdf{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+article{min-width:0}
+article h1{font-size:28px;line-height:1.35;margin:0 0 20px;padding-bottom:12px;border-bottom:4px solid var(--acc)}
+article h2{font-size:22px;margin:40px 0 12px;padding-left:10px;border-left:5px solid var(--acc2)}
+article h3{font-size:18px;margin:28px 0 8px}
+figure{margin:18px 0;text-align:center}.heroimg img{max-width:760px;width:100%}figure img{border:1px solid var(--line);border-radius:8px;background:#fff}
+figcaption{font-size:13px;color:var(--sub);margin-top:6px}
+.tbl{overflow-x:auto;margin:14px 0}table{border-collapse:collapse;width:100%;font-size:15px}
+th{background:var(--navy);color:#fff;text-align:left}th,td{padding:7px 10px;border:1px solid var(--line);vertical-align:top}
+blockquote.note{margin:16px 0;padding:10px 16px;background:var(--note);border-left:5px solid var(--noteline);border-radius:6px}
+blockquote.note p{margin:6px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-family:Consolas,"D2Coding",monospace;font-size:.92em}
+p.where{margin:18px 0 -8px;font-size:14px;color:var(--sub)}p.where b{color:#1d5fa8;margin-right:6px}
+.file,.out{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:18px 0 -6px;padding:6px 12px;
+background:var(--navy);color:#dfe6ee;border-radius:8px 8px 0 0;font:13px Consolas,"Malgun Gothic",monospace}
+.out{background:#6b6b4e;color:#fff;width:max-content}
+.file a{color:var(--acc);font-family:inherit;white-space:nowrap}.file span{overflow-wrap:anywhere}
+.file+pre,.out+pre{border-top-left-radius:0;margin-top:6px}.file+pre{border-top-right-radius:0}
+.out+pre{background:var(--out)}
+pre{position:relative;background:var(--code);padding:34px 14px 12px;border-radius:8px;overflow-x:auto;border:1px solid var(--line)}
+pre{line-height:1.55}pre code{display:block;background:none;padding:0;font-size:14px;line-height:1.55}
+pre code.hljs{padding:0!important;background:none!important}
+.copy{position:absolute;top:6px;right:6px;font-size:12px;padding:3px 9px;border-radius:6px;border:1px solid var(--line);
+background:var(--card);color:var(--ink);cursor:pointer;opacity:.85}.copy:hover{opacity:1}.copy.ok{background:#2da44e;color:#fff;border-color:#2da44e}
+.pager{display:flex;gap:12px;justify-content:space-between;margin-top:48px;padding-top:20px;border-top:1px solid var(--line)}
+.pager a{flex:1;padding:12px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);background:var(--card)}
+.pager a small{display:block;color:var(--sub)}.pager .next{text-align:right}
+select.jump{display:none;width:100%;font-size:16px;padding:8px;margin-bottom:12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+@media (max-width:860px){.doc{display:block;padding-top:16px}.side{display:none}select.jump{display:block}article h1{font-size:23px}
+header.top .hide-s{display:none}}
+.hero{background:var(--navy);color:#fff;padding:44px 0 36px}
+.hero h1{font-size:38px;margin:0 0 10px;line-height:1.25}.hero h1 b{color:var(--acc)}
+.hero p{margin:6px 0;color:#c9d4e0;max-width:780px}.hero p strong{color:#fff}.hero .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.cta a{padding:11px 18px;border-radius:10px;text-decoration:none;font-weight:700}
+.cta .main{background:var(--acc);color:#fff}.cta .sub{border:1px solid #ffffff66;color:#fff}
+section{padding:36px 0 8px}section h2{font-size:24px;margin:0 0 6px}section .lead{color:var(--sub);margin:0 0 18px}
+.toc{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
+.toc a{display:flex;gap:12px;align-items:center;padding:8px;border-radius:10px;text-decoration:none;color:var(--ink);
+background:var(--card);border:1px solid var(--line)}
+.toc a:hover{border-color:var(--acc)}
+.toc img{width:96px;height:58px;object-fit:cover;object-position:left top;border:1px solid var(--line);border-radius:6px;background:#fff;flex:none}
+.toc .noimg{width:96px;height:58px;border-radius:6px;background:var(--code);flex:none}
+.dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.dl a{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;text-decoration:none;color:var(--ink)}
+.dl a:hover{border-color:var(--acc)}.dl b{font-family:Consolas,monospace}.dl small{display:block;color:var(--sub)}
+footer{padding:40px 0 50px;color:var(--sub);font-size:14px;text-align:center}
+@media (max-width:600px){.hero h1{font-size:28px}.toc{grid-template-columns:1fr}}
+</style></head><body>
+<header class="top"><div class="in">
+<a class="logo" href="../index.html"><b>Spring Boot</b> 기초</a><span class="sp"></span>
+<a class="btn hide-s" href="../guide/ch00.html">처음부터</a>
+<a class="btn" href="../index.html#chapters">목차</a>
+<a class="btn" href="../SpringBoot_%EA%B8%B0%EC%B4%88_%ED%95%99%EC%8A%B5%EA%B5%90%EC%95%88.pdf" target="_blank">PDF</a>
+<a class="btn" href="https://github.com/sinaboro/spring-boot-basics" target="_blank">GitHub</a>
+</div></header>
+<div class="doc">
+<nav class="side"><a href="ch00.html">0장 과정 안내와 실습 준비</a><a href="ch01.html">1장 Spring Boot 시작하기</a><a href="ch02.html">2장 스프링의 핵심 - 빈과 의존성 주입</a><a href="ch03.html" class=on>3장 요청과 응답 - REST API 기초</a><a href="ch04.html">4장 Thymeleaf 로 화면 만들기</a><a href="ch05.html">5장 데이터베이스와 JPA</a><a href="ch06.html">6장 계층 나누기 - 컨트롤러, 서비스, 저장소</a><a href="ch07.html">7장 프로젝트 1 - 게시판 CRUD 화면</a><a href="ch08.html">8장 입력 검증과 오류 화면</a><a href="ch09.html">9장 REST API 와 테스트</a><a href="ch10.html">10장 로그인과 권한 - Spring Security</a><a href="appA.html">부록 A 오류 해결</a><a href="appB.html">부록 B 어노테이션 한눈에 보기</a><a href="appC.html">부록 C 용어 풀이</a><a href="appD.html">부록 D 확인 문제와 실습 풀이</a><div class="pdf"><a href="../SpringBoot_%EA%B8%B0%EC%B4%88_%ED%95%99%EC%8A%B5%EA%B5%90%EC%95%88.pdf" target="_blank">📕 PDF 교안 (인쇄용)</a></div></nav>
+<article>
+<select class="jump" onchange="location.href=this.value" aria-label="장 이동"><option value="ch00.html">0장 과정 안내와 실습 준비</option><option value="ch01.html">1장 Spring Boot 시작하기</option><option value="ch02.html">2장 스프링의 핵심 - 빈과 의존성 주입</option><option value="ch03.html" selected>3장 요청과 응답 - REST API 기초</option><option value="ch04.html">4장 Thymeleaf 로 화면 만들기</option><option value="ch05.html">5장 데이터베이스와 JPA</option><option value="ch06.html">6장 계층 나누기 - 컨트롤러, 서비스, 저장소</option><option value="ch07.html">7장 프로젝트 1 - 게시판 CRUD 화면</option><option value="ch08.html">8장 입력 검증과 오류 화면</option><option value="ch09.html">9장 REST API 와 테스트</option><option value="ch10.html">10장 로그인과 권한 - Spring Security</option><option value="appA.html">부록 A 오류 해결</option><option value="appB.html">부록 B 어노테이션 한눈에 보기</option><option value="appC.html">부록 C 용어 풀이</option><option value="appD.html">부록 D 확인 문제와 실습 풀이</option></select>
+<h1 id="3장-요청과-응답---rest-api-기초">3장. 요청과 응답 - REST API 기초</h1>
+<h2 id="학습-목표">학습 목표</h2>
+<ul>
+<li>HTTP 요청(메서드, 주소, 본문)과 응답(상태 코드, 본문)의 모양을 안다.</li>
+<li>REST API 의 주소 짓는 규칙을 안다.</li>
+<li><code>@PathVariable</code> <code>@RequestParam</code> <code>@RequestBody</code> 로 요청의 값을 받는다.</li>
+<li><code>ResponseEntity</code> 로 상태 코드(200, 201, 404)를 정해 응답한다.</li>
+<li><code>curl</code> 로 API 를 시험한다.</li>
+</ul>
+<h2 id="3-1-http-요청과-응답">3-1. HTTP 요청과 응답</h2>
+<p>브라우저와 서버는 <strong>HTTP</strong> 라는 약속으로 이야기한다. 요청과 응답은 글자로 된 편지와 같다.</p>
+<figure><a href="../images/fig_http.png" target="_blank"><img src="../images/fig_http.png" alt="HTTP 요청과 응답의 모양" loading="lazy"></a><figcaption>HTTP 요청과 응답의 모양</figcaption></figure>
+<p><strong>요청 메서드</strong> - 무엇을 하려는지</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>메서드</th>
+<th>뜻</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET</code></td>
+<td>가져오기 (주소 창에 치는 것)</td>
+<td>목록 보기, 글 읽기</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td>새로 만들기</td>
+<td>글쓰기, 회원 가입</td>
+</tr>
+<tr>
+<td><code>PUT</code></td>
+<td>통째로 고치기</td>
+<td>글 고치기</td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td>지우기</td>
+<td>글 지우기</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>상태 코드</strong> - 결과가 어떤지</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>200 OK</code></td>
+<td>성공</td>
+</tr>
+<tr>
+<td><code>201 Created</code></td>
+<td>성공, 새로 만들었다</td>
+</tr>
+<tr>
+<td><code>204 No Content</code></td>
+<td>성공, 돌려줄 내용은 없다 (지우기)</td>
+</tr>
+<tr>
+<td><code>302 Found</code></td>
+<td>다른 주소로 가라 (리다이렉트, 4장)</td>
+</tr>
+<tr>
+<td><code>400 Bad Request</code></td>
+<td>요청이 잘못됐다 (입력값 오류)</td>
+</tr>
+<tr>
+<td><code>401</code> / <code>403</code></td>
+<td>로그인이 필요하다 / 권한이 없다 (10장)</td>
+</tr>
+<tr>
+<td><code>404 Not Found</code></td>
+<td>그런 것이 없다</td>
+</tr>
+<tr>
+<td><code>500 Internal Server Error</code></td>
+<td>서버 코드에서 오류가 났다</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3-2-rest-api">3-2. REST API</h2>
+<p><strong>API</strong> 는 프로그램끼리 데이터를 주고받는 창구다. 화면(HTML) 대신 <strong>JSON</strong> 을 주고받는다. React 같은 프론트엔드, 모바일 앱이 서버의 API 를 부른다.</p>
+<p><strong>REST</strong> 는 API 주소를 짓는 널리 쓰는 방법이다. <strong>주소는 "무엇(자원)" 을 명사로, "어떻게" 는 HTTP 메서드로</strong> 나타낸다.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>하고 싶은 일</th>
+<th>REST 방식</th>
+<th>피할 방식</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>메뉴 목록</td>
+<td><code>GET /api/menus</code></td>
+<td><code>GET /getMenuList</code></td>
+</tr>
+<tr>
+<td>2번 메뉴</td>
+<td><code>GET /api/menus/2</code></td>
+<td><code>GET /menu?id=2&amp;action=get</code></td>
+</tr>
+<tr>
+<td>메뉴 추가</td>
+<td><code>POST /api/menus</code></td>
+<td><code>GET /addMenu?name=..</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3-3-메뉴-api-만들기">3-3. 메뉴 API 만들기</h2>
+<p>데이터베이스는 5장에서 배우므로, 우선 메뉴를 <strong>메모리의 List</strong> 에 보관한다.</p>
+<div class="file"><span>📄 hello/src/main/java/com/example/hello/menu/Menu.java</span><a href="https://github.com/sinaboro/spring-boot-basics/blob/main/hello/src/main/java/com/example/hello/menu/Menu.java" target="_blank">GitHub 에서 보기</a></div>
+
+<pre><code class="language-java">package com.example.hello.menu;
+
+/**
+ * 메뉴 한 개 (3·4장).
+ * record: 값만 담는 클래스를 짧게 쓰는 Java 문법. 생성자, 꺼내는 메서드(id(), name() ...), equals 를 자동으로 만든다.
+ * JSON 으로 바뀔 때는 {&quot;id&quot;:1,&quot;name&quot;:&quot;아메리카노&quot;,&quot;price&quot;:3000} 모양이 된다.
+ */
+public record Menu(Long id, String name, int price) {
+}
+</code></pre>
+<div class="file"><span>📄 hello/src/main/java/com/example/hello/menu/MenuStore.java</span><a href="https://github.com/sinaboro/spring-boot-basics/blob/main/hello/src/main/java/com/example/hello/menu/MenuStore.java" target="_blank">GitHub 에서 보기</a></div>
+
+<pre><code class="language-java">package com.example.hello.menu;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicLong;
+
+import org.springframework.stereotype.Component;
+
+/**
+ * 메뉴를 메모리(List)에 보관하는 저장소 (3·4장).
+ * 아직 데이터베이스를 배우기 전이므로 List 에 둔다. 서버를 다시 켜면 처음 세 개로 돌아간다.
+ * 5장부터는 같은 일을 PostgreSQL + JPA 가 한다.
+ * 빈은 하나만 만들어져 여러 요청이 동시에 함께 쓰므로, 동시에 써도 안전한 목록(CopyOnWriteArrayList)과
+ * 번호표(AtomicLong)를 쓴다.
+ */
+@Component
+public class MenuStore {
+
+    private final List&lt;Menu&gt; menus = new CopyOnWriteArrayList&lt;&gt;();
+    private final AtomicLong sequence = new AtomicLong();
+
+    public MenuStore() {
+        save(&quot;아메리카노&quot;, 3000);
+        save(&quot;카페라테&quot;, 4000);
+        save(&quot;바닐라라테&quot;, 4500);
+    }
+
+    public List&lt;Menu&gt; findAll() {
+        return List.copyOf(menus); // 밖에서 목록을 고치지 못하게 복사본을 준다
+    }
+
+    public Optional&lt;Menu&gt; findById(Long id) { // 없을 수도 있으므로 Optional 로 감싼다
+        return menus.stream().filter(m -&gt; m.id().equals(id)).findFirst();
+    }
+
+    public List&lt;Menu&gt; search(String keyword) {
+        return menus.stream().filter(m -&gt; m.name().contains(keyword)).toList();
+    }
+
+    public Menu save(String name, int price) {
+        Menu menu = new Menu(sequence.incrementAndGet(), name, price);
+        menus.add(menu);
+        return menu;
+    }
+}
+</code></pre>
+<p>이제 API 컨트롤러다.</p>
+<div class="file"><span>📄 hello/src/main/java/com/example/hello/menu/MenuApiController.java</span><a href="https://github.com/sinaboro/spring-boot-basics/blob/main/hello/src/main/java/com/example/hello/menu/MenuApiController.java" target="_blank">GitHub 에서 보기</a></div>
+
+<pre><code class="language-java">package com.example.hello.menu;
+
+import java.net.URI;
+import java.util.List;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * 메뉴 REST API (3장). JSON 을 주고받는다.
+ *   GET  /api/menus                        전체 목록
+ *   GET  /api/menus/{id}                   한 개 (없으면 404)
+ *   GET  /api/menus/search?keyword=라테    이름으로 찾기
+ *   POST /api/menus                        새로 만들기 (201 Created)
+ */
+@RestController
+@RequestMapping(&quot;/api/menus&quot;) // 이 클래스의 모든 주소 앞에 /api/menus 가 붙는다
+public class MenuApiController {
+
+    private final MenuStore menuStore;
+
+    public MenuApiController(MenuStore menuStore) {
+        this.menuStore = menuStore;
+    }
+
+    @GetMapping
+    public List&lt;Menu&gt; list() {
+        return menuStore.findAll(); // List&lt;Menu&gt; → JSON 배열 [ {...}, {...} ]
+    }
+
+    // {id} 자리의 값이 @PathVariable 로 들어온다. /api/menus/2 → id = 2
+    @GetMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;Menu&gt; detail(@PathVariable Long id) {
+        return menuStore.findById(id)
+                .map(ResponseEntity::ok)                      // 있으면 200 OK + 본문
+                .orElse(ResponseEntity.notFound().build());   // 없으면 404 Not Found, 본문 없음
+    }
+
+    // ?keyword=라테 처럼 주소 뒤 물음표 값이 @RequestParam 으로 들어온다
+    @GetMapping(&quot;/search&quot;)
+    public List&lt;Menu&gt; search(@RequestParam String keyword) {
+        return menuStore.search(keyword);
+    }
+
+    // 요청 본문(JSON)이 @RequestBody 로 MenuRequest 객체가 되어 들어온다
+    @PostMapping
+    public ResponseEntity&lt;Menu&gt; create(@RequestBody MenuRequest request) {
+        Menu saved = menuStore.save(request.name(), request.price());
+        // 201 Created + Location 머리글(새로 만든 것의 주소) + 본문
+        return ResponseEntity.created(URI.create(&quot;/api/menus/&quot; + saved.id())).body(saved);
+    }
+}
+</code></pre>
+<p>요청에서 값을 꺼내는 방법 세 가지를 정리하자.</p>
+<figure><a href="../images/fig_request_parts.png" target="_blank"><img src="../images/fig_request_parts.png" alt="요청의 어느 부분을 어떤 어노테이션으로 받는가" loading="lazy"></a><figcaption>요청의 어느 부분을 어떤 어노테이션으로 받는가</figcaption></figure>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>어노테이션</th>
+<th>요청의 어디에서</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@PathVariable</code></td>
+<td>주소의 한 부분 <code>{id}</code></td>
+<td><code>/api/menus/2</code> → <code>id = 2</code></td>
+</tr>
+<tr>
+<td><code>@RequestParam</code></td>
+<td>주소 뒤 <code>?이름=값</code> (또는 폼 입력)</td>
+<td><code>/api/menus/search?keyword=라테</code></td>
+</tr>
+<tr>
+<td><code>@RequestBody</code></td>
+<td>요청 본문의 JSON</td>
+<td><code>{"name":"카푸치노","price":4500}</code> → <code>MenuRequest</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>MenuRequest</code> 는 JSON 을 받을 그릇이다.</p>
+<div class="file"><span>📄 hello/src/main/java/com/example/hello/menu/MenuRequest.java</span><a href="https://github.com/sinaboro/spring-boot-basics/blob/main/hello/src/main/java/com/example/hello/menu/MenuRequest.java" target="_blank">GitHub 에서 보기</a></div>
+
+<pre><code class="language-java">package com.example.hello.menu;
+
+/**
+ * 메뉴를 새로 만들 때 받는 값 (3장).
+ * id 는 서버가 정하므로 받지 않는다. 요청 JSON {&quot;name&quot;:&quot;라테&quot;,&quot;price&quot;:4000} 이 이 객체로 바뀐다.
+ */
+public record MenuRequest(String name, int price) {
+}
+</code></pre>
+<h2 id="3-4-curl-로-api-시험하기">3-4. curl 로 API 시험하기</h2>
+<p>GET 요청은 브라우저로도 볼 수 있지만, POST 처럼 본문을 보내는 요청은 브라우저 주소 창으로는 보낼 수 없다. 터미널의 <strong>curl</strong> 로 보내 보자. Windows 10 이상에는 <code>curl.exe</code> 가 들어 있다.</p>
+<p>서버를 켜 두고, IntelliJ 아래쪽 <strong>터미널</strong> 탭(또는 PowerShell)을 연다.</p>
+<p class="where"><b>PowerShell</b> 저장소 폴더 `C:\study\spring-boot-basics` 에서</p>
+
+<pre><code class="language-powershell">chcp 65001        # 터미널 글자판을 UTF-8 로 (한글 JSON 이 깨지지 않게. 터미널을 열 때마다 한 번)
+curl.exe http://localhost:8080/api/menus
+</code></pre>
+<div class="out">실행 결과</div>
+
+<pre><code class="language-text">PS C:\study\spring-boot-basics&gt; chcp 65001
+Active code page: 65001
+PS C:\study\spring-boot-basics&gt; curl.exe http://localhost:8080/api/menus
+[{&quot;id&quot;:1,&quot;name&quot;:&quot;아메리카노&quot;,&quot;price&quot;:3000},{&quot;id&quot;:2,&quot;name&quot;:&quot;카페라테&quot;,&quot;price&quot;:4000},{&quot;id&quot;:3,&quot;name&quot;:&quot;바닐라라테&quot;,&quot;price&quot;:4500}]
+</code></pre>
+<blockquote class="note">
+<p>PowerShell 에서는 <code>curl</code> 이 <code>Invoke-WebRequest</code> 의 별명이라 다르게 동작한다. <strong>꼭 <code>curl.exe</code></strong> 라고 친다.</p>
+</blockquote>
+<p><code>-i</code> 를 붙이면 응답 머리(헤더)와 <strong>상태 코드</strong>까지 보여 준다.</p>
+<pre><code class="language-powershell">curl.exe -i http://localhost:8080/api/menus/2       # 있는 메뉴
+curl.exe -i http://localhost:8080/api/menus/99      # 없는 메뉴
+</code></pre>
+<div class="out">실행 결과</div>
+
+<pre><code class="language-text">PS C:\study\spring-boot-basics&gt; curl.exe -i http://localhost:8080/api/menus/2
+HTTP/1.1 200 
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Tue, 01 Dec 2026 01:48:51 GMT
+
+{&quot;id&quot;:2,&quot;name&quot;:&quot;카페라테&quot;,&quot;price&quot;:4000}
+PS C:\study\spring-boot-basics&gt; curl.exe -i http://localhost:8080/api/menus/99
+HTTP/1.1 404 
+Content-Length: 0
+Date: Tue, 01 Dec 2026 01:48:51 GMT
+</code></pre>
+<ul>
+<li>첫 줄 <code>HTTP/1.1 200</code> 이 상태 코드다. (톰캣은 <code>OK</code> 같은 글을 붙이지 않고 숫자만 보낸다)</li>
+<li>없는 메뉴는 <code>404</code> 이고 본문이 없다 (<code>Content-Length: 0</code>). <code>ResponseEntity.notFound().build()</code> 그대로다.</li>
+</ul>
+<h3 id="주소에-한글을-넣을-때">주소에 한글을 넣을 때</h3>
+<p>검색 주소에는 <code>?keyword=라테</code> 처럼 한글이 들어간다. <strong>브라우저</strong>로 http://localhost:8080/api/menus/search?keyword=라테 를 열면 잘 된다. 그런데 PowerShell 에서 curl 로 그대로 보내면 400 이 난다.</p>
+<pre><code class="language-powershell">curl.exe &quot;http://localhost:8080/api/menus/search?keyword=라테&quot;                      # 한글을 그대로
+curl.exe &quot;http://localhost:8080/api/menus/search?keyword=%EB%9D%BC%ED%85%8C&quot;        # 한글을 %XX 로 바꿔서
+</code></pre>
+<div class="out">실행 결과</div>
+
+<pre><code class="language-text">PS C:\study\spring-boot-basics&gt; curl.exe &quot;http://localhost:8080/api/menus/search?keyword=라테&quot;
+&lt;!doctype html&gt;&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;title&gt;HTTP Status 400 – Bad Request&lt;/title&gt;&lt;style type=&quot;text/css&quot;&gt;body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;h1&gt;HTTP Status 400 – Bad Request&lt;/h1&gt;&lt;/body&gt;&lt;/html&gt;
+PS C:\study\spring-boot-basics&gt; curl.exe &quot;http://localhost:8080/api/menus/search?keyword=%EB%9D%BC%ED%85%8C&quot;
+[{&quot;id&quot;:2,&quot;name&quot;:&quot;카페라테&quot;,&quot;price&quot;:4000},{&quot;id&quot;:3,&quot;name&quot;:&quot;바닐라라테&quot;,&quot;price&quot;:4500}]
+</code></pre>
+<p>주소에는 원래 영어·숫자·몇몇 기호만 쓸 수 있다. 그래서 한글은 <strong><code>%EB%9D%BC</code> 같은 모양으로 바꿔서</strong>(URL 인코딩) 보내야 한다. 브라우저는 이 일을 알아서 해 주지만, PowerShell 의 curl 은 한글을 그대로 보내서 서버(톰캣)가 거절한다. 한글이 든 GET 주소는 <strong>브라우저로 시험</strong>하자. (<code>?</code> 나 <code>&amp;</code> 가 든 주소는 PowerShell 에서 꼭 따옴표로 감싼다)</p>
+<h3 id="post-로-json-보내기">POST 로 JSON 보내기</h3>
+<p>JSON 을 명령 줄에 직접 쓰면 따옴표 처리가 까다롭다. 저장소의 <code>requests</code> 폴더에 JSON 파일을 만들어 두었다.</p>
+<div class="file"><span>📄 requests/new-menu.json</span><a href="https://github.com/sinaboro/spring-boot-basics/blob/main/requests/new-menu.json" target="_blank">GitHub 에서 보기</a></div>
+
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;카푸치노&quot;,
+  &quot;price&quot;: 4500
+}
+</code></pre>
+<pre><code class="language-powershell">curl.exe -i -X POST -H &quot;Content-Type: application/json&quot; -d &quot;@requests/new-menu.json&quot; http://localhost:8080/api/menus
+curl.exe http://localhost:8080/api/menus
+</code></pre>
+<ul>
+<li><code>-X POST</code> 요청 메서드, <code>-H</code> 요청 머리 (본문이 JSON 이라고 알린다), <code>-d @파일</code> 그 파일의 내용을 본문으로 보낸다.</li>
+</ul>
+<div class="out">실행 결과</div>
+
+<pre><code class="language-text">PS C:\study\spring-boot-basics&gt; curl.exe -i -X POST -H &quot;Content-Type: application/json&quot; -d &quot;@requests/new-menu.json&quot; http://localhost:8080/api/menus
+HTTP/1.1 201 
+Location: /api/menus/4
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Tue, 01 Dec 2026 01:48:52 GMT
+
+{&quot;id&quot;:4,&quot;name&quot;:&quot;카푸치노&quot;,&quot;price&quot;:4500}
+PS C:\study\spring-boot-basics&gt; curl.exe http://localhost:8080/api/menus
+[{&quot;id&quot;:1,&quot;name&quot;:&quot;아메리카노&quot;,&quot;price&quot;:3000},{&quot;id&quot;:2,&quot;name&quot;:&quot;카페라테&quot;,&quot;price&quot;:4000},{&quot;id&quot;:3,&quot;name&quot;:&quot;바닐라라테&quot;,&quot;price&quot;:4500},{&quot;id&quot;:4,&quot;name&quot;:&quot;카푸치노&quot;,&quot;price&quot;:4500}]
+</code></pre>
+<p><code>201 Created</code> 와 새 메뉴의 주소(<code>Location</code>)가 왔고, 목록에 4번 메뉴가 생겼다. <strong>서버를 다시 시작하면</strong> 메모리에만 있던 4번은 사라진다. 그래서 5장에서 데이터베이스를 쓴다.</p>
+<blockquote class="note">
+<p><code>Content-Type</code> 머리를 빠뜨리면 서버는 본문이 JSON 인지 모른다. 그러면 <code>415 Unsupported Media Type</code> 오류가 난다.</p>
+</blockquote>
+<h2 id="3-5-실습">3-5. 실습</h2>
+<ol>
+<li><code>GET /api/menus/cheap?max=4000</code> 으로 오면 가격이 <code>max</code> 이하인 메뉴만 돌려주는 메서드를 만드시오. (<code>MenuStore</code> 에 메서드를 더하고 <code>stream().filter(...)</code> 를 쓴다)</li>
+<li><code>requests/new-menu.json</code> 을 복사해 <code>my-menu.json</code> 을 만들고, 내가 좋아하는 메뉴를 POST 로 등록해 보시오.</li>
+<li><code>curl.exe -i http://localhost:8080/api/menus/abc</code> 처럼 번호 자리에 글자를 넣으면 상태 코드는 무엇이 나오나? 왜일까?</li>
+</ol>
+<h2 id="정리">정리</h2>
+<ul>
+<li>HTTP 요청 = 메서드 + 주소 + (본문), 응답 = 상태 코드 + 본문.</li>
+<li>REST: 주소는 명사(<code>/api/menus/2</code>), 행동은 메서드(GET·POST·PUT·DELETE).</li>
+<li><code>@PathVariable</code> 주소 조각, <code>@RequestParam</code> <code>?이름=값</code>, <code>@RequestBody</code> JSON 본문.</li>
+<li>상태 코드까지 정하려면 <code>ResponseEntity</code> 를 돌려준다 (<code>ok</code>, <code>created</code>, <code>notFound</code>).</li>
+<li>시험은 <code>curl.exe -i ...</code> (<code>-X</code> 메서드, <code>-H</code> 머리, <code>-d @파일</code> 본문).</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li>3번 글을 지우는 REST API 의 메서드와 주소는?</li>
+<li><code>/api/menus/7</code> 에서 7 을 받으려면 어떤 어노테이션을 쓰나? <code>/api/menus?page=7</code> 이라면?</li>
+<li>새로 만들기에 성공했을 때 알맞은 상태 코드는?</li>
+<li><code>@RequestBody</code> 로 JSON 을 받는데 요청에 <code>Content-Type: application/json</code> 이 없으면?</li>
+<li>PowerShell 에서 <code>curl.exe</code> 대신 <code>curl</code> 이라고 치면 어떤 일이 생기나?</li>
+</ol>
+<nav class="pager"><a href="ch02.html"><small>← 이전</small>2장 스프링의 핵심 - 빈과 의존성 주입</a><a class="next" href="ch04.html"><small>다음 →</small>4장 Thymeleaf 로 화면 만들기</a></nav>
+</article></div>
+<footer>Spring Boot 기초 · 강사 김대철 · <a href="https://github.com/sinaboro/spring-boot-basics">GitHub</a></footer>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/powershell.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/dockerfile.min.js"></script>
+<script>
+document.querySelectorAll('pre code').forEach(function(el){
+  if(window.hljs && !/language-(text|plaintext)/.test(el.className)){ try{ hljs.highlightElement(el); }catch(e){} }
+  var b=document.createElement('button'); b.className='copy'; b.textContent='복사';
+  b.onclick=function(){                       // 코드 상자의 글자를 그대로 클립보드에 복사
+    navigator.clipboard.writeText(el.innerText).then(function(){
+      b.textContent='복사됨'; b.classList.add('ok');
+      setTimeout(function(){ b.textContent='복사'; b.classList.remove('ok'); },1500);
+    });
+  };
+  el.parentNode.appendChild(b);
+});
+</script>
+</body></html>
