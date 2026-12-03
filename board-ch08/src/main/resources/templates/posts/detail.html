@@ -5,6 +5,7 @@
 <body>
 <header th:replace="~{fragments/layout :: header}"></header>
 <main>
+    <!-- 글을 쓰거나 고친 뒤 redirect 되어 왔다면 "저장했습니다" 알림이 한 번 보인다 (layout.html 의 flash 조각) -->
     <div th:replace="~{fragments/layout :: flash}"></div>
 
     <article class="post">
@@ -23,6 +24,7 @@
 
     <div class="actions">
         <a class="button light" th:href="@{/posts}">목록</a>
+        <!-- @{/posts/{id}/edit(id=3)} → /posts/3/edit -->
         <a class="button" th:href="@{/posts/{id}/edit(id=${post.id})}">고치기</a>
         <!-- 지우기는 POST 폼으로 보낸다. onsubmit 의 confirm 이 "정말?" 을 묻고, 취소하면 보내지 않는다 -->
         <form th:action="@{/posts/{id}/delete(id=${post.id})}" method="post" onsubmit="return confirm('정말 지울까요?')">

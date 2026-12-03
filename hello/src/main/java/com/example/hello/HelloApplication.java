@@ -13,6 +13,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class HelloApplication {
 
+    // Java 프로그램의 시작 메서드. IntelliJ 에서 왼쪽의 ▶ 를 누르면 여기서부터 실행된다
     public static void main(String[] args) {
         SpringApplication.run(HelloApplication.class, args); // 내장 서버를 켜고 요청을 기다린다
     }

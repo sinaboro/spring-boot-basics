@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<!-- 8장 실수 ②: user 가 null 인데 user.name 을 꺼낸다 → 오류 화면 -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('실수 - null')}"></head>
+<body>
+<main>
+    <!-- 고치는 법: ${user?.name} (안전 내비게이션) 또는 th:if="${user != null}" 로 감싼다 -->
+    <p th:text="${user.name}">이름</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<!-- 6장: 책 한 권 보기. 등록한 뒤 redirect 로 오는 화면 -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('책 보기')}"></head>
+<body>
+<header th:replace="~{fragments/common :: header('books')}"></header>
+<main>
+    <!-- flash 알림: redirect 직전에 addFlashAttribute 로 담은 값. 한 번 보이고 사라진다 (새로고침하면 없다) -->
+    <p class="flash" th:if="${message}" th:text="${message}">등록했습니다.</p>
+
+    <!-- th:object 로 book 을 골라 두고 안쪽은 *{...} 로 짧게 -->
+    <div th:if="${book != null}" th:object="${book}" class="card">
+        <h1 th:text="*{title}">제목</h1>
+        <table>
+            <tr><th>지은이</th><td th:text="*{author}">지은이</td></tr>
+            <tr><th>분류</th><td th:text="*{category.label}">분류</td></tr>
+            <tr><th>가격</th><td th:text="*{#numbers.formatInteger(price, 1, 'COMMA')} + '원'">0원</td></tr>
+            <tr><th>펴낸 날</th><td th:text="*{#temporals.format(publishedAt, 'yyyy년 M월 d일')}">날짜</td></tr>
+            <tr><th>꼬리표</th>
+                <td><span th:each="tag : *{tags}" class="badge" th:text="${tag}">꼬리표</span>
+                    <span th:if="*{tags.isEmpty()}" class="muted">없음</span></td></tr>
+            <tr><th>판매</th><td th:text="*{soldOut} ? '품절' : '판매 중'">판매 중</td></tr>
+        </table>
+    </div>
+    <p th:unless="${book != null}" class="error-box">그런 책이 없습니다.</p>
+
+    <p><a th:href="@{/books}">← 목록으로</a></p>
+</main>
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

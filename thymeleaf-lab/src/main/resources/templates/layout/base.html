@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<!--
+  7장: 화면 전체의 틀(레이아웃). html 태그 자체가 조각이다.
+  layout(title, content) 두 값을 받는다.
+    title   : 창 제목에 쓸 글
+    content : 가운데에 끼울 조각 (쓰는 쪽에서 ~{::main} 으로 자기 <main> 을 넘긴다)
+  머리·옆 메뉴·꼬리는 여기 한 곳에만 있으므로, 고치면 이 틀을 쓰는 모든 화면이 함께 바뀐다.
+-->
+<html th:fragment="layout(title, content)" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="|${title} - #{site.title}|">제목</title>
+    <link rel="stylesheet" th:href="@{/css/lab.css}">
+</head>
+<body>
+<header th:replace="~{fragments/common :: header('layout')}"></header>
+
+<div class="with-side">   <!-- 옆 메뉴 + 내용을 가로로 놓는 틀 (lab.css 의 .with-side) -->
+    <!-- 이 자리가 content 로 받은 조각(각 화면의 <main>)으로 바뀐다 -->
+    <main th:replace="${content}">
+        <p>여기에 각 화면의 내용이 들어간다</p>
+    </main>
+
+    <!-- 옆 메뉴: 레이아웃을 쓰는 모든 화면에 똑같이 나온다 -->
+    <nav class="side card">
+        <b>7장 레이아웃</b>
+        <a th:href="@{/layout/notice}">공지사항</a>
+        <a th:href="@{/layout/about}">책방 소개</a>
+        <a th:href="@{/layout/compare}">insert vs replace</a>
+    </nav>
+</div>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

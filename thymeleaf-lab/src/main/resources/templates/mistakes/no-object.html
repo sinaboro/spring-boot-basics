@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<!-- 8장 실수 ③: 컨트롤러가 Model 에 bookForm 을 담지 않았는데 th:object 로 쓴다 → 오류 화면 -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('실수 - th:object')}"></head>
+<body>
+<main>
+    <!-- 고치는 법: 컨트롤러에서 model.addAttribute("bookForm", new BookForm()) -->
+    <form th:object="${bookForm}" method="post">
+        <input type="text" th:field="*{title}">
+    </form>
+</main>
+</body>
+</html>

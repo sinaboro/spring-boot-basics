@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>5장. Spring Data JPA 저장소 - JPA 보충 교안</title>
+<meta name="description" content="Java 기초 문법을 배운 학생이  Spring Boot 로 웹 서비스를 처음 만들어 보는 40시간(5일) 과정 의 교안과 실습 코드입니다. 작은 예제로 스프링의 원리(빈·의존성 주입·MVC)를 익힌 뒤,  회원 가입·로그인이 되는 게시판 을 완성합니다. 코드 편집·실행은  IntelliJ IDEA , 데이터베이스는 Docker 로 띄운  PostgreSQL  을 씁니다.">
+<meta property="og:title" content="5장. Spring Data JPA 저장소 - JPA 보충 교안"><meta property="og:description" content="Java 기초 문법을 배운 학생이  Spring Boot 로 웹 서비스를 처음 만들어 보는 40시간(5일) 과정 의 교안과 실습 코드입니다. 작은 예제로 스프링의 원리(빈·의존성 주입·MVC)를 익힌 뒤,  회원 가입·로그인이 되는 게시판 을 완성합니다. 코드 편집·실행은  IntelliJ IDEA , 데이터베이스는 Docker 로 띄운  PostgreSQL  을 씁니다.">
+<meta property="og:image" content="https://sinaboro.github.io/spring-boot-basics/images/b10_detail_owner.png"><meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Crect%20width%3D%2724%27%20height%3D%2724%27%20rx%3D%275%27%20fill%3D%27%236db33f%27/%3E%3Ctext%20x%3D%2712%27%20y%3D%2717%27%20font-size%3D%2712%27%20text-anchor%3D%27middle%27%20fill%3D%27white%27%20font-family%3D%27monospace%27%20font-weight%3D%27bold%27%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
+<script>
+if(/KAKAOTALK/i.test(navigator.userAgent)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);}
+</script>
+<style>
+:root{--ink:#1f2328;--sub:#59636e;--line:#e3e6ea;--bg:#f7f8fa;--card:#fff;--navy:#1f2a37;--acc:#6db33f;--acc2:#3d7d1e;
+--note:#fff7e8;--noteline:#e8890c;--code:#f3f5f7;--out:#fbfbf3;--link:#0969da}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e6edf3;--sub:#9da7b3;--line:#30363d;--bg:#0f141a;
+--card:#161b22;--navy:#0b1017;--note:#2a2312;--noteline:#c77a12;--code:#1b222b;--out:#1d1f16;--link:#58a6ff;--acc2:#6db33f}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+a{color:var(--link)}img{max-width:100%;height:auto}
+header.top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:5}
+header.top .in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;gap:10px;align-items:center}
+header.top a{color:#fff;text-decoration:none}.logo{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.logo b{color:var(--acc)}
+header.top .sp{flex:1}header.top .btn{font-size:14px;border:1px solid #ffffff55;border-radius:8px;padding:4px 10px;white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.doc{display:grid;grid-template-columns:250px minmax(0,1fr);gap:32px;padding:24px 16px 60px;max-width:1180px;margin:0 auto}
+.side{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px}
+.side a{display:block;padding:5px 10px;border-radius:6px;color:var(--ink);text-decoration:none;line-height:1.45}
+.side a.on{background:var(--acc);color:#fff;font-weight:700}.side a:hover:not(.on){background:var(--line)}
+.side .pdf{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+article{min-width:0}
+article h1{font-size:28px;line-height:1.35;margin:0 0 20px;padding-bottom:12px;border-bottom:4px solid var(--acc)}
+article h2{font-size:22px;margin:40px 0 12px;padding-left:10px;border-left:5px solid var(--acc2)}
+article h3{font-size:18px;margin:28px 0 8px}
+figure{margin:18px 0;text-align:center}.heroimg img{max-width:760px;width:100%}figure img{border:1px solid var(--line);border-radius:8px;background:#fff}
+figcaption{font-size:13px;color:var(--sub);margin-top:6px}
+.tbl{overflow-x:auto;margin:14px 0}table{border-collapse:collapse;width:100%;font-size:15px}
+th{background:var(--navy);color:#fff;text-align:left}th,td{padding:7px 10px;border:1px solid var(--line);vertical-align:top}
+blockquote.note{margin:16px 0;padding:10px 16px;background:var(--note);border-left:5px solid var(--noteline);border-radius:6px}
+blockquote.note p{margin:6px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-family:Consolas,"D2Coding",monospace;font-size:.92em}
+p.where{margin:18px 0 -8px;font-size:14px;color:var(--sub)}p.where b{color:#1d5fa8;margin-right:6px}
+.file,.out{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:18px 0 -6px;padding:6px 12px;
+background:var(--navy);color:#dfe6ee;border-radius:8px 8px 0 0;font:13px Consolas,"Malgun Gothic",monospace}
+.out{background:#6b6b4e;color:#fff;width:max-content}
+.file a{color:var(--acc);font-family:inherit;white-space:nowrap}.file span{overflow-wrap:anywhere}
+.file+pre,.out+pre{border-top-left-radius:0;margin-top:6px}.file+pre{border-top-right-radius:0}
+.out+pre{background:var(--out)}
+pre{position:relative;background:var(--code);padding:34px 14px 12px;border-radius:8px;overflow-x:auto;border:1px solid var(--line)}
+pre{line-height:1.55}pre code{display:block;background:none;padding:0;font-size:14px;line-height:1.55}
+pre code.hljs{padding:0!important;background:none!important}
+.copy{position:absolute;top:6px;right:6px;font-size:12px;padding:3px 9px;border-radius:6px;border:1px solid var(--line);
+background:var(--card);color:var(--ink);cursor:pointer;opacity:.85}.copy:hover{opacity:1}.copy.ok{background:#2da44e;color:#fff;border-color:#2da44e}
+.pager{display:flex;gap:12px;justify-content:space-between;margin-top:48px;padding-top:20px;border-top:1px solid var(--line)}
+.pager a{flex:1;padding:12px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);background:var(--card)}
+.pager a small{display:block;color:var(--sub)}.pager .next{text-align:right}
+select.jump{display:none;width:100%;font-size:16px;padding:8px;margin-bottom:12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+@media (max-width:860px){.doc{display:block;padding-top:16px}.side{display:none}select.jump{display:block}article h1{font-size:23px}
+header.top .hide-s{display:none}}
+.hero{background:var(--navy);color:#fff;padding:44px 0 36px}
+.hero h1{font-size:38px;margin:0 0 10px;line-height:1.25}.hero h1 b{color:var(--acc)}
+.hero p{margin:6px 0;color:#c9d4e0;max-width:780px}.hero p strong{color:#fff}.hero .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.cta a{padding:11px 18px;border-radius:10px;text-decoration:none;font-weight:700}
+.cta .main{background:var(--acc);color:#fff}.cta .sub{border:1px solid #ffffff66;color:#fff}
+section{padding:36px 0 8px}section h2{font-size:24px;margin:0 0 6px}section .lead{color:var(--sub);margin:0 0 18px}
+.toc{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
+.toc a{display:flex;gap:12px;align-items:center;padding:8px;border-radius:10px;text-decoration:none;color:var(--ink);
+background:var(--card);border:1px solid var(--line)}
+.toc a:hover{border-color:var(--acc)}
+.toc img{width:96px;height:58px;object-fit:cover;object-position:left top;border:1px solid var(--line);border-radius:6px;background:#fff;flex:none}
+.toc .noimg{width:96px;height:58px;border-radius:6px;background:var(--code);flex:none}
+.dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.dl a{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;text-decoration:none;color:var(--ink)}
+.dl a:hover{border-color:var(--acc)}.dl b{font-family:Consolas,monospace}.dl small{display:block;color:var(--sub)}
+footer{padding:40px 0 50px;color:var(--sub);font-size:14px;text-align:center}
+@media (max-width:600px){.hero h1{font-size:28px}.toc{grid-template-columns:1fr}}
+</style></head><body>
+<header class="top"><div class="in">
+<a class="logo" href="../index.html"><b>Spring Boot</b> 기초</a><span class="sp"></span>
+<a class="btn hide-s" href="../guide/ch00.html">처음부터</a>
+<a class="btn" href="../index.html#chapters">목차</a>
+<a class="btn" href="../SpringBoot_%EA%B8%B0%EC%B4%88_%ED%95%99%EC%8A%B5%EA%B5%90%EC%95%88.pdf" target="_blank">PDF</a>
+<a class="btn" href="https://github.com/sinaboro/spring-boot-basics" target="_blank">GitHub</a>
+</div></header>
+<div class="doc">
+<nav class="side"><a href="ch00.html">0장 이 교안을 쓰는 법</a><a href="ch01.html">1장 JPA 한눈에 보기</a><a href="ch02.html">2장 엔티티 매핑</a><a href="ch03.html">3장 영속성 컨텍스트</a><a href="ch04.html">4장 트랜잭션</a><a href="ch05.html" class=on>5장 Spring Data JPA 저장소</a><a href="ch06.html">6장 연관관계</a><a href="ch07.html">7장 지연 로딩과 N+1 문제</a><a href="ch08.html">8장 정리 - 실무 규칙과 게시판 코드 다시 읽기</a><a href="appA.html">부록 A 확인 문제 풀이</a><div class="pdf"><a href="../SpringBoot_JPA_%EA%B5%90%EC%95%88.pdf" target="_blank">📕 PDF 교안 (인쇄용)</a></div><div class="pdf"><a href="../index.html#extra">← 본 과정·보충 교안 목록</a></div></nav>
+<article>
+<select class="jump" onchange="location.href=this.value" aria-label="장 이동"><option value="ch00.html">0장 이 교안을 쓰는 법</option><option value="ch01.html">1장 JPA 한눈에 보기</option><option value="ch02.html">2장 엔티티 매핑</option><option value="ch03.html">3장 영속성 컨텍스트</option><option value="ch04.html">4장 트랜잭션</option><option value="ch05.html" selected>5장 Spring Data JPA 저장소</option><option value="ch06.html">6장 연관관계</option><option value="ch07.html">7장 지연 로딩과 N+1 문제</option><option value="ch08.html">8장 정리 - 실무 규칙과 게시판 코드 다시 읽기</option><option value="appA.html">부록 A 확인 문제 풀이</option></select>
+<h1 id="5장-spring-data-jpa-저장소">5장. Spring Data JPA 저장소</h1>
+<h2 id="학습-목표">학습 목표</h2>
+<ul>
+<li>쿼리 메서드 이름 규칙을 알고, 이름에서 어떤 SQL 이 나오는지 예측한다.</li>
+<li><code>Pageable</code>, <code>Sort</code>, <code>Page</code> 로 쪽 나누기와 정렬을 한다.</li>
+<li><code>@Query</code> 로 JPQL 을 직접 쓰고, DTO 로 바로 받고, 네이티브 SQL 도 쓴다.</li>
+<li>벌크 연산(<code>@Modifying</code>)이 영속성 컨텍스트를 건너뛴다는 것을 실험으로 확인한다.</li>
+</ul>
+<h2 id="5-1-저장소-인터페이스">5-1. 저장소 인터페이스</h2>
+<div class="file"><span>📄 jpa-lab/src/main/java/com/example/jpalab/post/PostRepository.java</span><a href="https://github.com/sinaboro/spring-boot-basics/blob/main/jpa-lab/src/main/java/com/example/jpalab/post/PostRepository.java" target="_blank">GitHub 에서 보기</a></div>
+
+<pre><code class="language-java">package com.example.jpalab.post;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+/**
+ * 게시글 저장소 (JPA 교안 5·7장).
+ */
+public interface PostRepository extends JpaRepository&lt;Post, Long&gt; {
+
+    // ---------------- 5장: 쿼리 메서드 (이름을 읽고 SQL 을 만든다) ----------------
+    List&lt;Post&gt; findByTitleContaining(String keyword);              // WHERE title LIKE '%keyword%'
+
+    List&lt;Post&gt; findByAuthor_Username(String username);             // 글쓴이(Member)의 username → 회원 테이블과 JOIN
+
+    List&lt;Post&gt; findTop3ByOrderByViewCountDesc();                   // 조회수 많은 순 3개 (FETCH FIRST 3 ROWS)
+
+    List&lt;Post&gt; findByViewCountBetweenOrderByIdAsc(int min, int max);   // WHERE view_count BETWEEN ? AND ? ORDER BY id
+
+    Page&lt;Post&gt; findByTitleContaining(String keyword, Pageable pageable);   // 쪽 나누기 + 정렬 (Pageable 을 주면 된다)
+
+    // ---------------- 5장: @Query - JPQL 을 직접 쓴다 ----------------
+    // JPQL 은 테이블이 아니라 &quot;엔티티와 필드&quot; 이름으로 쓴다: Post p, p.author.name
+    @Query(&quot;select p from Post p where p.author.name = :name order by p.id desc&quot;)
+    List&lt;Post&gt; findByAuthorName(@Param(&quot;name&quot;) String name);
+
+    // 엔티티 대신 DTO(PostTitle)로 바로 받는다. new 패키지.클래스(...) 모양
+    @Query(&quot;select new com.example.jpalab.post.PostTitle(p.id, p.title, p.author.name) from Post p order by p.id&quot;)
+    List&lt;PostTitle&gt; findTitles();
+
+    // nativeQuery = true : 진짜 SQL (테이블·열 이름). DB 마다 다른 기능을 꼭 써야 할 때만
+    @Query(value = &quot;select * from jpa_lab.posts where view_count &gt;= :min order by id&quot;, nativeQuery = true)
+    List&lt;Post&gt; findPopularNative(@Param(&quot;min&quot;) int min);
+
+    // 여러 행을 한 번에 고치는 UPDATE (벌크 연산). @Modifying 이 꼭 있어야 한다
+    // clearAutomatically = true : 실행 뒤 영속성 컨텍스트를 비워서, 옛 값이 남아 있는 엔티티를 버린다 (3장)
+    @Modifying(clearAutomatically = true)
+    @Query(&quot;update Post p set p.viewCount = 0&quot;)
+    int resetAllViewCounts();
+
+    // ---------------- 7장: N+1 해결 ----------------
+    // fetch join: 글과 글쓴이를 SELECT 한 번에 함께 읽는다
+    @Query(&quot;select p from Post p join fetch p.author order by p.id&quot;)
+    List&lt;Post&gt; findAllWithAuthor();
+
+    // @EntityGraph: JPQL 에 join fetch 를 쓰지 않고 &quot;author 도 함께&quot; 라고만 적는다
+    @EntityGraph(attributePaths = &quot;author&quot;)
+    @Query(&quot;select p from Post p order by p.id&quot;)
+    List&lt;Post&gt; findAllWithAuthorGraph();
+
+    // 글 하나 + 댓글 목록까지 한 번에
+    @Query(&quot;select p from Post p left join fetch p.comments where p.id = :id&quot;)
+    Optional&lt;Post&gt; findWithComments(@Param(&quot;id&quot;) Long id);
+}
+</code></pre>
+<p>본 과정 5장에서 본 것처럼 <strong>인터페이스만 만들면</strong> Spring Data JPA 가 실행할 때 구현 객체를 만들어 빈으로 등록한다. <code>JpaRepository&lt;Post, Long&gt;</code> 을 물려받아 <code>save</code> <code>findById</code> <code>findAll</code> <code>count</code> <code>delete</code> … 를 공짜로 얻고, 필요한 조회는 메서드를 더한다. 방법은 세 가지다.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>방법</th>
+<th>쓰는 때</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>쿼리 메서드</strong> (이름 규칙)</td>
+<td>조건이 한두 개인 간단한 조회</td>
+</tr>
+<tr>
+<td><strong><code>@Query</code> (JPQL)</strong></td>
+<td>이름이 너무 길어질 때, JOIN·DTO·fetch join 이 필요할 때</td>
+</tr>
+<tr>
+<td><strong><code>@Query(nativeQuery = true)</code></strong></td>
+<td>DB 만의 기능이 꼭 필요할 때 (되도록 피한다)</td>
+</tr>
+</tbody>
+</table></div>
+<p>실험 코드는 <code>sampleData()</code> 로 회원 3명(홍길동·김철수·관리자)과 글 6개를 넣고 시작한다.</p>
+<div class="file"><span>📄 jpa-lab/src/test/java/com/example/jpalab/ch5/RepositoryTest.java</span><a href="https://github.com/sinaboro/spring-boot-basics/blob/main/jpa-lab/src/test/java/com/example/jpalab/ch5/RepositoryTest.java" target="_blank">GitHub 에서 보기</a></div>
+
+<pre><code class="language-java">package com.example.jpalab.ch5;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.List;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+
+import com.example.jpalab.LabTestSupport;
+import com.example.jpalab.post.Post;
+import com.example.jpalab.post.PostTitle;
+
+/**
+ * JPA 교안 5장 - Spring Data JPA 저장소: 쿼리 메서드, 쪽 나누기, @Query, 벌크 연산.
+ */
+class RepositoryTest extends LabTestSupport {
+
+    @BeforeEach
+    void data() {
+        sampleData();   // 회원 3명, 글 6개, 댓글 4개 (LabTestSupport 참고)
+    }
+
+    private void print(List&lt;Post&gt; posts) {
+        posts.forEach(p -&gt; System.out.println(&quot;  &quot; + p));
+    }
+
+    @Test
+    void 쿼리_메서드() {
+        step(&quot;findByTitleContaining(\&quot;JPA\&quot;)&quot;);
+        print(postRepository.findByTitleContaining(&quot;JPA&quot;));
+
+        step(&quot;findByAuthor_Username(\&quot;kim\&quot;) - 글쓴이의 username 으로&quot;);
+        print(postRepository.findByAuthor_Username(&quot;kim&quot;));
+
+        step(&quot;findTop3ByOrderByViewCountDesc() - 조회수 많은 3개&quot;);
+        List&lt;Post&gt; top3 = postRepository.findTop3ByOrderByViewCountDesc();
+        print(top3);
+        assertThat(top3).extracting(Post::getViewCount).containsExactly(200, 120, 80);
+    }
+
+    @Test
+    void 쪽_나누기와_정렬() {
+        // 0번 쪽(첫 쪽), 한 쪽에 2개, id 큰 것부터
+        PageRequest pageable = PageRequest.of(0, 2, Sort.by(&quot;id&quot;).descending());
+        step(&quot;findByTitleContaining(\&quot;\&quot;, &quot; + pageable + &quot;)&quot;);
+        Page&lt;Post&gt; page = postRepository.findByTitleContaining(&quot;&quot;, pageable);   // &quot;&quot; 는 모든 제목에 들어 있다
+
+        print(page.getContent());
+        step(&quot;전체 &quot; + page.getTotalElements() + &quot;개, &quot; + page.getTotalPages() + &quot;쪽 중 &quot; + (page.getNumber() + 1)
+                + &quot;쪽, 다음 쪽 있나? &quot; + page.hasNext());
+        assertThat(page.getTotalPages()).isEqualTo(3);
+    }
+
+    @Test
+    void Query_로_JPQL_직접_쓰기() {
+        step(&quot;@Query findByAuthorName(\&quot;홍길동\&quot;)&quot;);
+        print(postRepository.findByAuthorName(&quot;홍길동&quot;));
+
+        step(&quot;@Query findTitles() - DTO 로 바로 받기&quot;);
+        List&lt;PostTitle&gt; titles = postRepository.findTitles();
+        titles.forEach(t -&gt; System.out.println(&quot;  &quot; + t));
+
+        step(&quot;nativeQuery findPopularNative(100)&quot;);
+        print(postRepository.findPopularNative(100));
+    }
+
+    @Test
+    void 벌크_연산은_영속성_컨텍스트를_건너뛴다() {
+        tx.executeWithoutResult(status -&gt; {
+            Post post = postRepository.findById(6L).orElseThrow();
+            step(&quot;벌크 UPDATE 전 6번 글 조회수 = &quot; + post.getViewCount());
+
+            int changed = postRepository.resetAllViewCounts();   // UPDATE posts SET view_count = 0 (DB 에 바로)
+            step(&quot;바꾼 행 수 = &quot; + changed);
+
+            step(&quot;손에 든 객체 post.getViewCount() = &quot; + post.getViewCount() + &quot;  ← 옛 값! (DB 만 바뀌었다)&quot;);
+            Post again = postRepository.findById(6L).orElseThrow();   // clearAutomatically 로 비웠으니 새로 SELECT
+            step(&quot;다시 찾은 조회수 = &quot; + again.getViewCount());
+            assertThat(again.getViewCount()).isZero();
+        });
+    }
+}
+</code></pre>
+<h2 id="5-2-쿼리-메서드---이름이-곧-쿼리">5-2. 쿼리 메서드 - 이름이 곧 쿼리</h2>
+<figure><a href="../images/fig_j_query_method.png" target="_blank"><img src="../images/fig_j_query_method.png" alt="메서드 이름을 조각조각 읽어서 SQL 을 만든다" loading="lazy"></a><figcaption>메서드 이름을 조각조각 읽어서 SQL 을 만든다</figcaption></figure>
+<div class="out">실행 결과</div>
+
+<pre><code class="language-text">▶ findByTitleContaining(&quot;JPA&quot;)
+Hibernate: select p1_0.id,p1_0.author_id,p1_0.content,p1_0.created_at,p1_0.title,p1_0.updated_at,p1_0.view_count from jpa_lab.posts p1_0 where p1_0.title like ? escape '\'
+  Post(id=2, title=JPA 엔티티 만들기, viewCount=120)
+  Post(id=4, title=JPA 연관관계, viewCount=80)
+▶ findByAuthor_Username(&quot;kim&quot;) - 글쓴이의 username 으로
+Hibernate: select p1_0.id,p1_0.author_id,p1_0.content,p1_0.created_at,p1_0.title,p1_0.updated_at,p1_0.view_count from jpa_lab.posts p1_0 join jpa_lab.members a1_0 on a1_0.id=p1_0.author_id where a1_0.username=?
+  Post(id=3, title=Thymeleaf 반복문, viewCount=30)
+  Post(id=4, title=JPA 연관관계, viewCount=80)
+▶ findTop3ByOrderByViewCountDesc() - 조회수 많은 3개
+Hibernate: select p1_0.id,p1_0.author_id,p1_0.content,p1_0.created_at,p1_0.title,p1_0.updated_at,p1_0.view_count from jpa_lab.posts p1_0 order by p1_0.view_count desc fetch first ? rows only
+  Post(id=6, title=N+1 문제 잡기, viewCount=200)
+  Post(id=2, title=JPA 엔티티 만들기, viewCount=120)
+  Post(id=4, title=JPA 연관관계, viewCount=80)
+</code></pre>
+<ul>
+<li><code>findByTitleContaining("JPA")</code> → <code>where title like ?</code> (값은 <code>%JPA%</code>). <code>escape '\'</code> 는 검색어에 <code>%</code> 가 들어 있어도 글자로 다루려는 장치다.</li>
+<li><code>findByAuthor_Username("kim")</code> → <strong>연관된 엔티티의 속성</strong>으로 찾으면 <code>join members</code> 를 만들어 준다. <code>_</code> 는 "author 의 username" 이라고 끊어 읽으라는 표시다.</li>
+<li><code>findTop3ByOrderByViewCountDesc()</code> → <code>order by view_count desc fetch first ? rows only</code> (위에서 3개).</li>
+</ul>
+<p><strong>자주 쓰는 이름 조각</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>조각</th>
+<th>SQL</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>findBy</code>, <code>countBy</code>, <code>existsBy</code>, <code>deleteBy</code></td>
+<td>SELECT / count / 있나? / DELETE</td>
+<td><code>existsByUsername(String u)</code></td>
+</tr>
+<tr>
+<td><code>And</code>, <code>Or</code></td>
+<td>AND, OR</td>
+<td><code>findByAuthorAndTitle(...)</code></td>
+</tr>
+<tr>
+<td><code>Containing</code>, <code>StartingWith</code>, <code>EndingWith</code></td>
+<td>LIKE <code>%x%</code>, <code>x%</code>, <code>%x</code></td>
+<td><code>findByTitleStartingWith("공지")</code></td>
+</tr>
+<tr>
+<td><code>GreaterThan</code>, <code>LessThanEqual</code>, <code>Between</code></td>
+<td><code>&gt;</code>, <code>&lt;=</code>, BETWEEN</td>
+<td><code>findByViewCountBetween(10, 100)</code></td>
+</tr>
+<tr>
+<td><code>In</code>, <code>IsNull</code>, <code>IsNotNull</code></td>
+<td>IN (…), IS NULL</td>
+<td><code>findByRoleIn(List&lt;Role&gt; roles)</code></td>
+</tr>
+<tr>
+<td><code>IgnoreCase</code></td>
+<td>대소문자 무시</td>
+<td><code>findByUsernameIgnoreCase(...)</code></td>
+</tr>
+<tr>
+<td><code>OrderBy필드Asc/Desc</code></td>
+<td>ORDER BY</td>
+<td><code>findByAuthorOrderByIdDesc(...)</code></td>
+</tr>
+<tr>
+<td><code>Top3</code>, <code>First</code></td>
+<td>앞에서 몇 개</td>
+<td><code>findFirstByOrderByIdDesc()</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>돌려주는 타입은 하나면 <code>Optional&lt;Post&gt;</code> (또는 <code>Post</code>), 여럿이면 <code>List&lt;Post&gt;</code>, 쪽 나누기면 <code>Page&lt;Post&gt;</code> 로 정한다.</p>
+<blockquote class="note">
+<p>이름이 규칙에 맞지 않으면(없는 필드 <code>findByTitel</code>) <strong>프로그램이 켜질 때</strong> <code>No property 'titel' found for type 'Post'</code> 오류로 멈춘다. 실행 중에 터지는 것보다 훨씬 낫다.</p>
+</blockquote>
+<h2 id="5-3-쪽-나누기와-정렬">5-3. 쪽 나누기와 정렬</h2>
+<figure><a href="../images/fig_j_page.png" target="_blank"><img src="../images/fig_j_page.png" alt="Pageable 로 &quot;몇 쪽, 한 쪽에 몇 개, 무엇으로 정렬&quot; 을 주면 Page 에 내용과 쪽 정보가 담겨 온다" loading="lazy"></a><figcaption>Pageable 로 &quot;몇 쪽, 한 쪽에 몇 개, 무엇으로 정렬&quot; 을 주면 Page 에 내용과 쪽 정보가 담겨 온다</figcaption></figure>
+<div class="out">실행 결과</div>
+
+<pre><code class="language-text">▶ findByTitleContaining(&quot;&quot;, Page request [number: 0, size 2, sort: id: DESC])
+Hibernate: select p1_0.id,p1_0.author_id,p1_0.content,p1_0.created_at,p1_0.title,p1_0.updated_at,p1_0.view_count from jpa_lab.posts p1_0 where p1_0.title like ? escape '\' order by p1_0.id desc fetch first ? rows only
+Hibernate: select count(p1_0.id) from jpa_lab.posts p1_0 where p1_0.title like ? escape '\'
+  Post(id=6, title=N+1 문제 잡기, viewCount=200)
+  Post(id=5, title=트랜잭션 이야기, viewCount=10)
+▶ 전체 6개, 3쪽 중 1쪽, 다음 쪽 있나? true
+</code></pre>
+<ul>
+<li>메서드 마지막 매개변수로 <code>Pageable</code> 을 받고 <code>Page&lt;Post&gt;</code> 를 돌려주면 된다.</li>
+<li><code>PageRequest.of(0, 2, Sort.by("id").descending())</code> → <strong>0번 쪽</strong>(첫 쪽), 한 쪽에 2개, id 큰 것부터.</li>
+<li>SQL 이 <strong>두 번</strong> 나갔다. 첫 번째는 이번 쪽의 내용(<code>order by id desc fetch first ? rows only</code>), 두 번째는 <strong>전체 개수</strong>(<code>select count</code>). 전체 개수가 있어야 "모두 3쪽" 을 알 수 있기 때문이다.</li>
+<li><code>Page</code> 에서 꺼낼 수 있는 것: <code>getContent()</code> <code>getNumber()</code> <code>getTotalElements()</code> <code>getTotalPages()</code> <code>hasNext()</code> <code>isEmpty()</code>. 본 과정 7장 목록 화면이 <code>${page.totalPages}</code> 처럼 이것을 쓴다.</li>
+</ul>
+<blockquote class="note">
+<p>컨트롤러에서는 <code>Pageable</code> 을 매개변수로 받기만 하면 Spring 이 주소의 <code>?page=1&amp;size=10&amp;sort=id,desc</code> 를 읽어 만들어 준다. 본 과정 7장의 <code>@PageableDefault(size = 10, sort = "id", direction = DESC)</code> 는 주소에 값이 없을 때의 기본값이다.</p>
+</blockquote>
+<h2 id="5-4-query---jpql-직접-쓰기">5-4. @Query - JPQL 직접 쓰기</h2>
+<div class="out">실행 결과</div>
+
+<pre><code class="language-text">▶ @Query findByAuthorName(&quot;홍길동&quot;)
+Hibernate: select p1_0.id,p1_0.author_id,p1_0.content,p1_0.created_at,p1_0.title,p1_0.updated_at,p1_0.view_count from jpa_lab.posts p1_0 join jpa_lab.members a1_0 on a1_0.id=p1_0.author_id where a1_0.name=? order by p1_0.id desc
+  Post(id=6, title=N+1 문제 잡기, viewCount=200)
+  Post(id=2, title=JPA 엔티티 만들기, viewCount=120)
+  Post(id=1, title=Spring Boot 시작하기, viewCount=50)
+▶ @Query findTitles() - DTO 로 바로 받기
+Hibernate: select p1_0.id,p1_0.title,a1_0.name from jpa_lab.posts p1_0 join jpa_lab.members a1_0 on a1_0.id=p1_0.author_id order by p1_0.id
+  PostTitle[id=1, title=Spring Boot 시작하기, authorName=홍길동]
+  PostTitle[id=2, title=JPA 엔티티 만들기, authorName=홍길동]
+  PostTitle[id=3, title=Thymeleaf 반복문, authorName=김철수]
+  PostTitle[id=4, title=JPA 연관관계, authorName=김철수]
+  PostTitle[id=5, title=트랜잭션 이야기, authorName=관리자]
+  PostTitle[id=6, title=N+1 문제 잡기, authorName=홍길동]
+▶ nativeQuery findPopularNative(100)
+Hibernate: select * from jpa_lab.posts where view_count &gt;= ? order by id
+  Post(id=2, title=JPA 엔티티 만들기, viewCount=120)
+  Post(id=6, title=N+1 문제 잡기, viewCount=200)
+</code></pre>
+<p><strong>JPQL</strong> 은 SQL 과 닮았지만 <strong>테이블·열이 아니라 엔티티·필드 이름</strong>으로 쓴다.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>JPQL</th>
+<th>만들어진 SQL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>select p from Post p where p.author.name = :name</code></td>
+<td><code>from jpa_lab.posts p1_0 join jpa_lab.members a1_0 on ... where a1_0.name=?</code></td>
+</tr>
+<tr>
+<td><code>Post</code> (클래스 이름, 대소문자 구별)</td>
+<td><code>jpa_lab.posts</code> (테이블)</td>
+</tr>
+<tr>
+<td><code>p.author.name</code> (점으로 연관 따라가기)</td>
+<td><code>join members ... a1_0.name</code> (JOIN 을 만들어 줌)</td>
+</tr>
+<tr>
+<td><code>:name</code> + <code>@Param("name")</code></td>
+<td><code>?</code> 자리에 값</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>DTO 로 바로 받기</strong> - <code>select new com.example.jpalab.post.PostTitle(p.id, p.title, p.author.name) from Post p</code>. SQL 을 보면 <strong>필요한 열 세 개만</strong> <code>select p1_0.id,p1_0.title,a1_0.name</code> 한다. 목록 화면처럼 많은 행에서 몇 열만 필요할 때 좋다. 패키지까지 다 써야 하는 것이 조금 불편하다.</li>
+<li><strong>네이티브 쿼리</strong> - <code>nativeQuery = true</code> 면 쓴 SQL 이 <strong>그대로</strong> 나간다(<code>select * from jpa_lab.posts ...</code>). 테이블 이름을 직접 쓰니 스키마·DB 가 바뀌면 고쳐야 한다. JPQL 로 안 되는 DB 기능이 꼭 필요할 때만 쓴다.</li>
+</ul>
+<h2 id="5-5-벌크-연산---영속성-컨텍스트를-건너뛴다">5-5. 벌크 연산 - 영속성 컨텍스트를 건너뛴다</h2>
+<p>여러 행을 한 번에 고치는 <code>update ... set</code> 을 <strong>벌크 연산</strong>이라 한다. 글 1,000개의 조회수를 0 으로 만들 때, 엔티티를 하나씩 찾아 바꾸면(변경 감지) UPDATE 가 1,000번 나간다. 벌크 연산은 한 번이다.</p>
+<pre><code class="language-java">@Modifying(clearAutomatically = true)
+@Query(&quot;update Post p set p.viewCount = 0&quot;)
+int resetAllViewCounts();     // 바꾼 행 수를 돌려준다
+</code></pre>
+<div class="out">실행 결과</div>
+
+<pre><code class="language-text">Hibernate: select p1_0.id,p1_0.author_id,p1_0.content,p1_0.created_at,p1_0.title,p1_0.updated_at,p1_0.view_count from jpa_lab.posts p1_0 where p1_0.id=?
+▶ 벌크 UPDATE 전 6번 글 조회수 = 200
+Hibernate: update jpa_lab.posts p1_0 set view_count=0
+▶ 바꾼 행 수 = 6
+▶ 손에 든 객체 post.getViewCount() = 200  ← 옛 값! (DB 만 바뀌었다)
+Hibernate: select p1_0.id,p1_0.author_id,p1_0.content,p1_0.created_at,p1_0.title,p1_0.updated_at,p1_0.view_count from jpa_lab.posts p1_0 where p1_0.id=?
+▶ 다시 찾은 조회수 = 0
+</code></pre>
+<p>여기서 함정이 하나 있다. 벌크 연산은 <strong>영속성 컨텍스트를 거치지 않고 DB 에 바로</strong> 간다. 그래서 이미 손에 들고 있던 <code>post</code> 객체는 여전히 <strong>옛 값 200</strong> 이다 (DB 는 0). 이대로 두면 화면에 틀린 값이 나가거나, 이 객체가 변경 감지로 200 을 다시 써 버릴 수도 있다.</p>
+<p><code>clearAutomatically = true</code> 는 벌크 연산 뒤에 <strong>영속성 컨텍스트를 비운다.</strong> 그래서 다시 <code>findById</code> 하면 1차 캐시에 없으니 새로 SELECT 해서 0 을 얻는다. <strong>벌크 연산 뒤에는 들고 있던 엔티티를 믿지 말자.</strong></p>
+<blockquote class="note">
+<p><code>@Modifying</code> 을 빠뜨리면 "이것은 SELECT 가 아니다" 라는 오류(<code>Query executed via 'getResultList()' or 'getSingleResult()' must be a 'select' query</code>)가 난다. 그리고 벌크 연산은 트랜잭션 안에서 불러야 한다.</p>
+</blockquote>
+<h2 id="5-6-실습">5-6. 실습</h2>
+<ol>
+<li><code>PostRepository</code> 에 "제목이 <code>JPA</code> 로 시작하고 조회수가 50 이상인 글" 을 찾는 쿼리 메서드를 쓰고 테스트하시오.</li>
+<li><code>findByTitleContaining("", PageRequest.of(1, 4))</code> 의 결과 개수와 <code>hasNext()</code> 는?</li>
+<li><code>@Query</code> 로 "글쓴이 username 별 글 수" 를 세는 JPQL 을 써 보시오. (힌트: <code>select p.author.username, count(p) from Post p group by p.author.username</code> → <code>List&lt;Object[]&gt;</code>)</li>
+<li><code>resetAllViewCounts</code> 의 <code>clearAutomatically = true</code> 를 지우면 "다시 찾은 조회수" 는? 왜?</li>
+</ol>
+<h2 id="정리">정리</h2>
+<ul>
+<li>쿼리 메서드: <code>findBy</code> + 필드 + 조건 조각. 연관 속성은 <code>Author_Username</code>.</li>
+<li>쪽 나누기: <code>Pageable</code> 을 받고 <code>Page</code> 를 돌려준다. 내용 SQL + count SQL 두 번.</li>
+<li><code>@Query</code>: JPQL(엔티티 이름) 직접, <code>select new</code> 로 DTO, <code>nativeQuery</code> 는 최후의 수단.</li>
+<li>벌크 연산은 <code>@Modifying</code> + 영속성 컨텍스트 건너뜀 → <code>clearAutomatically = true</code>.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li><code>countByAuthor_Username(String username)</code> 은 어떤 SQL 이 되나?</li>
+<li><code>Page</code> 를 돌려주는 메서드는 왜 SQL 을 두 번 보내나?</li>
+<li>JPQL <code>select m from Member m</code> 에서 <code>Member</code> 는 테이블 이름인가?</li>
+<li><code>select new ...PostTitle(...)</code> 처럼 DTO 로 받을 때 좋은 점은?</li>
+<li>벌크 UPDATE 뒤에 이미 읽어 둔 엔티티의 값이 틀릴 수 있는 까닭은?</li>
+</ol>
+<nav class="pager"><a href="ch04.html"><small>← 이전</small>4장 트랜잭션</a><a class="next" href="ch06.html"><small>다음 →</small>6장 연관관계</a></nav>
+</article></div>
+<footer>JPA 보충 교안 · 강사 김대철 · <a href="https://github.com/sinaboro/spring-boot-basics">GitHub</a></footer>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/powershell.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/dockerfile.min.js"></script>
+<script>
+document.querySelectorAll('pre code').forEach(function(el){
+  if(window.hljs && !/language-(text|plaintext)/.test(el.className)){ try{ hljs.highlightElement(el); }catch(e){} }
+  var b=document.createElement('button'); b.className='copy'; b.textContent='복사';
+  b.onclick=function(){                       // 코드 상자의 글자를 그대로 클립보드에 복사
+    navigator.clipboard.writeText(el.innerText).then(function(){
+      b.textContent='복사됨'; b.classList.add('ok');
+      setTimeout(function(){ b.textContent='복사'; b.classList.remove('ok'); },1500);
+    });
+  };
+  el.parentNode.appendChild(b);
+});
+</script>
+</body></html>

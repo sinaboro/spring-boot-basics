@@ -8,6 +8,13 @@ Java 기초 문법을 배운 학생이 **Spring Boot 로 웹 서비스를 처음
 
 **교안 PDF: [docs/SpringBoot_기초_학습교안.pdf](docs/SpringBoot_기초_학습교안.pdf)**
 
+**보충 교안** (본 과정에서 짧게 지나간 두 주제를 따로 깊게, 실습 프로젝트 포함)
+
+| 교안 | 실습 프로젝트 | 내용 |
+|---|---|---|
+| [Thymeleaf 보충 교안 PDF](docs/SpringBoot_Thymeleaf_교안.pdf) | `thymeleaf-lab` | 표현식 `${}` `*{}` `#{}` `@{}` `~{}`, 속성, `th:each` 상태 변수, 유틸리티 객체, 폼 `th:object`·`th:field`·검증 오류, 레이아웃, 자주 하는 실수 |
+| [JPA 보충 교안 PDF](docs/SpringBoot_JPA_교안.pdf) | `jpa-lab` | 엔티티 매핑, 영속성 컨텍스트(1차 캐시·변경 감지·flush), 트랜잭션, 쿼리 메서드·`@Query`·쪽 나누기, 연관관계, 지연 로딩과 N+1 - 장별 테스트로 실제 SQL 확인 |
+
 | 장 | 내용 | 프로젝트 |
 |---|---|---|
 | 0 | 과정 안내, JDK 21·IntelliJ·Docker 설치, 저장소 받기 | |
@@ -33,17 +40,23 @@ board-ch07/           5~7장 완성본: 게시판 CRUD (JPA + Thymeleaf)
 board-ch08/           8장 완성본: + 입력 검증, 오류 화면
 board-ch09/           9장 완성본: + REST API, springdoc, 테스트(H2)
 board-ch10/           10장 완성본: + 회원 가입·로그인(Spring Security), 글쓴이만 고치기
+thymeleaf-lab/        Thymeleaf 보충 교안 실습 (DB 없음, 장별 연습 화면)
+jpa-lab/              JPA 보충 교안 실습 (장별 테스트로 SQL 확인, PostgreSQL 의 jpa_lab 스키마)
 docker-compose.yml    PostgreSQL 18 (localhost:5435, DB board / board / board1234, 컨테이너 spring-basic-db)
 requests/             3·9·10장 curl 로 보내는 JSON
 docs/
   guide/              교안 원고 (Markdown)
+  thymeleaf/ jpa/     보충 교안 원고
   images/             개념 그림, 브라우저·IntelliJ 화면
-  SpringBoot_기초_학습교안.pdf
+  SpringBoot_기초_학습교안.pdf  SpringBoot_Thymeleaf_교안.pdf  SpringBoot_JPA_교안.pdf
 tools/
   run_outputs.py      결과 상자를 실제로 실행해 채운다 (C:\study\spring-boot-basics 에서)
-  shots.py            Playwright 로 브라우저 화면을 찍는다
-  make_figures.py     개념 그림 (figures_spring.py)
-  build_guide.py      원고 → PDF (코드 상자는 저장소의 실제 파일로 자동 채움)
+  shots.py            Playwright 로 브라우저 화면을 찍는다 (shots_lab.py: Thymeleaf 교안 화면)
+  lab_outputs.py      jpa-lab 테스트 출력을 메서드별로 잘라 결과 상자에 넣는다
+  grab_window.ps1     IntelliJ 창을 원래 해상도로 찍는다 (ij_* 화면)
+  make_figures.py     개념 그림 (figures_spring.py, figures_lab.py)
+  build_guide.py      원고 → PDF 세 권 (코드 상자는 저장소의 실제 파일로 자동 채움)
+  build_site.py       원고 → GitHub Pages 웹 교안 (보충 교안 포함)
 ```
 
 ## 실행 환경
@@ -72,7 +85,8 @@ pip install reportlab matplotlib pillow playwright
 python tools\run_outputs.py          # 결과 상자·화면 다시 만들기 (Docker, JDK 21 필요, 몇 분 걸림)
 $env:D2CODING_DIR = "D2Coding 글꼴 폴더"
 python tools\make_figures.py
-python tools\build_guide.py
+python tools\build_guide.py          # PDF 세 권 (spring, thymeleaf, jpa)
+python tools\build_site.py           # 웹 교안
 ```
 
 강사 김대철

@@ -1,15 +1,19 @@
 <!DOCTYPE html>
 <!-- 글쓰기·고치기 화면 (7장). postId 가 있으면 고치기, 없으면 글쓰기 -->
 <html xmlns:th="http://www.thymeleaf.org">
+<!-- 창 제목도 삼항 연산으로: postId 가 있으면(null 이 아니면) '글 고치기' -->
 <head th:replace="~{fragments/layout :: head(${postId} ? '글 고치기' : '글쓰기')}"></head>
 <body>
 <header th:replace="~{fragments/layout :: header}"></header>
 <main>
     <h1 th:text="${postId} ? '글 고치기' : '글쓰기'">글쓰기</h1>
 
+    <!-- th:action 도 두 갈래: 고치기면 POST /posts/3/edit, 글쓰기면 POST /posts -->
+
     <!-- th:object: 이 폼과 짝이 되는 객체 (컨트롤러가 넣어 준 postForm)
          th:field="*{title}": 그 객체의 title 과 연결 → name="title", id="title", value="지금 값" 을 만들어 준다 -->
     <form th:action="${postId} ? @{/posts/{id}/edit(id=${postId})} : @{/posts}" th:object="${postForm}" method="post" class="form">
+        <!-- label 의 for 와 입력 칸의 id 가 같으면, 글자를 눌러도 입력 칸으로 간다 (th:field 가 id="title" 을 만든다) -->
         <label for="title">제목</label>
         <input type="text" th:field="*{title}" placeholder="제목을 쓰세요">
 
@@ -18,9 +22,11 @@
         <input type="text" th:field="*{author}" th:readonly="${postId != null}" placeholder="이름">
 
         <label for="content">내용</label>
+        <!-- textarea 도 th:field 로: 고칠 때는 지금 내용이 태그 안에 채워진다 -->
         <textarea th:field="*{content}" rows="10" placeholder="내용을 쓰세요"></textarea>
 
         <div class="actions">
+            <!-- 취소: 고치기면 그 글 보기로, 글쓰기면 목록으로 돌아간다 -->
             <a class="button light" th:href="${postId} ? @{/posts/{id}(id=${postId})} : @{/posts}">취소</a>
             <button type="submit" th:text="${postId} ? '고치기' : '등록'">등록</button>
         </div>

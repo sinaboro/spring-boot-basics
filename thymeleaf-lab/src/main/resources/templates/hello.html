@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<!--
+  1장: 처음 만드는 Thymeleaf 템플릿.
+  보통 HTML 에 th: 속성만 더했다. 이 파일을 탐색기에서 더블 클릭해 브라우저로 열어도 "미리보기 글자" 로 잘 보인다.
+  (그래서 "내추럴 템플릿" 이라 한다) 서버를 거쳐 열면 th: 속성의 값으로 바뀐다.
+  일부러 조각(fragment)과 CSS 파일을 쓰지 않고 <style> 을 안에 두었다 → 파일만 열어도 모양이 같다.
+-->
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">   <!-- xmlns:th: IntelliJ 가 th: 속성을 알아보고 자동 완성해 준다 -->
+<head>
+    <meta charset="UTF-8">
+    <title>첫 Thymeleaf 화면</title>
+    <style>
+        body { font-family: "Malgun Gothic", sans-serif; background: #f5f6f8; margin: 0; padding: 32px; }
+        .card { max-width: 560px; margin: auto; background: #fff; padding: 24px 30px; border-radius: 10px;
+                box-shadow: 0 1px 4px rgba(0,0,0,.1); border-top: 6px solid #6db33f; }
+        b { color: #1d6b0b; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <!-- th:text: 태그 안의 글(김학생)을 Model 의 name 값으로 바꾼다 -->
+    <h1>안녕하세요, <span th:text="${name}">김학생</span> 님!</h1>
+
+    <!-- #{welcome(${name})}: messages.properties 의 welcome=어서 오세요, {0} 님! 에서 {0} 자리에 name 을 넣는다 -->
+    <p th:text="#{welcome(${name})}">어서 오세요, 손님 님!</p>
+
+    <!-- 값이 숫자·날짜여도 글자로 바꿔 넣는다 -->
+    <p>오늘은 <b th:text="${today}">2000-01-01</b> 입니다.</p>
+    <p>책방에는 책이 <b th:text="${count}">0</b>권 있습니다.</p>
+
+    <!-- @{/books}: 앱 안의 주소. th:href 가 있으면 서버에서는 href 대신 이것을 쓴다 -->
+    <p><a href="books.html" th:href="@{/books}">책 목록 보러 가기 →</a></p>
+</div>
+</body>
+</html>

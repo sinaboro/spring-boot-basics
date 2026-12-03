@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>부록 A. 확인 문제 풀이 - JPA 보충 교안</title>
+<meta name="description" content="Java 기초 문법을 배운 학생이  Spring Boot 로 웹 서비스를 처음 만들어 보는 40시간(5일) 과정 의 교안과 실습 코드입니다. 작은 예제로 스프링의 원리(빈·의존성 주입·MVC)를 익힌 뒤,  회원 가입·로그인이 되는 게시판 을 완성합니다. 코드 편집·실행은  IntelliJ IDEA , 데이터베이스는 Docker 로 띄운  PostgreSQL  을 씁니다.">
+<meta property="og:title" content="부록 A. 확인 문제 풀이 - JPA 보충 교안"><meta property="og:description" content="Java 기초 문법을 배운 학생이  Spring Boot 로 웹 서비스를 처음 만들어 보는 40시간(5일) 과정 의 교안과 실습 코드입니다. 작은 예제로 스프링의 원리(빈·의존성 주입·MVC)를 익힌 뒤,  회원 가입·로그인이 되는 게시판 을 완성합니다. 코드 편집·실행은  IntelliJ IDEA , 데이터베이스는 Docker 로 띄운  PostgreSQL  을 씁니다.">
+<meta property="og:image" content="https://sinaboro.github.io/spring-boot-basics/images/b10_detail_owner.png"><meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Crect%20width%3D%2724%27%20height%3D%2724%27%20rx%3D%275%27%20fill%3D%27%236db33f%27/%3E%3Ctext%20x%3D%2712%27%20y%3D%2717%27%20font-size%3D%2712%27%20text-anchor%3D%27middle%27%20fill%3D%27white%27%20font-family%3D%27monospace%27%20font-weight%3D%27bold%27%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
+<script>
+if(/KAKAOTALK/i.test(navigator.userAgent)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);}
+</script>
+<style>
+:root{--ink:#1f2328;--sub:#59636e;--line:#e3e6ea;--bg:#f7f8fa;--card:#fff;--navy:#1f2a37;--acc:#6db33f;--acc2:#3d7d1e;
+--note:#fff7e8;--noteline:#e8890c;--code:#f3f5f7;--out:#fbfbf3;--link:#0969da}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e6edf3;--sub:#9da7b3;--line:#30363d;--bg:#0f141a;
+--card:#161b22;--navy:#0b1017;--note:#2a2312;--noteline:#c77a12;--code:#1b222b;--out:#1d1f16;--link:#58a6ff;--acc2:#6db33f}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+a{color:var(--link)}img{max-width:100%;height:auto}
+header.top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:5}
+header.top .in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;gap:10px;align-items:center}
+header.top a{color:#fff;text-decoration:none}.logo{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.logo b{color:var(--acc)}
+header.top .sp{flex:1}header.top .btn{font-size:14px;border:1px solid #ffffff55;border-radius:8px;padding:4px 10px;white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.doc{display:grid;grid-template-columns:250px minmax(0,1fr);gap:32px;padding:24px 16px 60px;max-width:1180px;margin:0 auto}
+.side{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px}
+.side a{display:block;padding:5px 10px;border-radius:6px;color:var(--ink);text-decoration:none;line-height:1.45}
+.side a.on{background:var(--acc);color:#fff;font-weight:700}.side a:hover:not(.on){background:var(--line)}
+.side .pdf{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+article{min-width:0}
+article h1{font-size:28px;line-height:1.35;margin:0 0 20px;padding-bottom:12px;border-bottom:4px solid var(--acc)}
+article h2{font-size:22px;margin:40px 0 12px;padding-left:10px;border-left:5px solid var(--acc2)}
+article h3{font-size:18px;margin:28px 0 8px}
+figure{margin:18px 0;text-align:center}.heroimg img{max-width:760px;width:100%}figure img{border:1px solid var(--line);border-radius:8px;background:#fff}
+figcaption{font-size:13px;color:var(--sub);margin-top:6px}
+.tbl{overflow-x:auto;margin:14px 0}table{border-collapse:collapse;width:100%;font-size:15px}
+th{background:var(--navy);color:#fff;text-align:left}th,td{padding:7px 10px;border:1px solid var(--line);vertical-align:top}
+blockquote.note{margin:16px 0;padding:10px 16px;background:var(--note);border-left:5px solid var(--noteline);border-radius:6px}
+blockquote.note p{margin:6px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-family:Consolas,"D2Coding",monospace;font-size:.92em}
+p.where{margin:18px 0 -8px;font-size:14px;color:var(--sub)}p.where b{color:#1d5fa8;margin-right:6px}
+.file,.out{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:18px 0 -6px;padding:6px 12px;
+background:var(--navy);color:#dfe6ee;border-radius:8px 8px 0 0;font:13px Consolas,"Malgun Gothic",monospace}
+.out{background:#6b6b4e;color:#fff;width:max-content}
+.file a{color:var(--acc);font-family:inherit;white-space:nowrap}.file span{overflow-wrap:anywhere}
+.file+pre,.out+pre{border-top-left-radius:0;margin-top:6px}.file+pre{border-top-right-radius:0}
+.out+pre{background:var(--out)}
+pre{position:relative;background:var(--code);padding:34px 14px 12px;border-radius:8px;overflow-x:auto;border:1px solid var(--line)}
+pre{line-height:1.55}pre code{display:block;background:none;padding:0;font-size:14px;line-height:1.55}
+pre code.hljs{padding:0!important;background:none!important}
+.copy{position:absolute;top:6px;right:6px;font-size:12px;padding:3px 9px;border-radius:6px;border:1px solid var(--line);
+background:var(--card);color:var(--ink);cursor:pointer;opacity:.85}.copy:hover{opacity:1}.copy.ok{background:#2da44e;color:#fff;border-color:#2da44e}
+.pager{display:flex;gap:12px;justify-content:space-between;margin-top:48px;padding-top:20px;border-top:1px solid var(--line)}
+.pager a{flex:1;padding:12px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);background:var(--card)}
+.pager a small{display:block;color:var(--sub)}.pager .next{text-align:right}
+select.jump{display:none;width:100%;font-size:16px;padding:8px;margin-bottom:12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+@media (max-width:860px){.doc{display:block;padding-top:16px}.side{display:none}select.jump{display:block}article h1{font-size:23px}
+header.top .hide-s{display:none}}
+.hero{background:var(--navy);color:#fff;padding:44px 0 36px}
+.hero h1{font-size:38px;margin:0 0 10px;line-height:1.25}.hero h1 b{color:var(--acc)}
+.hero p{margin:6px 0;color:#c9d4e0;max-width:780px}.hero p strong{color:#fff}.hero .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.cta a{padding:11px 18px;border-radius:10px;text-decoration:none;font-weight:700}
+.cta .main{background:var(--acc);color:#fff}.cta .sub{border:1px solid #ffffff66;color:#fff}
+section{padding:36px 0 8px}section h2{font-size:24px;margin:0 0 6px}section .lead{color:var(--sub);margin:0 0 18px}
+.toc{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
+.toc a{display:flex;gap:12px;align-items:center;padding:8px;border-radius:10px;text-decoration:none;color:var(--ink);
+background:var(--card);border:1px solid var(--line)}
+.toc a:hover{border-color:var(--acc)}
+.toc img{width:96px;height:58px;object-fit:cover;object-position:left top;border:1px solid var(--line);border-radius:6px;background:#fff;flex:none}
+.toc .noimg{width:96px;height:58px;border-radius:6px;background:var(--code);flex:none}
+.dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.dl a{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;text-decoration:none;color:var(--ink)}
+.dl a:hover{border-color:var(--acc)}.dl b{font-family:Consolas,monospace}.dl small{display:block;color:var(--sub)}
+footer{padding:40px 0 50px;color:var(--sub);font-size:14px;text-align:center}
+@media (max-width:600px){.hero h1{font-size:28px}.toc{grid-template-columns:1fr}}
+</style></head><body>
+<header class="top"><div class="in">
+<a class="logo" href="../index.html"><b>Spring Boot</b> 기초</a><span class="sp"></span>
+<a class="btn hide-s" href="../guide/ch00.html">처음부터</a>
+<a class="btn" href="../index.html#chapters">목차</a>
+<a class="btn" href="../SpringBoot_%EA%B8%B0%EC%B4%88_%ED%95%99%EC%8A%B5%EA%B5%90%EC%95%88.pdf" target="_blank">PDF</a>
+<a class="btn" href="https://github.com/sinaboro/spring-boot-basics" target="_blank">GitHub</a>
+</div></header>
+<div class="doc">
+<nav class="side"><a href="ch00.html">0장 이 교안을 쓰는 법</a><a href="ch01.html">1장 JPA 한눈에 보기</a><a href="ch02.html">2장 엔티티 매핑</a><a href="ch03.html">3장 영속성 컨텍스트</a><a href="ch04.html">4장 트랜잭션</a><a href="ch05.html">5장 Spring Data JPA 저장소</a><a href="ch06.html">6장 연관관계</a><a href="ch07.html">7장 지연 로딩과 N+1 문제</a><a href="ch08.html">8장 정리 - 실무 규칙과 게시판 코드 다시 읽기</a><a href="appA.html" class=on>부록 A 확인 문제 풀이</a><div class="pdf"><a href="../SpringBoot_JPA_%EA%B5%90%EC%95%88.pdf" target="_blank">📕 PDF 교안 (인쇄용)</a></div><div class="pdf"><a href="../index.html#extra">← 본 과정·보충 교안 목록</a></div></nav>
+<article>
+<select class="jump" onchange="location.href=this.value" aria-label="장 이동"><option value="ch00.html">0장 이 교안을 쓰는 법</option><option value="ch01.html">1장 JPA 한눈에 보기</option><option value="ch02.html">2장 엔티티 매핑</option><option value="ch03.html">3장 영속성 컨텍스트</option><option value="ch04.html">4장 트랜잭션</option><option value="ch05.html">5장 Spring Data JPA 저장소</option><option value="ch06.html">6장 연관관계</option><option value="ch07.html">7장 지연 로딩과 N+1 문제</option><option value="ch08.html">8장 정리 - 실무 규칙과 게시판 코드 다시 읽기</option><option value="appA.html" selected>부록 A 확인 문제 풀이</option></select>
+<h1 id="부록-a-확인-문제-풀이">부록 A. 확인 문제 풀이</h1>
+<h2 id="1장">1장</h2>
+<ol>
+<li>Object-Relational Mapping(객체-관계 매핑). 자바 객체와 데이터베이스 테이블 사이의 옮겨 담기(SQL 만들기, 결과를 객체로)를 대신 해 준다.</li>
+<li><code>@Entity</code> 는 JPA(표준, <code>jakarta.persistence</code>), <code>JpaRepository</code> 는 Spring Data JPA.</li>
+<li><code>create</code> 는 시작할 때 테이블을 지우고 새로 만든다. <code>update</code> 는 있는 테이블을 두고, 엔티티에 새로 생긴 테이블·열만 더한다.</li>
+<li>프로그램을 켤 때마다 테이블이 지워져 <strong>모든 데이터가 사라진다.</strong></li>
+<li>값을 SQL 글자에 붙이지 않고 따로 보내면, 사용자가 입력한 값에 SQL 이 섞여 있어도 SQL 로 실행되지 않는다 (SQL 주입 공격 방지).</li>
+</ol>
+<p>실습 3: <code>update</code> 로 두 번 실행하면 첫 번째 실행의 hong 이 남아 있어서, 두 번째에 같은 username 을 또 넣다가 <strong>UNIQUE 위반 오류</strong>로 멈춘다. <code>create</code> 는 매번 테이블을 새로 만들어 비어 있으므로 괜찮았다.</p>
+<h2 id="2장">2장</h2>
+<ol>
+<li><code>nickname varchar(255)</code> - null 을 허용하는 열.</li>
+<li>순서 번호를 저장하므로, enum 중간에 값을 끼우거나 순서를 바꾸면 이미 저장된 번호가 다른 값으로 읽힌다. 예: USER=0, ADMIN=1 로 저장한 뒤 맨 앞에 GUEST 를 넣으면 0 이 GUEST 가 되어 모든 회원이 손님이 된다.</li>
+<li><code>@Entity</code> 는 테이블 하나와 짝이 된다. <code>@MappedSuperclass</code> 는 테이블이 되지 않고, 물려받은 엔티티의 테이블에 자기 필드를 열로 더해 준다.</li>
+<li>처음 저장한 뒤 바뀌면 안 되는 값(만든 시각, 만든 사람 등)을 UPDATE 문에서 빼서 지킬 때.</li>
+<li>JPA 가 DB 에서 읽은 행으로 객체를 만들 때 먼저 빈 생성자로 만든 뒤 필드를 채우기 때문이다.</li>
+</ol>
+<h2 id="3장">3장</h2>
+<ol>
+<li>1번. 두 번째부터는 1차 캐시에서 돌려준다.</li>
+<li>1차 캐시의 엔티티마다 <strong>스냅샷(처음 읽은 값)과 지금 값</strong>을 비교한다. flush 할 때(보통 commit 직전).</li>
+<li>flush 는 모아 둔 SQL 을 DB 로 <strong>보내는</strong> 것이고, commit 은 트랜잭션을 <strong>확정</strong>하는 것이다. flush 뒤에도 rollback 하면 없던 일이 된다.</li>
+<li>영속성 컨텍스트는 엔티티를 id 로 들고 있어야 하는데, IDENTITY 는 INSERT 를 해야 DB 가 id 를 매겨 주기 때문이다.</li>
+<li>컨트롤러에서는 서비스의 트랜잭션이 이미 끝나 엔티티가 <strong>준영속</strong>이다. 변경 감지가 일어나지 않는다. 값 바꾸기는 서비스의 트랜잭션 안에서 해야 한다.</li>
+</ol>
+<p>실습 1: <code>em.clear()</code> 를 넣으면 두 번째 find 도 SELECT 가 나가고, 서로 다른 객체가 되어 <code>a == b</code> 는 false.
+실습 2: 원래 값과 같으면 스냅샷과 다르지 않으므로 UPDATE 가 나가지 않는다.
+실습 3: commit 때 (<code>}</code> 를 지날 때) 함께 나간다.</p>
+<h2 id="4장">4장</h2>
+<ol>
+<li>계좌 이체(빼기 + 넣기), 주문(주문 저장 + 재고 줄이기), 글 쓰기 + 포인트 주기 등.</li>
+<li><code>IllegalArgumentException</code> (RuntimeException) 은 rollback, <code>IOException</code> (체크 예외) 은 기본으로 commit. 체크 예외에도 되돌리려면 <code>rollbackFor</code>.</li>
+<li>값은 자바 객체에서만 바뀌고, flush 를 하지 않으므로 UPDATE 가 나가지 않는다.</li>
+<li>서비스 메서드 하나가 업무 하나이고, 여러 저장소를 쓰는 일을 한 트랜잭션으로 묶어야 하기 때문이다. 컨트롤러는 요청·응답만 다룬다.</li>
+<li><code>@Transactional</code> 은 Spring 이 감싼 대리 객체(프록시)를 거쳐 부를 때만 동작한다. <code>this.save()</code> 는 대리 객체를 거치지 않고 원래 객체를 바로 부른다.</li>
+</ol>
+<p>실습 1: 체크 예외는 rollback 되지 않아 글 2개가 남는다.
+실습 3: NoTxPostService 에도 트랜잭션이 생겨 예외 때 rollback 되므로 남은 글이 0 개 → "반쪽만 남는다" 테스트(2개를 기대)가 실패한다.</p>
+<h2 id="5장">5장</h2>
+<ol>
+<li><code>select count(*) from posts p join members a on a.id = p.author_id where a.username = ?</code></li>
+<li>이번 쪽의 내용을 읽는 SQL 하나, 전체 쪽 수를 알기 위해 전체 개수를 세는 count SQL 하나.</li>
+<li>아니다. 엔티티 클래스 이름이다. (테이블 이름은 <code>members</code>)</li>
+<li>필요한 열만 SELECT 하므로 가볍고, 엔티티를 밖으로 내보내지 않아도 된다 (지연 로딩 걱정이 없다).</li>
+<li>벌크 연산은 영속성 컨텍스트를 거치지 않고 DB 를 바로 바꾸므로, 이미 1차 캐시에 들고 있던 엔티티는 옛 값을 그대로 갖고 있다.</li>
+</ol>
+<p>실습 2: 1번 쪽(두 번째 쪽)에 4개씩이면 글 6개 중 2개, <code>hasNext()</code> 는 false.
+실습 4: 영속성 컨텍스트에 옛 엔티티가 남아 있어 <code>findById</code> 가 1차 캐시에서 200 을 돌려준다 (SELECT 가 나가지 않는다).</p>
+<h2 id="6장">6장</h2>
+<ol>
+<li>posts 테이블에 <code>author_id</code> 외래 키 열(그리고 members.id 를 가리키는 외래 키 제약).</li>
+<li>EAGER. <code>@ManyToOne(fetch = FetchType.LAZY)</code> 로 바꿔 쓴다.</li>
+<li>외래 키를 가진 쪽(<code>@ManyToOne</code>, <code>@JoinColumn</code> 이 있는 쪽). 주인이 아닌 쪽(mappedBy)에만 넣으면 외래 키가 저장되지 않는다 (null).</li>
+<li>상대 엔티티(Comment)에 있는, 주인 쪽 <strong>필드 이름</strong> <code>post</code>.</li>
+<li>글을 지울 때 그 글쓴이 <strong>회원까지 지워진다</strong> (그 회원의 다른 글이 있으면 외래 키 오류).</li>
+</ol>
+<p>실습 2: cascade 가 없으면 <code>save(post)</code> 가 댓글을 저장하지 않는다. 댓글 INSERT 가 나가지 않아 <code>hasSize(2)</code> 가 실패한다 (저장 안 한 댓글을 가리킨다는 오류가 나기도 한다).
+실습 3: DELETE 대신 <code>update comments set post_id=null ...</code> 이 나간다 (편의 메서드가 주인 쪽을 null 로 바꿨으므로). 1번 글의 댓글은 1개로 줄지만, 댓글 행은 글 없이 남는다.</p>
+<h2 id="7장">7장</h2>
+<ol>
+<li>Member 를 물려받은 <strong>프록시(가짜 객체)</strong>. id 만 알고 나머지 값은 처음 쓸 때 SELECT 해서 채운다.</li>
+<li>프록시를 채우려 했는데 영속성 컨텍스트(세션)가 이미 닫혀 DB 에 물어볼 수 없다는 뜻. 트랜잭션 밖에서 지연 로딩을 했다.</li>
+<li>목록 1번 + 글쓴이 20번 = 21번 (N+1).</li>
+<li><code>join</code> 은 조건·조회에만 쓰고 연관 엔티티를 채우지 않는다. <code>join fetch</code> 는 JOIN 한 연관 엔티티를 <strong>함께 채워</strong> 지연 로딩이 필요 없게 한다.</li>
+<li>행이 자식 수만큼 늘어나 DB 에서 쪽을 나눌 수 없어, Hibernate 가 모든 행을 메모리로 읽어 나눈다(느리고 위험). 대신 <code>default_batch_fetch_size</code> 를 쓴다.</li>
+</ol>
+<p>실습 4: EAGER 면 <code>findById</code> 때 회원까지 함께 읽어서(JOIN 또는 SELECT 두 번) <code>getAuthor()</code> 의 클래스가 프록시가 아니라 <code>Member</code> 가 되고, getName() 때는 SQL 이 나가지 않는다.</p>
+<h2 id="8장">8장</h2>
+<ol>
+<li>트랜잭션이 끝난 뒤 지연 로딩을 건드려 <code>LazyInitializationException</code> 이 날 수 있다. 엔티티의 모든 필드(내부 구조, 연관 객체)가 화면·JSON 으로 드러나고, 엔티티를 고치면 화면·API 도 바뀐다.</li>
+<li>서비스의 <code>@Transactional</code> 메서드 안에서 엔티티를 찾아 값을 바꿨으므로, 메서드가 끝날 때 변경 감지가 UPDATE 를 만든다.</li>
+<li>목록 1번 + 글쓴이마다 1번(최대 10번) = 최대 11번. <code>join fetch</code>(또는 <code>@EntityGraph</code>)로 함께 읽거나, <code>default_batch_fetch_size</code> 로 IN 한 번에 모아 읽는다.</li>
+<li>테이블이 정말 있는지(psql <code>\dt jpa_lab.*</code>), <code>ddl-auto</code> 설정, <code>default_schema</code>, 접속한 DB 이름(<code>board</code>)과 포트(5435)가 맞는지.</li>
+</ol>
+<nav class="pager"><a href="ch08.html"><small>← 이전</small>8장 정리 - 실무 규칙과 게시판 코드 다시 읽기</a><a class="next" href="../index.html"><small>처음으로 →</small>과정 첫 화면</a></nav>
+</article></div>
+<footer>JPA 보충 교안 · 강사 김대철 · <a href="https://github.com/sinaboro/spring-boot-basics">GitHub</a></footer>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/powershell.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/dockerfile.min.js"></script>
+<script>
+document.querySelectorAll('pre code').forEach(function(el){
+  if(window.hljs && !/language-(text|plaintext)/.test(el.className)){ try{ hljs.highlightElement(el); }catch(e){} }
+  var b=document.createElement('button'); b.className='copy'; b.textContent='복사';
+  b.onclick=function(){                       // 코드 상자의 글자를 그대로 클립보드에 복사
+    navigator.clipboard.writeText(el.innerText).then(function(){
+      b.textContent='복사됨'; b.classList.add('ok');
+      setTimeout(function(){ b.textContent='복사'; b.classList.remove('ok'); },1500);
+    });
+  };
+  el.parentNode.appendChild(b);
+});
+</script>
+</body></html>

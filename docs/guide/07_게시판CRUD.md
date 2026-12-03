@@ -206,6 +206,7 @@ public class PostController {
 <body>
 <header th:replace="~{fragments/layout :: header}"></header>
 <main>
+    <!-- 글을 쓰거나 고친 뒤 redirect 되어 왔다면 "저장했습니다" 알림이 한 번 보인다 (layout.html 의 flash 조각) -->
     <div th:replace="~{fragments/layout :: flash}"></div>
 
     <article class="post">
@@ -224,6 +225,7 @@ public class PostController {
 
     <div class="actions">
         <a class="button light" th:href="@{/posts}">목록</a>
+        <!-- @{/posts/{id}/edit(id=3)} → /posts/3/edit -->
         <a class="button" th:href="@{/posts/{id}/edit(id=${post.id})}">고치기</a>
         <!-- 지우기는 POST 폼으로 보낸다. onsubmit 의 confirm 이 "정말?" 을 묻고, 취소하면 보내지 않는다 -->
         <form th:action="@{/posts/{id}/delete(id=${post.id})}" method="post" onsubmit="return confirm('정말 지울까요?')">
@@ -248,15 +250,19 @@ public class PostController {
 <!DOCTYPE html>
 <!-- 글쓰기·고치기 화면 (7장). postId 가 있으면 고치기, 없으면 글쓰기 -->
 <html xmlns:th="http://www.thymeleaf.org">
+<!-- 창 제목도 삼항 연산으로: postId 가 있으면(null 이 아니면) '글 고치기' -->
 <head th:replace="~{fragments/layout :: head(${postId} ? '글 고치기' : '글쓰기')}"></head>
 <body>
 <header th:replace="~{fragments/layout :: header}"></header>
 <main>
     <h1 th:text="${postId} ? '글 고치기' : '글쓰기'">글쓰기</h1>
 
+    <!-- th:action 도 두 갈래: 고치기면 POST /posts/3/edit, 글쓰기면 POST /posts -->
+
     <!-- th:object: 이 폼과 짝이 되는 객체 (컨트롤러가 넣어 준 postForm)
          th:field="*{title}": 그 객체의 title 과 연결 → name="title", id="title", value="지금 값" 을 만들어 준다 -->
     <form th:action="${postId} ? @{/posts/{id}/edit(id=${postId})} : @{/posts}" th:object="${postForm}" method="post" class="form">
+        <!-- label 의 for 와 입력 칸의 id 가 같으면, 글자를 눌러도 입력 칸으로 간다 (th:field 가 id="title" 을 만든다) -->
         <label for="title">제목</label>
         <input type="text" th:field="*{title}" placeholder="제목을 쓰세요">
 
@@ -265,9 +271,11 @@ public class PostController {
         <input type="text" th:field="*{author}" th:readonly="${postId != null}" placeholder="이름">
 
         <label for="content">내용</label>
+        <!-- textarea 도 th:field 로: 고칠 때는 지금 내용이 태그 안에 채워진다 -->
         <textarea th:field="*{content}" rows="10" placeholder="내용을 쓰세요"></textarea>
 
         <div class="actions">
+            <!-- 취소: 고치기면 그 글 보기로, 글쓰기면 목록으로 돌아간다 -->
             <a class="button light" th:href="${postId} ? @{/posts/{id}(id=${postId})} : @{/posts}">취소</a>
             <button type="submit" th:text="${postId} ? '고치기' : '등록'">등록</button>
         </div>
@@ -332,11 +340,13 @@ public class DataInitializer implements CommandLineRunner {
         if (postRepository.count() > 0) {
             return;   // 이미 글이 있으면 아무것도 하지 않는다
         }
+        // 제목 여덟 가지를 돌려 가며 쓴다
         String[] topics = {"Spring Boot 시작하기", "의존성 주입이란", "JPA 엔티티 만들기", "Thymeleaf 반복문",
                 "PostgreSQL 을 Docker 로", "REST API 설계", "입력 검증", "트랜잭션 이야기"};
         for (int i = 1; i <= 23; i++) {
+            // % (나머지): 0~7 을 되풀이 → topics[0], topics[1] ... topics[7], topics[0] ...
             String title = topics[(i - 1) % topics.length] + " (" + i + ")";
-            String author = i % 3 == 0 ? "kim" : "hong";
+            String author = i % 3 == 0 ? "kim" : "hong";   // 3, 6, 9 ... 번째 글은 kim, 나머지는 hong
             postRepository.save(new Post(title, i + "번째 연습용 글입니다.\n여러 줄도 그대로 보입니다.", author));
         }
     }

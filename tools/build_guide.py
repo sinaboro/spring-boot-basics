@@ -2,6 +2,8 @@ r"""학습 교안 PDF 빌더 (Spring Boot 기초).
 
 docs/guide/*.md 가 원고다. 파일 이름 순서(00, 01, ..., A, B, ...)대로 묶어
 docs/SpringBoot_기초_학습교안.pdf 를 만든다.
+보충 교안 두 권도 같은 방법으로 만든다: docs/thymeleaf → SpringBoot_Thymeleaf_교안.pdf, docs/jpa → SpringBoot_JPA_교안.pdf
+    python tools/build_guide.py thymeleaf    # 한 권만 (spring, thymeleaf, jpa)
 
     pip install reportlab matplotlib pillow
     python tools/run_outputs.py          # 실행 결과 상자와 브라우저 화면을 실제로 실행해 다시 만든다 (선택)
@@ -68,6 +70,26 @@ GUIDES = {
         cover_course="기초 · 40시간(5일) · 10장 · Java 기초 문법을 배운 학생 대상",
         cover_env="실습 환경  Windows + JDK 21 + IntelliJ IDEA + Docker Desktop (PostgreSQL)",
         accent="#6db33f",
+    ),
+    "thymeleaf": dict(
+        src=ROOT / "docs" / "thymeleaf",
+        out=ROOT / "docs" / "SpringBoot_Thymeleaf_교안.pdf",
+        title="Thymeleaf 보충",
+        cover_sub=["서버에서 HTML 화면 만들기", "표현식 · 반복 · 폼 · 레이아웃"],
+        cover_tools="Spring Boot 4.2 · Thymeleaf 3.1 · Spring MVC · Bean Validation",
+        cover_course="Spring Boot 기초 보충 교안 · 8장 · 본 과정 4·7·8장과 함께",
+        cover_env="실습 프로젝트  thymeleaf-lab (데이터베이스 없음, IntelliJ 에서 ▶ 로 실행)",
+        accent="#005f0f",
+    ),
+    "jpa": dict(
+        src=ROOT / "docs" / "jpa",
+        out=ROOT / "docs" / "SpringBoot_JPA_교안.pdf",
+        title="JPA 보충",
+        cover_sub=["SQL 로 이해하는 JPA", "영속성 컨텍스트 · 트랜잭션 · 연관관계 · N+1"],
+        cover_tools="Spring Boot 4.2 · Spring Data JPA · Hibernate 7 · PostgreSQL 18",
+        cover_course="Spring Boot 기초 보충 교안 · 8장 · 본 과정 5·6·10장과 함께",
+        cover_env="실습 프로젝트  jpa-lab (장별 테스트를 ▶ 로 실행, Docker PostgreSQL)",
+        accent="#59666c",
     ),
 }
 CFG = GUIDES["spring"]  # build() 에서 바꾼다

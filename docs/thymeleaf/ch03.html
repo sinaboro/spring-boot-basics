@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3장. 속성 바꾸기 - Thymeleaf 보충 교안</title>
+<meta name="description" content="Java 기초 문법을 배운 학생이  Spring Boot 로 웹 서비스를 처음 만들어 보는 40시간(5일) 과정 의 교안과 실습 코드입니다. 작은 예제로 스프링의 원리(빈·의존성 주입·MVC)를 익힌 뒤,  회원 가입·로그인이 되는 게시판 을 완성합니다. 코드 편집·실행은  IntelliJ IDEA , 데이터베이스는 Docker 로 띄운  PostgreSQL  을 씁니다.">
+<meta property="og:title" content="3장. 속성 바꾸기 - Thymeleaf 보충 교안"><meta property="og:description" content="Java 기초 문법을 배운 학생이  Spring Boot 로 웹 서비스를 처음 만들어 보는 40시간(5일) 과정 의 교안과 실습 코드입니다. 작은 예제로 스프링의 원리(빈·의존성 주입·MVC)를 익힌 뒤,  회원 가입·로그인이 되는 게시판 을 완성합니다. 코드 편집·실행은  IntelliJ IDEA , 데이터베이스는 Docker 로 띄운  PostgreSQL  을 씁니다.">
+<meta property="og:image" content="https://sinaboro.github.io/spring-boot-basics/images/b10_detail_owner.png"><meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Crect%20width%3D%2724%27%20height%3D%2724%27%20rx%3D%275%27%20fill%3D%27%236db33f%27/%3E%3Ctext%20x%3D%2712%27%20y%3D%2717%27%20font-size%3D%2712%27%20text-anchor%3D%27middle%27%20fill%3D%27white%27%20font-family%3D%27monospace%27%20font-weight%3D%27bold%27%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
+<script>
+if(/KAKAOTALK/i.test(navigator.userAgent)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);}
+</script>
+<style>
+:root{--ink:#1f2328;--sub:#59636e;--line:#e3e6ea;--bg:#f7f8fa;--card:#fff;--navy:#1f2a37;--acc:#6db33f;--acc2:#3d7d1e;
+--note:#fff7e8;--noteline:#e8890c;--code:#f3f5f7;--out:#fbfbf3;--link:#0969da}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e6edf3;--sub:#9da7b3;--line:#30363d;--bg:#0f141a;
+--card:#161b22;--navy:#0b1017;--note:#2a2312;--noteline:#c77a12;--code:#1b222b;--out:#1d1f16;--link:#58a6ff;--acc2:#6db33f}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+a{color:var(--link)}img{max-width:100%;height:auto}
+header.top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:5}
+header.top .in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;gap:10px;align-items:center}
+header.top a{color:#fff;text-decoration:none}.logo{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.logo b{color:var(--acc)}
+header.top .sp{flex:1}header.top .btn{font-size:14px;border:1px solid #ffffff55;border-radius:8px;padding:4px 10px;white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.doc{display:grid;grid-template-columns:250px minmax(0,1fr);gap:32px;padding:24px 16px 60px;max-width:1180px;margin:0 auto}
+.side{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px}
+.side a{display:block;padding:5px 10px;border-radius:6px;color:var(--ink);text-decoration:none;line-height:1.45}
+.side a.on{background:var(--acc);color:#fff;font-weight:700}.side a:hover:not(.on){background:var(--line)}
+.side .pdf{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+article{min-width:0}
+article h1{font-size:28px;line-height:1.35;margin:0 0 20px;padding-bottom:12px;border-bottom:4px solid var(--acc)}
+article h2{font-size:22px;margin:40px 0 12px;padding-left:10px;border-left:5px solid var(--acc2)}
+article h3{font-size:18px;margin:28px 0 8px}
+figure{margin:18px 0;text-align:center}.heroimg img{max-width:760px;width:100%}figure img{border:1px solid var(--line);border-radius:8px;background:#fff}
+figcaption{font-size:13px;color:var(--sub);margin-top:6px}
+.tbl{overflow-x:auto;margin:14px 0}table{border-collapse:collapse;width:100%;font-size:15px}
+th{background:var(--navy);color:#fff;text-align:left}th,td{padding:7px 10px;border:1px solid var(--line);vertical-align:top}
+blockquote.note{margin:16px 0;padding:10px 16px;background:var(--note);border-left:5px solid var(--noteline);border-radius:6px}
+blockquote.note p{margin:6px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-family:Consolas,"D2Coding",monospace;font-size:.92em}
+p.where{margin:18px 0 -8px;font-size:14px;color:var(--sub)}p.where b{color:#1d5fa8;margin-right:6px}
+.file,.out{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:18px 0 -6px;padding:6px 12px;
+background:var(--navy);color:#dfe6ee;border-radius:8px 8px 0 0;font:13px Consolas,"Malgun Gothic",monospace}
+.out{background:#6b6b4e;color:#fff;width:max-content}
+.file a{color:var(--acc);font-family:inherit;white-space:nowrap}.file span{overflow-wrap:anywhere}
+.file+pre,.out+pre{border-top-left-radius:0;margin-top:6px}.file+pre{border-top-right-radius:0}
+.out+pre{background:var(--out)}
+pre{position:relative;background:var(--code);padding:34px 14px 12px;border-radius:8px;overflow-x:auto;border:1px solid var(--line)}
+pre{line-height:1.55}pre code{display:block;background:none;padding:0;font-size:14px;line-height:1.55}
+pre code.hljs{padding:0!important;background:none!important}
+.copy{position:absolute;top:6px;right:6px;font-size:12px;padding:3px 9px;border-radius:6px;border:1px solid var(--line);
+background:var(--card);color:var(--ink);cursor:pointer;opacity:.85}.copy:hover{opacity:1}.copy.ok{background:#2da44e;color:#fff;border-color:#2da44e}
+.pager{display:flex;gap:12px;justify-content:space-between;margin-top:48px;padding-top:20px;border-top:1px solid var(--line)}
+.pager a{flex:1;padding:12px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);background:var(--card)}
+.pager a small{display:block;color:var(--sub)}.pager .next{text-align:right}
+select.jump{display:none;width:100%;font-size:16px;padding:8px;margin-bottom:12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+@media (max-width:860px){.doc{display:block;padding-top:16px}.side{display:none}select.jump{display:block}article h1{font-size:23px}
+header.top .hide-s{display:none}}
+.hero{background:var(--navy);color:#fff;padding:44px 0 36px}
+.hero h1{font-size:38px;margin:0 0 10px;line-height:1.25}.hero h1 b{color:var(--acc)}
+.hero p{margin:6px 0;color:#c9d4e0;max-width:780px}.hero p strong{color:#fff}.hero .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.cta a{padding:11px 18px;border-radius:10px;text-decoration:none;font-weight:700}
+.cta .main{background:var(--acc);color:#fff}.cta .sub{border:1px solid #ffffff66;color:#fff}
+section{padding:36px 0 8px}section h2{font-size:24px;margin:0 0 6px}section .lead{color:var(--sub);margin:0 0 18px}
+.toc{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
+.toc a{display:flex;gap:12px;align-items:center;padding:8px;border-radius:10px;text-decoration:none;color:var(--ink);
+background:var(--card);border:1px solid var(--line)}
+.toc a:hover{border-color:var(--acc)}
+.toc img{width:96px;height:58px;object-fit:cover;object-position:left top;border:1px solid var(--line);border-radius:6px;background:#fff;flex:none}
+.toc .noimg{width:96px;height:58px;border-radius:6px;background:var(--code);flex:none}
+.dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.dl a{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;text-decoration:none;color:var(--ink)}
+.dl a:hover{border-color:var(--acc)}.dl b{font-family:Consolas,monospace}.dl small{display:block;color:var(--sub)}
+footer{padding:40px 0 50px;color:var(--sub);font-size:14px;text-align:center}
+@media (max-width:600px){.hero h1{font-size:28px}.toc{grid-template-columns:1fr}}
+</style></head><body>
+<header class="top"><div class="in">
+<a class="logo" href="../index.html"><b>Spring Boot</b> 기초</a><span class="sp"></span>
+<a class="btn hide-s" href="../guide/ch00.html">처음부터</a>
+<a class="btn" href="../index.html#chapters">목차</a>
+<a class="btn" href="../SpringBoot_%EA%B8%B0%EC%B4%88_%ED%95%99%EC%8A%B5%EA%B5%90%EC%95%88.pdf" target="_blank">PDF</a>
+<a class="btn" href="https://github.com/sinaboro/spring-boot-basics" target="_blank">GitHub</a>
+</div></header>
+<div class="doc">
+<nav class="side"><a href="ch00.html">0장 이 교안을 쓰는 법</a><a href="ch01.html">1장 Thymeleaf 는 무엇인가</a><a href="ch02.html">2장 표현식 다섯 가지</a><a href="ch03.html" class=on>3장 속성 바꾸기</a><a href="ch04.html">4장 반복과 조건</a><a href="ch05.html">5장 유틸리티 객체</a><a href="ch06.html">6장 폼 다루기</a><a href="ch07.html">7장 화면 조각과 레이아웃</a><a href="ch08.html">8장 자주 하는 실수와 게시판 화면 읽기</a><a href="appA.html">부록 A 확인 문제 풀이</a><div class="pdf"><a href="../SpringBoot_Thymeleaf_%EA%B5%90%EC%95%88.pdf" target="_blank">📕 PDF 교안 (인쇄용)</a></div><div class="pdf"><a href="../index.html#extra">← 본 과정·보충 교안 목록</a></div></nav>
+<article>
+<select class="jump" onchange="location.href=this.value" aria-label="장 이동"><option value="ch00.html">0장 이 교안을 쓰는 법</option><option value="ch01.html">1장 Thymeleaf 는 무엇인가</option><option value="ch02.html">2장 표현식 다섯 가지</option><option value="ch03.html" selected>3장 속성 바꾸기</option><option value="ch04.html">4장 반복과 조건</option><option value="ch05.html">5장 유틸리티 객체</option><option value="ch06.html">6장 폼 다루기</option><option value="ch07.html">7장 화면 조각과 레이아웃</option><option value="ch08.html">8장 자주 하는 실수와 게시판 화면 읽기</option><option value="appA.html">부록 A 확인 문제 풀이</option></select>
+<h1 id="3장-속성-바꾸기">3장. 속성 바꾸기</h1>
+<h2 id="학습-목표">학습 목표</h2>
+<ul>
+<li><code>th:text</code> 와 <code>th:utext</code> 의 차이를 알고, 사용자가 쓴 글에 <code>th:text</code> 를 써야 하는 까닭(XSS)을 설명한다.</li>
+<li><code>th:value</code> <code>th:checked</code> <code>th:disabled</code> 로 입력 칸의 속성을 바꾼다.</li>
+<li><code>th:속성이름</code> 으로 아무 속성이나 바꾸고, <code>th:classappend</code> 로 CSS 클래스를 덧붙인다.</li>
+<li>화면에 남지 않는 도우미 <code>th:with</code>, <code>th:block</code> 을 쓴다.</li>
+</ul>
+<h2 id="3-1-연습-화면">3-1. 연습 화면</h2>
+<p>http://localhost:8080/attr 을 연다. 컨트롤러 <code>LabController.attributes()</code> 는 다음 값을 담는다.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Model 이름</th>
+<th>값</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>plain</code></td>
+<td><code>"&lt;b&gt;굵게&lt;/b&gt; 쓴 글"</code> (HTML 태그가 들어 있는 글)</td>
+</tr>
+<tr>
+<td><code>script</code></td>
+<td><code>"&lt;script&gt;alert('해킹')&lt;/script&gt;안녕하세요"</code> (나쁜 사용자가 쓴 글이라고 해 보자)</td>
+</tr>
+<tr>
+<td><code>books</code></td>
+<td>책 5권 목록</td>
+</tr>
+<tr>
+<td><code>agree</code></td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td><code>level</code></td>
+<td><code>"warning"</code> (CSS 클래스 이름으로 쓸 값)</td>
+</tr>
+</tbody>
+</table></div>
+<div class="file"><span>📄 thymeleaf-lab/src/main/resources/templates/attr.html</span><a href="https://github.com/sinaboro/spring-boot-basics/blob/main/thymeleaf-lab/src/main/resources/templates/attr.html" target="_blank">GitHub 에서 보기</a></div>
+
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;!-- 3장: 태그의 글과 속성 바꾸기 --&gt;
+&lt;html xmlns:th=&quot;http://www.thymeleaf.org&quot;&gt;
+&lt;head th:replace=&quot;~{fragments/common :: head('속성 바꾸기')}&quot;&gt;&lt;/head&gt;
+&lt;body&gt;
+&lt;header th:replace=&quot;~{fragments/common :: header('attr')}&quot;&gt;&lt;/header&gt;
+&lt;main&gt;
+    &lt;h1&gt;속성 바꾸기 연습&lt;/h1&gt;
+
+    &lt;h2&gt;① th:text 와 th:utext&lt;/h2&gt;
+    &lt;!-- th:text: &lt;, &gt; 를 &amp;lt; &amp;gt; 로 바꿔 &quot;글자 그대로&quot; 보여 준다 (안전) --&gt;
+    &lt;div class=&quot;card&quot;&gt;th:text  → &lt;span th:text=&quot;${plain}&quot;&gt;글&lt;/span&gt;&lt;/div&gt;
+    &lt;!-- th:utext: 값을 HTML 로 해석한다 (unescaped). &lt;b&gt; 가 진짜 굵은 글씨가 된다 --&gt;
+    &lt;div class=&quot;card&quot;&gt;th:utext → &lt;span th:utext=&quot;${plain}&quot;&gt;글&lt;/span&gt;&lt;/div&gt;
+    &lt;!-- 사용자가 쓴 글에 &lt;script&gt; 가 있으면? th:text 는 글자로만 보이므로 안전하다 --&gt;
+    &lt;div class=&quot;card&quot;&gt;사용자 글을 th:text 로 → &lt;span th:text=&quot;${script}&quot;&gt;글&lt;/span&gt;&lt;/div&gt;
+
+    &lt;h2&gt;② th:value · th:checked · th:disabled - 입력 칸의 속성&lt;/h2&gt;
+    &lt;p&gt;
+        &lt;input type=&quot;text&quot; value=&quot;원래 값&quot; th:value=&quot;${plain}&quot;&gt;                       &lt;!-- value 속성을 바꾼다 --&gt;
+        &lt;label&gt;&lt;input type=&quot;checkbox&quot; th:checked=&quot;${agree}&quot;&gt; 약관 동의&lt;/label&gt;         &lt;!-- true 면 checked, false 면 속성을 아예 지운다 --&gt;
+        &lt;button type=&quot;button&quot; th:disabled=&quot;${!agree}&quot;&gt;동의 안 하면 못 누름&lt;/button&gt;    &lt;!-- !agree 가 false 라 disabled 가 없다 --&gt;
+    &lt;/p&gt;
+
+    &lt;h2&gt;③ th:href · th:src · th:attr - 아무 속성이나&lt;/h2&gt;
+    &lt;!-- th:속성이름 을 쓰면 대부분의 HTML 속성을 바꿀 수 있다 --&gt;
+    &lt;p&gt;&lt;a href=&quot;#&quot; th:href=&quot;@{/books/{id}(id=${books[0].id})}&quot; th:title=&quot;${books[0].title}&quot;&gt;첫 책 (마우스를 올려 보세요)&lt;/a&gt;&lt;/p&gt;
+    &lt;!-- data-* 같은 나만의 속성은 th:data-이름 으로 --&gt;
+    &lt;p th:data-book-id=&quot;${books[0].id}&quot; th:data-price=&quot;${books[0].price}&quot;&gt;data-book-id, data-price 속성이 붙은 문단&lt;/p&gt;
+
+    &lt;h2&gt;④ th:classappend · th:styleappend - 모양 바꾸기&lt;/h2&gt;
+    &lt;!-- class=&quot;box&quot; 는 그대로 두고 level 값(warning)을 덧붙인다 → class=&quot;box warning&quot; --&gt;
+    &lt;div class=&quot;box&quot; th:classappend=&quot;${level}&quot;&gt;경고 상자 (class=&quot;box&quot; + warning)&lt;/div&gt;
+    &lt;ul&gt;
+        &lt;!-- 다 팔린 책만 sold-out 클래스(취소선)를 덧붙인다 --&gt;
+        &lt;li th:each=&quot;book : ${books}&quot; th:text=&quot;${book.title}&quot; th:classappend=&quot;${book.soldOut} ? 'sold-out'&quot;&gt;책&lt;/li&gt;
+    &lt;/ul&gt;
+    &lt;p th:styleappend=&quot;${agree} ? 'color: #16a34a; font-weight: bold;'&quot;&gt;agree 가 true 면 초록 굵은 글씨&lt;/p&gt;
+
+    &lt;h2&gt;⑤ th:with · th:block - 화면에 안 보이는 도우미&lt;/h2&gt;
+    &lt;!-- th:with: 이 태그 안에서만 쓰는 지역 변수. 긴 식을 짧은 이름으로 --&gt;
+    &lt;p th:with=&quot;first=${books[0]}, total=${books.size()}&quot;&gt;
+        첫 책은 &lt;b th:text=&quot;${first.title}&quot;&gt;제목&lt;/b&gt;, 모두 &lt;b th:text=&quot;${total}&quot;&gt;0&lt;/b&gt;권
+    &lt;/p&gt;
+    &lt;!-- th:block: 그려진 뒤 자기 자신은 사라지는 태그. 태그 없이 여러 줄을 묶어 되풀이할 때 --&gt;
+    &lt;dl&gt;
+        &lt;th:block th:each=&quot;book : ${books}&quot;&gt;
+            &lt;dt th:text=&quot;${book.title}&quot;&gt;제목&lt;/dt&gt;
+            &lt;dd th:text=&quot;${book.author}&quot;&gt;지은이&lt;/dd&gt;
+        &lt;/th:block&gt;
+    &lt;/dl&gt;
+&lt;/main&gt;
+&lt;footer th:replace=&quot;~{fragments/common :: footer}&quot;&gt;&lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<h2 id="3-2-thtext-와-thutext">3-2. th:text 와 th:utext</h2>
+<figure><a href="../images/t3_attr1.png" target="_blank"><img src="../images/t3_attr1.png" alt="① 같은 값도 th:text 는 글자 그대로, th:utext 는 HTML 로 해석한다" loading="lazy"></a><figcaption>① 같은 값도 th:text 는 글자 그대로, th:utext 는 HTML 로 해석한다</figcaption></figure>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th></th>
+<th><code>th:text</code></th>
+<th><code>th:utext</code> (unescaped text)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;b&gt;굵게&lt;/b&gt;</code> 를 넣으면</td>
+<td><code>&lt;b&gt;굵게&lt;/b&gt;</code> 라는 <strong>글자</strong>가 보인다</td>
+<td><strong>굵은 글씨</strong> "굵게" 가 보인다</td>
+</tr>
+<tr>
+<td>하는 일</td>
+<td><code>&lt;</code> <code>&gt;</code> <code>&amp;</code> 를 <code>&amp;lt;</code> <code>&amp;gt;</code> <code>&amp;amp;</code> 로 바꿔서(이스케이프) 넣는다</td>
+<td>값을 그대로 HTML 로 넣는다</td>
+</tr>
+<tr>
+<td>언제</td>
+<td><strong>거의 언제나</strong></td>
+<td>우리가 직접 만든, 믿을 수 있는 HTML 일 때만</td>
+</tr>
+</tbody>
+</table></div>
+<p>브라우저가 실제로 받은 HTML 을 보면 차이가 분명하다.</p>
+<p class="where"><b>PowerShell</b></p>
+
+<pre><code class="language-powershell">curl.exe http://localhost:8080/attr     # 결과가 길어서 교안에는 필요한 줄만 남겼다 (... 은 줄임)
+</code></pre>
+<div class="out">실행 결과</div>
+
+<pre><code class="language-text">PS C:\study\spring-boot-basics&gt; curl.exe http://localhost:8080/attr
+    ...
+    &lt;div class=&quot;card&quot;&gt;th:text  → &lt;span&gt;&amp;lt;b&amp;gt;굵게&amp;lt;/b&amp;gt; 쓴 글&lt;/span&gt;&lt;/div&gt;
+    ...
+    &lt;div class=&quot;card&quot;&gt;th:utext → &lt;span&gt;&lt;b&gt;굵게&lt;/b&gt; 쓴 글&lt;/span&gt;&lt;/div&gt;
+    ...
+    &lt;div class=&quot;card&quot;&gt;사용자 글을 th:text 로 → &lt;span&gt;&amp;lt;script&amp;gt;alert(&amp;#39;해킹&amp;#39;)&amp;lt;/script&amp;gt;안녕하세요&lt;/span&gt;&lt;/div&gt;
+    ...
+    &lt;p data-book-id=&quot;1&quot; data-price=&quot;30000&quot;&gt;data-book-id, data-price 속성이 붙은 문단&lt;/p&gt;
+    ...
+    &lt;div class=&quot;box warning&quot;&gt;경고 상자 (class=&quot;box&quot; + warning)&lt;/div&gt;
+    ...
+        &lt;li class=&quot;sold-out&quot;&gt;어린 왕자&lt;/li&gt;
+    ...
+        &lt;li class=&quot;sold-out&quot;&gt;데이터베이스 첫걸음&lt;/li&gt;
+    ...
+            &lt;dt&gt;자바의 정석&lt;/dt&gt;
+            &lt;dd&gt;남궁성&lt;/dd&gt;
+    ...
+            &lt;dt&gt;스프링 부트 첫걸음&lt;/dt&gt;
+            &lt;dd&gt;김스프&lt;/dd&gt;
+    ...
+            &lt;dt&gt;어린 왕자&lt;/dt&gt;
+            &lt;dd&gt;생텍쥐페리&lt;/dd&gt;
+    ...
+            &lt;dt&gt;작은 습관의 힘&lt;/dt&gt;
+            &lt;dd&gt;이습관&lt;/dd&gt;
+    ...
+            &lt;dt&gt;데이터베이스 첫걸음&lt;/dt&gt;
+            &lt;dd&gt;박디비&lt;/dd&gt;
+    ...
+</code></pre>
+<p>세 번째 카드를 보자. 사용자가 쓴 <code>&lt;script&gt;</code> 가 <code>&amp;lt;script&amp;gt;</code> 로 바뀌어 들어갔다. 브라우저는 이것을 <strong>글자</strong>로 보여 줄 뿐 실행하지 않는다.</p>
+<blockquote class="note">
+<p><strong>XSS (교차 사이트 스크립팅)</strong> 게시판 글이나 댓글에 <code>&lt;script&gt;남의 쿠키를 훔치는 코드&lt;/script&gt;</code> 를 써 두면, 그 글을 여는 다른 사람의 브라우저에서 코드가 실행된다. 이것이 XSS 공격이다. <strong>사용자가 입력한 값은 반드시 <code>th:text</code> 로</strong> 보여 준다. <code>th:utext</code> 에 사용자 입력을 넣는 순간 구멍이 생긴다.</p>
+</blockquote>
+<h2 id="3-3-입력-칸의-속성---thvalue-thchecked-thdisabled">3-3. 입력 칸의 속성 - th:value · th:checked · th:disabled</h2>
+<figure><a href="../images/t3_attr2.png" target="_blank"><img src="../images/t3_attr2.png" alt="② th:value 는 값을, th:checked 와 th:disabled 는 true/false 에 따라 속성을 넣거나 뺀다" loading="lazy"></a><figcaption>② th:value 는 값을, th:checked 와 th:disabled 는 true/false 에 따라 속성을 넣거나 뺀다</figcaption></figure>
+<pre><code class="language-html">&lt;input type=&quot;text&quot; value=&quot;원래 값&quot; th:value=&quot;${plain}&quot;&gt;
+&lt;label&gt;&lt;input type=&quot;checkbox&quot; th:checked=&quot;${agree}&quot;&gt; 약관 동의&lt;/label&gt;
+&lt;button type=&quot;button&quot; th:disabled=&quot;${!agree}&quot;&gt;동의 안 하면 못 누름&lt;/button&gt;
+</code></pre>
+<p><code>checked</code>, <code>disabled</code>, <code>selected</code>, <code>readonly</code> 처럼 <strong>있기만 해도 켜지는 속성</strong>(불리언 속성)은 값이 true 면 <code>checked="checked"</code> 를 넣고, <strong>false 면 속성을 아예 빼 버린다.</strong> HTML 에서는 <code>disabled="false"</code> 라고 써도 꺼지지 않고 켜지기 때문에, 이렇게 빼 주는 것이 중요하다. 위 curl 결과에서 <code>&lt;button type="button"&gt;</code> 에 <code>disabled</code> 가 없는 것을 확인하자.</p>
+<h2 id="3-4-아무-속성이나---thhref-thtitle-thdata">3-4. 아무 속성이나 - th:href · th:title · th:data-*</h2>
+<p><code>th:</code> 뒤에 <strong>HTML 속성 이름</strong>을 붙이면 대부분의 속성을 바꿀 수 있다.</p>
+<figure><a href="../images/t3_attr3.png" target="_blank"><img src="../images/t3_attr3.png" alt="③ th:href, th:title, 그리고 나만의 data-* 속성" loading="lazy"></a><figcaption>③ th:href, th:title, 그리고 나만의 data-* 속성</figcaption></figure>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>쓰기</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>th:href="@{/books/{id}(id=${books[0].id})}"</code></td>
+<td><code>href="/books/1"</code> (<code>books[0]</code> 은 목록의 첫 번째)</td>
+</tr>
+<tr>
+<td><code>th:title="${books[0].title}"</code></td>
+<td><code>title="자바의 정석"</code> (마우스를 올리면 뜨는 말풍선)</td>
+</tr>
+<tr>
+<td><code>th:src</code>, <code>th:alt</code>, <code>th:placeholder</code>, <code>th:id</code> …</td>
+<td>같은 방법</td>
+</tr>
+<tr>
+<td><code>th:data-book-id="${books[0].id}"</code></td>
+<td><code>data-book-id="1"</code> (자바스크립트가 읽을 값을 숨겨 두는 곳)</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote class="note">
+<p><code>th:attr="title=${x}, data-id=${y}"</code> 처럼 한 번에 여러 개를 쓰는 방법도 있지만, <code>th:title</code>, <code>th:data-id</code> 처럼 따로 쓰는 쪽이 읽기 쉽다.</p>
+</blockquote>
+<h2 id="3-5-모양-바꾸기---thclassappend-thstyleappend">3-5. 모양 바꾸기 - th:classappend · th:styleappend</h2>
+<figure><a href="../images/t3_attr4.png" target="_blank"><img src="../images/t3_attr4.png" alt="④ th:classappend - 원래 class 는 두고 덧붙인다. 품절인 책만 취소선" loading="lazy"></a><figcaption>④ th:classappend - 원래 class 는 두고 덧붙인다. 품절인 책만 취소선</figcaption></figure>
+<pre><code class="language-html">&lt;div class=&quot;box&quot; th:classappend=&quot;${level}&quot;&gt;              &lt;!-- class=&quot;box warning&quot; --&gt;
+&lt;li th:each=&quot;book : ${books}&quot; th:text=&quot;${book.title}&quot;
+    th:classappend=&quot;${book.soldOut} ? 'sold-out'&quot;&gt;        &lt;!-- 품절인 책만 class=&quot;sold-out&quot; --&gt;
+</code></pre>
+<ul>
+<li><code>th:class</code> 는 class 를 <strong>통째로 바꾸고</strong>, <code>th:classappend</code> 는 원래 class 에 <strong>덧붙인다.</strong> 기본 모양(<code>box</code>)은 두고 상태에 따라 하나를 더할 때 <code>classappend</code> 가 편하다.</li>
+<li><code>${조건} ? '클래스'</code> 처럼 <strong>거짓일 때 부분을 생략</strong>하면, 거짓일 때는 아무것도 덧붙이지 않는다.</li>
+<li>본 과정 7장 게시판의 쪽 번호에서 지금 쪽에만 <code>current</code> 를 붙일 때 이 방법을 쓴다.</li>
+</ul>
+<p><code>th:styleappend</code> 는 <code>style</code> 속성에 덧붙인다. 하지만 모양은 CSS 클래스로 정해 두고 <code>classappend</code> 로 고르는 쪽이 관리하기 좋다.</p>
+<h2 id="3-6-화면에-남지-않는-도우미---thwith-thblock">3-6. 화면에 남지 않는 도우미 - th:with · th:block</h2>
+<figure><a href="../images/t3_attr5.png" target="_blank"><img src="../images/t3_attr5.png" alt="⑤ th:with 로 짧은 이름을 만들고, th:block 으로 dt·dd 두 줄씩 되풀이" loading="lazy"></a><figcaption>⑤ th:with 로 짧은 이름을 만들고, th:block 으로 dt·dd 두 줄씩 되풀이</figcaption></figure>
+<p><strong>th:with</strong> - 그 태그 안에서만 쓰는 <strong>지역 변수</strong>를 만든다. 긴 식을 여러 번 쓸 때 짧은 이름을 붙인다.</p>
+<pre><code class="language-html">&lt;p th:with=&quot;first=${books[0]}, total=${books.size()}&quot;&gt;
+    첫 책은 &lt;b th:text=&quot;${first.title}&quot;&gt;제목&lt;/b&gt;, 모두 &lt;b th:text=&quot;${total}&quot;&gt;0&lt;/b&gt;권
+&lt;/p&gt;
+</code></pre>
+<p><strong>th:block</strong> - Thymeleaf 만 아는 태그다. 처리한 뒤 <strong>자기 자신은 사라진다.</strong> 감쌀 태그 없이 여러 줄을 함께 되풀이하거나 조건을 걸 때 쓴다.</p>
+<pre><code class="language-html">&lt;dl&gt;
+    &lt;th:block th:each=&quot;book : ${books}&quot;&gt;     &lt;!-- 결과 HTML 에는 th:block 이 없다 --&gt;
+        &lt;dt th:text=&quot;${book.title}&quot;&gt;제목&lt;/dt&gt;
+        &lt;dd th:text=&quot;${book.author}&quot;&gt;지은이&lt;/dd&gt;
+    &lt;/th:block&gt;
+&lt;/dl&gt;
+</code></pre>
+<p><code>&lt;dl&gt;</code> 안에는 <code>&lt;dt&gt;</code>, <code>&lt;dd&gt;</code> 만 와야 하므로 <code>&lt;div&gt;</code> 로 감쌀 수 없다. 이럴 때 <code>th:block</code> 이 딱 맞다. curl 결과의 <code>&lt;dt&gt;</code>, <code>&lt;dd&gt;</code> 줄을 다시 보면 감싸는 태그가 없다.</p>
+<h2 id="3-7-속성-처리-순서">3-7. 속성 처리 순서</h2>
+<p>한 태그에 <code>th:</code> 속성을 여러 개 쓰면 <strong>적은 순서와 상관없이</strong> 정해진 순서로 처리된다. 외울 필요는 없고 이것만 기억하자.</p>
+<ol>
+<li><code>th:insert</code> <code>th:replace</code> (조각 끼우기)</li>
+<li><code>th:each</code> (되풀이)</li>
+<li><code>th:if</code> <code>th:unless</code> <code>th:switch</code> (조건)</li>
+<li><code>th:object</code> <code>th:with</code> (변수)</li>
+<li>그 밖의 속성 (<code>th:href</code> <code>th:class</code> …)</li>
+<li><code>th:text</code> <code>th:utext</code> (내용)</li>
+</ol>
+<p>그래서 <code>&lt;li th:each="book : ${books}" th:if="${book.soldOut}" th:text="${book.title}"&gt;</code> 은 "책마다 → 품절이면 → 제목을 쓴다" 로 동작한다. <code>th:each</code> 가 먼저라서 <code>th:if</code> 안에서 <code>book</code> 을 쓸 수 있다.</p>
+<h2 id="3-8-실습">3-8. 실습</h2>
+<ol>
+<li><code>attr.html</code> 의 세 번째 카드를 <code>th:utext="${script}"</code> 로 바꾸고 새로고침해 보시오. 무슨 일이 일어나나? (확인한 뒤 꼭 되돌린다)</li>
+<li>품절이 아닌 책에만 <code>th:classappend</code> 로 굵은 글씨(<code>first</code> 클래스)를 붙여 보시오.</li>
+<li><code>th:with</code> 로 <code>cheap=${book.price &lt; 20000}</code> 를 만들고 <code>th:if="${cheap}"</code> 로 "싼 책" 표시를 붙여 보시오.</li>
+</ol>
+<h2 id="정리">정리</h2>
+<ul>
+<li>사용자 입력은 <strong><code>th:text</code></strong> (이스케이프). <code>th:utext</code> 는 믿을 수 있는 HTML 에만.</li>
+<li>불리언 속성(<code>th:checked</code> <code>th:disabled</code> <code>th:selected</code>)은 false 면 속성이 빠진다.</li>
+<li><code>th:속성이름</code> 으로 거의 모든 속성을 바꾼다. 클래스는 <code>th:classappend</code> 로 덧붙인다.</li>
+<li><code>th:with</code> 는 지역 변수, <code>th:block</code> 은 흔적을 남기지 않는 묶음.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li>게시판 글 본문을 보여 줄 때 <code>th:text</code> 와 <code>th:utext</code> 중 무엇을 쓰나? 까닭은?</li>
+<li><code>&lt;input type="checkbox" th:checked="${false}"&gt;</code> 의 결과 HTML 은?</li>
+<li><code>&lt;a class="btn" th:classappend="${active} ? 'on'"&gt;</code> 에서 active 가 true / false 일 때 class 는?</li>
+<li><code>th:block</code> 은 언제 쓰나?</li>
+<li><code>&lt;span th:if="${show}" th:text="${msg}"&gt;</code> 에서 if 와 text 중 무엇이 먼저 처리되나?</li>
+</ol>
+<nav class="pager"><a href="ch02.html"><small>← 이전</small>2장 표현식 다섯 가지</a><a class="next" href="ch04.html"><small>다음 →</small>4장 반복과 조건</a></nav>
+</article></div>
+<footer>Thymeleaf 보충 교안 · 강사 김대철 · <a href="https://github.com/sinaboro/spring-boot-basics">GitHub</a></footer>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/powershell.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/dockerfile.min.js"></script>
+<script>
+document.querySelectorAll('pre code').forEach(function(el){
+  if(window.hljs && !/language-(text|plaintext)/.test(el.className)){ try{ hljs.highlightElement(el); }catch(e){} }
+  var b=document.createElement('button'); b.className='copy'; b.textContent='복사';
+  b.onclick=function(){                       // 코드 상자의 글자를 그대로 클립보드에 복사
+    navigator.clipboard.writeText(el.innerText).then(function(){
+      b.textContent='복사됨'; b.classList.add('ok');
+      setTimeout(function(){ b.textContent='복사'; b.classList.remove('ok'); },1500);
+    });
+  };
+  el.parentNode.appendChild(b);
+});
+</script>
+</body></html>

@@ -1,7 +1,8 @@
 """교안의 실행 결과 상자를 실제로 실행해서 채운다 (강사용, Windows).
 
     python tools/run_outputs.py              # 모두
-    python tools/run_outputs.py hello board  # 묶음 몇 개만 (setup, hello, board, board10)
+    python tools/run_outputs.py hello board  # 묶음 몇 개만 (setup, hello, board, board10, tlab, jlab)
+    tlab = Thymeleaf 교안(thymeleaf-lab), jlab = JPA 교안(jpa-lab)
 
 학생과 같은 자리(C:\\study\\spring-boot-basics)에 저장소를 복사해 두고, 거기서 명령을 실행한다.
   - 서버는 IntelliJ 대신 java -jar 로 켠다 (로그 모양은 같다)
@@ -257,8 +258,84 @@ def group_board10():
     results["board10"]["gradle-test"] = clean_gradle(results["board10"]["gradle-test"])
 
 
+def pick(text, patterns, keep_first=1, exclude=("th:",)):
+    """긴 출력에서 patterns 가 들어 있는 줄만 남기고, 건너뛴 곳은 '...' 한 줄로 표시한다.
+    exclude 가 들어 있는 줄(템플릿 머리의 설명 주석 등)은 뺀다."""
+    lines = text.split("\n")
+    out, skipped = [], False
+    for i, l in enumerate(lines):
+        if i < keep_first or (any(p in l for p in patterns) and not any(x in l for x in exclude)):
+            out.append(l)
+            skipped = False
+        elif not skipped:
+            out.append("    ...")
+            skipped = True
+    return "\n".join(out)
+
+
+def group_tlab():
+    """Thymeleaf 교안: thymeleaf-lab 서버를 켜고 curl 로 만들어진 HTML 을 보고, 화면을 찍는다."""
+    app = App("thymeleaf-lab")
+    log = app.text().split("\n")
+    keep = [l for l in log if "Tomcat started" in l or "Started ThymeleafLabApplication" in l]
+    results.setdefault("tlab", {})["start-log"] = short_log(keep)
+    block("tlab", "curl-hello", ["chcp 65001", "curl.exe http://localhost:8080/hello"])
+    block("tlab", "curl-attr", ["curl.exe http://localhost:8080/attr"])
+    results["tlab"]["curl-attr"] = pick(results["tlab"]["curl-attr"],
+                                        ["curl.exe", "card", "<input", "<label><input", "<button", "data-book",
+                                         "box warning", "sold-out", "<dt>", "<dd>"], exclude=("<!--",))
+    block("tlab", "curl-form", ["curl.exe http://localhost:8080/books/new"])
+    results["tlab"]["curl-form"] = pick(results["tlab"]["curl-form"],
+                                        ["curl.exe", "<form", 'name="title"', 'name="category"', "<option",
+                                         'name="tags"', 'name="format"', 'name="soldOut"', "_tags", "_soldOut"])
+    block("tlab", "curl-compare", ["curl.exe http://localhost:8080/layout/compare"])
+    results["tlab"]["curl-compare"] = pick(results["tlab"]["curl-compare"],
+                                           ["curl.exe", "<h2>", 'class="frame"', "notice-box", "원래 div", "price-tag",
+                                            "</b> -", "원</span>", "plain-box"], exclude=("<!--",))
+    import shots_lab
+    pos = app.mark()
+    shots_lab.thymeleaf()
+    # 실행 창의 오류 로그에서 "무엇이 틀렸나" 를 알려 주는 줄만 (예외 이름으로 시작하는 줄과 Caused by)
+    err = [l for l in app.since(pos).split("\n")
+           if l.startswith(("org.thymeleaf.exceptions", "Caused by", "org.springframework.expression",
+                            "java.lang.IllegalStateException"))]
+    seen = []
+    for l in err:
+        if l not in seen:
+            seen.append(l)
+    results["tlab"]["error-log"] = "\n".join(seen)
+    app.stop()
+    block("tlab", "gradle-test", [r".\gradlew.bat test"], cwd=STUDY / "thymeleaf-lab",
+          prompt=r"PS C:\study\spring-boot-basics\thymeleaf-lab> ")
+    results["tlab"]["gradle-test"] = clean_gradle(results["tlab"]["gradle-test"])
+
+
+def group_jlab():
+    """JPA 교안: jpa-lab 을 실행하고(테이블 만들기), 장별 테스트를 돌려 메서드마다 콘솔 출력을 모은다."""
+    import lab_outputs
+    sh("docker compose up -d")
+    time.sleep(4)
+    d = STUDY / "jpa-lab"
+    sh(r".\gradlew.bat -q bootJar", d, timeout=900)
+    jar = [p for p in (d / "build" / "libs").glob("*.jar") if not p.name.endswith("plain.jar")][0]
+    run = subprocess.run([str(Path(JAVA_HOME) / "bin" / "java.exe"), "-Dstdout.encoding=UTF-8", "-jar", str(jar)],
+                         cwd=d, capture_output=True, env=ENV, timeout=300)
+    text = run.stdout.decode("utf-8", "replace").replace("\r\n", "\n")
+    lines = [l for l in text.split("\n") if l.startswith(("Hibernate:", "▶")) or "Started JpaLabApplication" in l]
+    results.setdefault("jlab", {})["app-run"] = short_log(lines)
+    block("jlab", "psql", ['docker exec spring-basic-db psql -U board -d board -c "\\dt jpa_lab.*"',
+                           'docker exec spring-basic-db psql -U board -d board -c "\\d jpa_lab.posts"',
+                           'docker exec spring-basic-db psql -U board -d board -c '
+                           '"SELECT id, username, name, role FROM jpa_lab.members"'])
+    block("jlab", "gradle-test", [r".\gradlew.bat test"], cwd=d, prompt=r"PS C:\study\spring-boot-basics\jpa-lab> ")
+    results["jlab"]["gradle-test"] = clean_gradle(results["jlab"]["gradle-test"])
+    for name, body in lab_outputs.test_blocks(d / "build" / "test-results" / "test").items():
+        results["jlab"][name] = body
+
+
 # ------------------------------------------------------------------ 원고 채우기
-RUN = re.compile(r"(<!-- run: ([\w]+)/([\w\-]+) -->)\n\n```text\n(.*?)```", re.DOTALL)
+RUN = re.compile(r"(<!-- run: ([\w]+)/([^\s]+) -->)\n\n```text\n(.*?)```", re.DOTALL)
+GUIDES = [GUIDE, ROOT / "docs" / "thymeleaf", ROOT / "docs" / "jpa"]
 
 
 def fill():
@@ -266,7 +343,7 @@ def fill():
         results.setdefault(p.stem, {})
         for k, v in json.loads(p.read_text(encoding="utf-8")).items():
             results[p.stem].setdefault(k, v)
-    for md in sorted(GUIDE.glob("*.md")):
+    for md in sorted(m for g in GUIDES for m in g.glob("*.md")):
         text = md.read_text(encoding="utf-8")
 
         def rep(m):
@@ -285,7 +362,7 @@ def fill():
 def main():
     sys.path.insert(0, str(Path(__file__).parent))
     OUT.mkdir(exist_ok=True)
-    groups = sys.argv[1:] or ["setup", "hello", "board", "board10"]
+    groups = sys.argv[1:] or ["setup", "hello", "board", "board10", "tlab", "jlab"]
     sync()
     for g in groups:
         print(f"== {g}")

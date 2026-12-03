@@ -1,0 +1,16 @@
+# Thymeleaf 실습 설정. 데이터베이스는 쓰지 않는다.
+spring:
+  application:
+    name: thymeleaf-lab
+  thymeleaf:
+    cache: false            # 템플릿을 매번 새로 읽는다 → html 을 고치고 브라우저 새로고침만 하면 바로 보인다 (연습용)
+    prefix: classpath:/templates/   # 템플릿을 찾는 폴더 (기본값. 일부러 적어 두었다)
+    suffix: .html                   # 컨트롤러가 "expr" 을 돌려주면 templates/expr.html
+  messages:
+    basename: messages      # #{...} 메시지를 messages.properties 에서 찾는다 (2장)
+  web:
+    error:
+      include-message: always   # 오류 화면에 오류 글(message)도 보여 준다 (8장 실수 모음용. 실제 서비스에서는 never)
+
+server:
+  port: 8080

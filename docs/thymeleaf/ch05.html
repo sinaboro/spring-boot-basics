@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>5장. 유틸리티 객체 - Thymeleaf 보충 교안</title>
+<meta name="description" content="Java 기초 문법을 배운 학생이  Spring Boot 로 웹 서비스를 처음 만들어 보는 40시간(5일) 과정 의 교안과 실습 코드입니다. 작은 예제로 스프링의 원리(빈·의존성 주입·MVC)를 익힌 뒤,  회원 가입·로그인이 되는 게시판 을 완성합니다. 코드 편집·실행은  IntelliJ IDEA , 데이터베이스는 Docker 로 띄운  PostgreSQL  을 씁니다.">
+<meta property="og:title" content="5장. 유틸리티 객체 - Thymeleaf 보충 교안"><meta property="og:description" content="Java 기초 문법을 배운 학생이  Spring Boot 로 웹 서비스를 처음 만들어 보는 40시간(5일) 과정 의 교안과 실습 코드입니다. 작은 예제로 스프링의 원리(빈·의존성 주입·MVC)를 익힌 뒤,  회원 가입·로그인이 되는 게시판 을 완성합니다. 코드 편집·실행은  IntelliJ IDEA , 데이터베이스는 Docker 로 띄운  PostgreSQL  을 씁니다.">
+<meta property="og:image" content="https://sinaboro.github.io/spring-boot-basics/images/b10_detail_owner.png"><meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Crect%20width%3D%2724%27%20height%3D%2724%27%20rx%3D%275%27%20fill%3D%27%236db33f%27/%3E%3Ctext%20x%3D%2712%27%20y%3D%2717%27%20font-size%3D%2712%27%20text-anchor%3D%27middle%27%20fill%3D%27white%27%20font-family%3D%27monospace%27%20font-weight%3D%27bold%27%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
+<script>
+if(/KAKAOTALK/i.test(navigator.userAgent)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);}
+</script>
+<style>
+:root{--ink:#1f2328;--sub:#59636e;--line:#e3e6ea;--bg:#f7f8fa;--card:#fff;--navy:#1f2a37;--acc:#6db33f;--acc2:#3d7d1e;
+--note:#fff7e8;--noteline:#e8890c;--code:#f3f5f7;--out:#fbfbf3;--link:#0969da}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e6edf3;--sub:#9da7b3;--line:#30363d;--bg:#0f141a;
+--card:#161b22;--navy:#0b1017;--note:#2a2312;--noteline:#c77a12;--code:#1b222b;--out:#1d1f16;--link:#58a6ff;--acc2:#6db33f}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+a{color:var(--link)}img{max-width:100%;height:auto}
+header.top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:5}
+header.top .in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;gap:10px;align-items:center}
+header.top a{color:#fff;text-decoration:none}.logo{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.logo b{color:var(--acc)}
+header.top .sp{flex:1}header.top .btn{font-size:14px;border:1px solid #ffffff55;border-radius:8px;padding:4px 10px;white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.doc{display:grid;grid-template-columns:250px minmax(0,1fr);gap:32px;padding:24px 16px 60px;max-width:1180px;margin:0 auto}
+.side{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px}
+.side a{display:block;padding:5px 10px;border-radius:6px;color:var(--ink);text-decoration:none;line-height:1.45}
+.side a.on{background:var(--acc);color:#fff;font-weight:700}.side a:hover:not(.on){background:var(--line)}
+.side .pdf{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+article{min-width:0}
+article h1{font-size:28px;line-height:1.35;margin:0 0 20px;padding-bottom:12px;border-bottom:4px solid var(--acc)}
+article h2{font-size:22px;margin:40px 0 12px;padding-left:10px;border-left:5px solid var(--acc2)}
+article h3{font-size:18px;margin:28px 0 8px}
+figure{margin:18px 0;text-align:center}.heroimg img{max-width:760px;width:100%}figure img{border:1px solid var(--line);border-radius:8px;background:#fff}
+figcaption{font-size:13px;color:var(--sub);margin-top:6px}
+.tbl{overflow-x:auto;margin:14px 0}table{border-collapse:collapse;width:100%;font-size:15px}
+th{background:var(--navy);color:#fff;text-align:left}th,td{padding:7px 10px;border:1px solid var(--line);vertical-align:top}
+blockquote.note{margin:16px 0;padding:10px 16px;background:var(--note);border-left:5px solid var(--noteline);border-radius:6px}
+blockquote.note p{margin:6px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-family:Consolas,"D2Coding",monospace;font-size:.92em}
+p.where{margin:18px 0 -8px;font-size:14px;color:var(--sub)}p.where b{color:#1d5fa8;margin-right:6px}
+.file,.out{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:18px 0 -6px;padding:6px 12px;
+background:var(--navy);color:#dfe6ee;border-radius:8px 8px 0 0;font:13px Consolas,"Malgun Gothic",monospace}
+.out{background:#6b6b4e;color:#fff;width:max-content}
+.file a{color:var(--acc);font-family:inherit;white-space:nowrap}.file span{overflow-wrap:anywhere}
+.file+pre,.out+pre{border-top-left-radius:0;margin-top:6px}.file+pre{border-top-right-radius:0}
+.out+pre{background:var(--out)}
+pre{position:relative;background:var(--code);padding:34px 14px 12px;border-radius:8px;overflow-x:auto;border:1px solid var(--line)}
+pre{line-height:1.55}pre code{display:block;background:none;padding:0;font-size:14px;line-height:1.55}
+pre code.hljs{padding:0!important;background:none!important}
+.copy{position:absolute;top:6px;right:6px;font-size:12px;padding:3px 9px;border-radius:6px;border:1px solid var(--line);
+background:var(--card);color:var(--ink);cursor:pointer;opacity:.85}.copy:hover{opacity:1}.copy.ok{background:#2da44e;color:#fff;border-color:#2da44e}
+.pager{display:flex;gap:12px;justify-content:space-between;margin-top:48px;padding-top:20px;border-top:1px solid var(--line)}
+.pager a{flex:1;padding:12px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);background:var(--card)}
+.pager a small{display:block;color:var(--sub)}.pager .next{text-align:right}
+select.jump{display:none;width:100%;font-size:16px;padding:8px;margin-bottom:12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+@media (max-width:860px){.doc{display:block;padding-top:16px}.side{display:none}select.jump{display:block}article h1{font-size:23px}
+header.top .hide-s{display:none}}
+.hero{background:var(--navy);color:#fff;padding:44px 0 36px}
+.hero h1{font-size:38px;margin:0 0 10px;line-height:1.25}.hero h1 b{color:var(--acc)}
+.hero p{margin:6px 0;color:#c9d4e0;max-width:780px}.hero p strong{color:#fff}.hero .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.cta a{padding:11px 18px;border-radius:10px;text-decoration:none;font-weight:700}
+.cta .main{background:var(--acc);color:#fff}.cta .sub{border:1px solid #ffffff66;color:#fff}
+section{padding:36px 0 8px}section h2{font-size:24px;margin:0 0 6px}section .lead{color:var(--sub);margin:0 0 18px}
+.toc{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
+.toc a{display:flex;gap:12px;align-items:center;padding:8px;border-radius:10px;text-decoration:none;color:var(--ink);
+background:var(--card);border:1px solid var(--line)}
+.toc a:hover{border-color:var(--acc)}
+.toc img{width:96px;height:58px;object-fit:cover;object-position:left top;border:1px solid var(--line);border-radius:6px;background:#fff;flex:none}
+.toc .noimg{width:96px;height:58px;border-radius:6px;background:var(--code);flex:none}
+.dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.dl a{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;text-decoration:none;color:var(--ink)}
+.dl a:hover{border-color:var(--acc)}.dl b{font-family:Consolas,monospace}.dl small{display:block;color:var(--sub)}
+footer{padding:40px 0 50px;color:var(--sub);font-size:14px;text-align:center}
+@media (max-width:600px){.hero h1{font-size:28px}.toc{grid-template-columns:1fr}}
+</style></head><body>
+<header class="top"><div class="in">
+<a class="logo" href="../index.html"><b>Spring Boot</b> 기초</a><span class="sp"></span>
+<a class="btn hide-s" href="../guide/ch00.html">처음부터</a>
+<a class="btn" href="../index.html#chapters">목차</a>
+<a class="btn" href="../SpringBoot_%EA%B8%B0%EC%B4%88_%ED%95%99%EC%8A%B5%EA%B5%90%EC%95%88.pdf" target="_blank">PDF</a>
+<a class="btn" href="https://github.com/sinaboro/spring-boot-basics" target="_blank">GitHub</a>
+</div></header>
+<div class="doc">
+<nav class="side"><a href="ch00.html">0장 이 교안을 쓰는 법</a><a href="ch01.html">1장 Thymeleaf 는 무엇인가</a><a href="ch02.html">2장 표현식 다섯 가지</a><a href="ch03.html">3장 속성 바꾸기</a><a href="ch04.html">4장 반복과 조건</a><a href="ch05.html" class=on>5장 유틸리티 객체</a><a href="ch06.html">6장 폼 다루기</a><a href="ch07.html">7장 화면 조각과 레이아웃</a><a href="ch08.html">8장 자주 하는 실수와 게시판 화면 읽기</a><a href="appA.html">부록 A 확인 문제 풀이</a><div class="pdf"><a href="../SpringBoot_Thymeleaf_%EA%B5%90%EC%95%88.pdf" target="_blank">📕 PDF 교안 (인쇄용)</a></div><div class="pdf"><a href="../index.html#extra">← 본 과정·보충 교안 목록</a></div></nav>
+<article>
+<select class="jump" onchange="location.href=this.value" aria-label="장 이동"><option value="ch00.html">0장 이 교안을 쓰는 법</option><option value="ch01.html">1장 Thymeleaf 는 무엇인가</option><option value="ch02.html">2장 표현식 다섯 가지</option><option value="ch03.html">3장 속성 바꾸기</option><option value="ch04.html">4장 반복과 조건</option><option value="ch05.html" selected>5장 유틸리티 객체</option><option value="ch06.html">6장 폼 다루기</option><option value="ch07.html">7장 화면 조각과 레이아웃</option><option value="ch08.html">8장 자주 하는 실수와 게시판 화면 읽기</option><option value="appA.html">부록 A 확인 문제 풀이</option></select>
+<h1 id="5장-유틸리티-객체">5장. 유틸리티 객체</h1>
+<h2 id="학습-목표">학습 목표</h2>
+<ul>
+<li><code>#</code> 로 시작하는 유틸리티(도움) 객체가 무엇인지 안다.</li>
+<li><code>#strings</code> 로 글자를 다듬고, <code>#numbers</code> 로 숫자에 쉼표·소수점을 넣는다.</li>
+<li><code>#temporals</code> 로 <code>LocalDate</code> / <code>LocalDateTime</code> 을 원하는 모양으로 바꾼다.</li>
+<li><code>#lists</code>, 모으기 <code>.![]</code>, 거르기 <code>.?[]</code> 로 목록을 다룬다.</li>
+</ul>
+<h2 id="5-1-유틸리티-객체란">5-1. 유틸리티 객체란</h2>
+<p>화면에 보여 줄 때 값을 조금 다듬어야 하는 일이 많다. 가격에 쉼표를 넣거나, 날짜를 <code>2026.12.03</code> 모양으로 바꾸거나, 긴 제목을 줄이는 일이다. 이것을 컨트롤러에서 미리 해 둘 수도 있지만, <strong>"보여 주는 모양"</strong> 은 화면(템플릿)에서 정하는 것이 자연스럽다.</p>
+<p>Thymeleaf 는 <code>#이름</code> 으로 부르는 <strong>유틸리티 객체</strong>를 기본으로 준다. 메서드를 부르듯 <code>${#numbers.formatInteger(price, 1, 'COMMA')}</code> 처럼 쓴다.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>객체</th>
+<th>다루는 것</th>
+<th>자주 쓰는 메서드</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>#strings</code></td>
+<td>글자</td>
+<td><code>isEmpty</code> <code>trim</code> <code>abbreviate</code> <code>contains</code> <code>toUpperCase</code> <code>replace</code> <code>listJoin</code></td>
+</tr>
+<tr>
+<td><code>#numbers</code></td>
+<td>숫자 모양</td>
+<td><code>formatInteger</code> <code>formatDecimal</code> <code>formatPercent</code> <code>sequence</code></td>
+</tr>
+<tr>
+<td><code>#temporals</code></td>
+<td>날짜·시각 (<code>java.time</code>)</td>
+<td><code>format</code> <code>year</code> <code>month</code> <code>day</code> <code>dayOfWeekName</code></td>
+</tr>
+<tr>
+<td><code>#lists</code> <code>#sets</code> <code>#maps</code> <code>#arrays</code></td>
+<td>모음</td>
+<td><code>size</code> <code>isEmpty</code> <code>contains</code></td>
+</tr>
+<tr>
+<td><code>#bools</code></td>
+<td>참·거짓</td>
+<td><code>isTrue</code> <code>isFalse</code></td>
+</tr>
+<tr>
+<td><code>#aggregates</code></td>
+<td>합계·평균</td>
+<td><code>sum</code> <code>avg</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>연습 화면은 http://localhost:8080/util 이다. 컨트롤러 <code>LabController.utilities()</code> 가 앞뒤 빈칸이 있는 제목, 긴 글, 가격 1234567, 비율 0.0825, 시각 2026-12-03 14:05:09 등을 담는다.</p>
+<div class="file"><span>📄 thymeleaf-lab/src/main/resources/templates/util.html</span><a href="https://github.com/sinaboro/spring-boot-basics/blob/main/thymeleaf-lab/src/main/resources/templates/util.html" target="_blank">GitHub 에서 보기</a></div>
+
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;!-- 5장: 유틸리티(도움) 객체. #이름 으로 시작하고, 글자·숫자·날짜·목록을 다루는 메서드를 준다 --&gt;
+&lt;html xmlns:th=&quot;http://www.thymeleaf.org&quot;&gt;
+&lt;head th:replace=&quot;~{fragments/common :: head('도움 객체')}&quot;&gt;&lt;/head&gt;
+&lt;body&gt;
+&lt;header th:replace=&quot;~{fragments/common :: header('util')}&quot;&gt;&lt;/header&gt;
+&lt;main&gt;
+    &lt;h1&gt;유틸리티 객체 연습&lt;/h1&gt;
+
+    &lt;h2&gt;① #strings - 글자&lt;/h2&gt;
+    &lt;table&gt;
+        &lt;tr&gt;&lt;th&gt;식&lt;/th&gt;&lt;th&gt;결과&lt;/th&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;td&gt;&lt;code&gt;${title}&lt;/code&gt;&lt;/td&gt;&lt;td&gt;[&lt;span th:text=&quot;${title}&quot;&gt;글&lt;/span&gt;]&lt;/td&gt;&lt;/tr&gt;   &lt;!-- 앞뒤 빈칸이 보이게 [ ] 로 감쌌다 --&gt;
+        &lt;tr&gt;&lt;td&gt;&lt;code&gt;#strings.trim(title)&lt;/code&gt;&lt;/td&gt;&lt;td&gt;[&lt;span th:text=&quot;${#strings.trim(title)}&quot;&gt;글&lt;/span&gt;]&lt;/td&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;td&gt;&lt;code&gt;#strings.toUpperCase(title)&lt;/code&gt;&lt;/td&gt;&lt;td th:text=&quot;${#strings.toUpperCase(title)}&quot;&gt;글&lt;/td&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;td&gt;&lt;code&gt;#strings.contains(title, 'Boot')&lt;/code&gt;&lt;/td&gt;&lt;td th:text=&quot;${#strings.contains(title, 'Boot')}&quot;&gt;참&lt;/td&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;td&gt;&lt;code&gt;#strings.abbreviate(longText, 20)&lt;/code&gt;&lt;/td&gt;&lt;td th:text=&quot;${#strings.abbreviate(longText, 20)}&quot;&gt;글&lt;/td&gt;&lt;/tr&gt;   &lt;!-- 20자로 줄이고 ... --&gt;
+        &lt;tr&gt;&lt;td&gt;&lt;code&gt;#strings.isEmpty(null)&lt;/code&gt;&lt;/td&gt;&lt;td th:text=&quot;${#strings.isEmpty(null)}&quot;&gt;참&lt;/td&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;td&gt;&lt;code&gt;#strings.replace(title, ' ', '_')&lt;/code&gt;&lt;/td&gt;&lt;td th:text=&quot;${#strings.replace(title, ' ', '_')}&quot;&gt;글&lt;/td&gt;&lt;/tr&gt;
+    &lt;/table&gt;
+
+    &lt;h2&gt;② #numbers - 숫자 모양&lt;/h2&gt;
+    &lt;table&gt;
+        &lt;tr&gt;&lt;th&gt;식&lt;/th&gt;&lt;th&gt;결과&lt;/th&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;td&gt;&lt;code&gt;${price}&lt;/code&gt;&lt;/td&gt;&lt;td th:text=&quot;${price}&quot;&gt;0&lt;/td&gt;&lt;/tr&gt;
+        &lt;!-- formatInteger(값, 최소 자릿수, 'COMMA') : 세 자리마다 쉼표 --&gt;
+        &lt;tr&gt;&lt;td&gt;&lt;code&gt;#numbers.formatInteger(price, 1, 'COMMA')&lt;/code&gt;&lt;/td&gt;&lt;td th:text=&quot;${#numbers.formatInteger(price, 1, 'COMMA')}&quot;&gt;0&lt;/td&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;td&gt;&lt;code&gt;#numbers.formatInteger(7, 3)&lt;/code&gt;&lt;/td&gt;&lt;td th:text=&quot;${#numbers.formatInteger(7, 3)}&quot;&gt;0&lt;/td&gt;&lt;/tr&gt;   &lt;!-- 3자리로 → 007 --&gt;
+        &lt;!-- formatDecimal(값, 최소 정수 자릿수, 'COMMA', 소수 자릿수, 'POINT') --&gt;
+        &lt;tr&gt;&lt;td&gt;&lt;code&gt;#numbers.formatDecimal(price, 1, 'COMMA', 2, 'POINT')&lt;/code&gt;&lt;/td&gt;&lt;td th:text=&quot;${#numbers.formatDecimal(price, 1, 'COMMA', 2, 'POINT')}&quot;&gt;0&lt;/td&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;td&gt;&lt;code&gt;#numbers.formatPercent(rate, 1, 1)&lt;/code&gt;&lt;/td&gt;&lt;td th:text=&quot;${#numbers.formatPercent(rate, 1, 1)}&quot;&gt;0&lt;/td&gt;&lt;/tr&gt;   &lt;!-- 0.0825 → 8.3% --&gt;
+        &lt;tr&gt;&lt;td&gt;&lt;code&gt;#numbers.sequence(1, 5)&lt;/code&gt;&lt;/td&gt;&lt;td&gt;&lt;span th:each=&quot;n : ${#numbers.sequence(1, 5)}&quot; th:text=&quot;${n} + ' '&quot;&gt;1&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;   &lt;!-- 쪽 번호 만들 때 --&gt;
+    &lt;/table&gt;
+
+    &lt;h2&gt;③ #temporals - 날짜·시각 (LocalDate, LocalDateTime)&lt;/h2&gt;
+    &lt;table&gt;
+        &lt;tr&gt;&lt;th&gt;식&lt;/th&gt;&lt;th&gt;결과&lt;/th&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;td&gt;&lt;code&gt;${now}&lt;/code&gt;&lt;/td&gt;&lt;td th:text=&quot;${now}&quot;&gt;시각&lt;/td&gt;&lt;/tr&gt;   &lt;!-- 그냥 찍으면 2026-12-03T14:05:09 처럼 T 가 보인다 --&gt;
+        &lt;tr&gt;&lt;td&gt;&lt;code&gt;#temporals.format(now, 'yyyy-MM-dd HH:mm')&lt;/code&gt;&lt;/td&gt;&lt;td th:text=&quot;${#temporals.format(now, 'yyyy-MM-dd HH:mm')}&quot;&gt;시각&lt;/td&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;td&gt;&lt;code&gt;#temporals.format(now, 'yyyy년 M월 d일 (E)')&lt;/code&gt;&lt;/td&gt;&lt;td th:text=&quot;${#temporals.format(now, 'yyyy년 M월 d일 (E)')}&quot;&gt;시각&lt;/td&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;td&gt;&lt;code&gt;#temporals.format(now, 'a h시 m분')&lt;/code&gt;&lt;/td&gt;&lt;td th:text=&quot;${#temporals.format(now, 'a h시 m분')}&quot;&gt;시각&lt;/td&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;td&gt;&lt;code&gt;#temporals.year(now)&lt;/code&gt;, &lt;code&gt;#temporals.dayOfWeekName(now)&lt;/code&gt;&lt;/td&gt;
+            &lt;td th:text=&quot;${#temporals.year(now)} + ', ' + ${#temporals.dayOfWeekName(now)}&quot;&gt;값&lt;/td&gt;&lt;/tr&gt;
+    &lt;/table&gt;
+
+    &lt;h2&gt;④ #lists · #aggregates - 목록&lt;/h2&gt;
+    &lt;table&gt;
+        &lt;tr&gt;&lt;th&gt;식&lt;/th&gt;&lt;th&gt;결과&lt;/th&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;td&gt;&lt;code&gt;#lists.size(books)&lt;/code&gt;&lt;/td&gt;&lt;td th:text=&quot;${#lists.size(books)}&quot;&gt;0&lt;/td&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;td&gt;&lt;code&gt;#lists.isEmpty(books)&lt;/code&gt;&lt;/td&gt;&lt;td th:text=&quot;${#lists.isEmpty(books)}&quot;&gt;참&lt;/td&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;td&gt;&lt;code&gt;#lists.contains(tags, '스프링')&lt;/code&gt;&lt;/td&gt;&lt;td th:text=&quot;${#lists.contains(tags, '스프링')}&quot;&gt;참&lt;/td&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;td&gt;&lt;code&gt;#strings.listJoin(tags, ', ')&lt;/code&gt;&lt;/td&gt;&lt;td th:text=&quot;${#strings.listJoin(tags, ', ')}&quot;&gt;글&lt;/td&gt;&lt;/tr&gt;
+        &lt;!-- books.![price] : 각 책의 price 만 뽑은 목록 (모으기). #aggregates.sum 으로 더한다 --&gt;
+        &lt;tr&gt;&lt;td&gt;&lt;code&gt;#aggregates.sum(books.![price])&lt;/code&gt;&lt;/td&gt;&lt;td th:text=&quot;${#aggregates.sum(books.![price])}&quot;&gt;0&lt;/td&gt;&lt;/tr&gt;
+        &lt;!-- books.?[조건] : 조건에 맞는 것만 거른 목록 --&gt;
+        &lt;tr&gt;&lt;td&gt;&lt;code&gt;books.?[soldOut].size()&lt;/code&gt;&lt;/td&gt;&lt;td th:text=&quot;${books.?[soldOut].size()}&quot;&gt;0&lt;/td&gt;&lt;/tr&gt;
+    &lt;/table&gt;
+&lt;/main&gt;
+&lt;footer th:replace=&quot;~{fragments/common :: footer}&quot;&gt;&lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<h2 id="5-2-strings---글자">5-2. #strings - 글자</h2>
+<figure><a href="../images/t5_util1.png" target="_blank"><img src="../images/t5_util1.png" alt="① #strings - 다듬기, 대문자, 찾기, 줄이기, 바꾸기" loading="lazy"></a><figcaption>① #strings - 다듬기, 대문자, 찾기, 줄이기, 바꾸기</figcaption></figure>
+<ul>
+<li><code>#strings.trim(title)</code> - 앞뒤 빈칸 지우기. (<code>[ ]</code> 로 감싸서 빈칸이 보이게 했다)</li>
+<li><code>#strings.abbreviate(longText, 20)</code> - 20자가 넘으면 잘라서 <code>...</code> 을 붙인다. <strong>목록 화면에 긴 제목·본문을 보여 줄 때</strong> 좋다.</li>
+<li><code>#strings.isEmpty(x)</code> - null 이거나 빈 글자면 true. 4장에서 본 것처럼 <code>th:if="${x}"</code> 는 빈 글자를 참으로 보므로, 글자가 비었는지는 이것으로 묻는다.</li>
+<li>그냥 자바 메서드를 불러도 된다: <code>${title.trim()}</code>, <code>${title.length()}</code>. 다만 값이 null 이면 오류가 나고, <code>#strings.trim(null)</code> 은 오류 없이 null 을 돌려준다. <strong>null 에 안전한 것</strong>이 <code>#strings</code> 의 장점이다.</li>
+</ul>
+<h2 id="5-3-numbers---숫자-모양">5-3. #numbers - 숫자 모양</h2>
+<figure><a href="../images/t5_util2.png" target="_blank"><img src="../images/t5_util2.png" alt="② #numbers - 쉼표, 자릿수, 소수점, 퍼센트, 번호 만들기" loading="lazy"></a><figcaption>② #numbers - 쉼표, 자릿수, 소수점, 퍼센트, 번호 만들기</figcaption></figure>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>식</th>
+<th>결과</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>#numbers.formatInteger(price, 1, 'COMMA')</code></td>
+<td>1,234,567</td>
+<td>(값, <strong>최소 자릿수</strong>, 천 단위 구분 기호)</td>
+</tr>
+<tr>
+<td><code>#numbers.formatInteger(7, 3)</code></td>
+<td>007</td>
+<td>최소 3자리 - 앞을 0 으로 채운다</td>
+</tr>
+<tr>
+<td><code>#numbers.formatDecimal(price, 1, 'COMMA', 2, 'POINT')</code></td>
+<td>1,234,567.00</td>
+<td>소수 2자리, 소수점은 <code>.</code></td>
+</tr>
+<tr>
+<td><code>#numbers.formatPercent(rate, 1, 1)</code></td>
+<td>8.3%</td>
+<td>0.0825 → 8.25% → 소수 1자리로 반올림</td>
+</tr>
+<tr>
+<td><code>#numbers.sequence(1, 5)</code></td>
+<td>1 2 3 4 5</td>
+<td><strong>번호 목록</strong>을 만든다. <code>th:each</code> 와 함께</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>#numbers.sequence(0, page.totalPages - 1)</code> 은 본 과정 7장 게시판의 <strong>쪽 번호</strong>(1 2 3 …)를 만드는 바로 그 코드다.</p>
+<blockquote class="note">
+<p><strong>가격 + '원'</strong> <code>th:text="${#numbers.formatInteger(book.price, 1, 'COMMA')} + '원'"</code> 처럼 <code>${}</code> 바깥에서 글자를 이어 붙인다. <code>|${#numbers.formatInteger(book.price, 1, 'COMMA')}원|</code> 도 같다.</p>
+</blockquote>
+<h2 id="5-4-temporals---날짜와-시각">5-4. #temporals - 날짜와 시각</h2>
+<figure><a href="../images/t5_util3.png" target="_blank"><img src="../images/t5_util3.png" alt="③ #temporals - 그냥 찍으면 T 가 보인다. format 으로 원하는 모양을 정한다" loading="lazy"></a><figcaption>③ #temporals - 그냥 찍으면 T 가 보인다. format 으로 원하는 모양을 정한다</figcaption></figure>
+<p><code>LocalDateTime</code> 을 그냥 <code>th:text="${now}"</code> 로 찍으면 <code>2026-12-03T14:05:09</code> 처럼 가운데 <strong><code>T</code></strong> 가 보인다. 사람이 보기 좋게 바꾸려면 <code>#temporals.format(값, '모양')</code> 을 쓴다.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>모양 글자</th>
+<th>뜻</th>
+<th>예 (2026-12-03 14:05:09, 목요일)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>yyyy</code></td>
+<td>연도 4자리</td>
+<td>2026</td>
+</tr>
+<tr>
+<td><code>MM</code> / <code>M</code></td>
+<td>월 2자리 / 그대로</td>
+<td>12</td>
+</tr>
+<tr>
+<td><code>dd</code> / <code>d</code></td>
+<td>일 2자리 / 그대로</td>
+<td>03 / 3</td>
+</tr>
+<tr>
+<td><code>HH</code></td>
+<td>시 (0~23)</td>
+<td>14</td>
+</tr>
+<tr>
+<td><code>h</code></td>
+<td>시 (1~12)</td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>mm</code></td>
+<td>분</td>
+<td>05</td>
+</tr>
+<tr>
+<td><code>ss</code></td>
+<td>초</td>
+<td>09</td>
+</tr>
+<tr>
+<td><code>a</code></td>
+<td>오전/오후</td>
+<td>오후</td>
+</tr>
+<tr>
+<td><code>E</code></td>
+<td>요일 짧게</td>
+<td>목</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>대소문자를 틀리기 쉽다.</strong> <code>MM</code> 은 월, <code>mm</code> 은 분이다. <code>yyyy-mm-dd</code> 라고 쓰면 "2026-05-03" 처럼 <strong>분</strong>이 월 자리에 들어간다.</p>
+<blockquote class="note">
+<p><code>오후</code>, <code>목</code> 처럼 한글로 나오는 것은 브라우저가 보낸 언어(<code>Accept-Language: ko-KR</code>)를 따르기 때문이다. 영어 브라우저로 열면 <code>PM</code>, <code>Thu</code> 가 나온다.</p>
+<p><code>#temporals</code> 는 <code>java.time</code> (LocalDate, LocalDateTime)용이다. 옛날 <code>java.util.Date</code> 는 <code>#dates</code> 를 쓴다. 본 과정과 이 교안은 모두 <code>java.time</code> 을 쓴다.</p>
+</blockquote>
+<h2 id="5-5-lists-모으기-거르기">5-5. #lists, 모으기, 거르기</h2>
+<figure><a href="../images/t5_util4.png" target="_blank"><img src="../images/t5_util4.png" alt="④ 목록 크기·포함 여부, 글자로 잇기, 가격 합계, 품절 수" loading="lazy"></a><figcaption>④ 목록 크기·포함 여부, 글자로 잇기, 가격 합계, 품절 수</figcaption></figure>
+<ul>
+<li><code>#lists.size(books)</code>, <code>#lists.isEmpty(books)</code>, <code>#lists.contains(tags, '스프링')</code></li>
+<li><code>#strings.listJoin(tags, ', ')</code> → <code>자바, 스프링, 웹</code>. 꼬리표를 한 줄로 보여 줄 때.</li>
+<li><strong>모으기</strong> <code>books.![price]</code> - 책마다 <code>price</code> 만 뽑은 새 목록 <code>[30000, 27000, ...]</code>. 자바의 <code>stream().map(...)</code> 과 같다.</li>
+<li><strong>거르기</strong> <code>books.?[soldOut]</code> - 조건이 참인 책만 남긴 새 목록. 자바의 <code>stream().filter(...)</code> 와 같다.</li>
+<li><code>#aggregates.sum(books.![price])</code> → 가격 합계.</li>
+</ul>
+<blockquote class="note">
+<p>템플릿에서 계산을 너무 많이 하면 읽기 어렵다. <strong>합계·통계처럼 업무에 속한 계산은 서비스에서</strong> 하고, 템플릿은 모양만 다듬는 것이 좋다. 여기서는 문법을 보이려고 템플릿에서 해 보았다.</p>
+</blockquote>
+<h2 id="5-6-실습">5-6. 실습</h2>
+<ol>
+<li><code>util.html</code> 에 <code>${#temporals.format(now, 'yy/MM/dd')}</code> 를 더해 보시오.</li>
+<li>일부러 <code>'yyyy-mm-dd'</code> 로 써 보고 결과가 왜 이상한지 설명하시오.</li>
+<li>책 목록(<code>books/list.html</code>)의 펴낸 날을 <code>'yyyy년 M월'</code> 모양으로 바꿔 보시오.</li>
+<li>품절이 아닌 책의 가격 합계를 보이시오. (힌트: <code>books.?[!soldOut].![price]</code>)</li>
+</ol>
+<h2 id="정리">정리</h2>
+<ul>
+<li>유틸리티 객체는 <code>${#이름.메서드(...)}</code> 로 부른다. null 에 안전하다.</li>
+<li>숫자: <code>#numbers.formatInteger(값, 1, 'COMMA')</code>, 번호 목록 <code>#numbers.sequence(a, b)</code>.</li>
+<li>날짜: <code>#temporals.format(값, 'yyyy-MM-dd HH:mm')</code> - <strong>MM 은 월, mm 은 분</strong>.</li>
+<li>목록: <code>#lists.isEmpty</code>, 모으기 <code>.![필드]</code>, 거르기 <code>.?[조건]</code>.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li>가격 <code>25000</code> 을 <code>25,000원</code> 으로 보이는 <code>th:text</code> 를 쓰시오.</li>
+<li><code>LocalDateTime</code> 을 <code>th:text</code> 로 그냥 찍으면 어떤 모양이 되나?</li>
+<li><code>'yyyy-MM-dd HH:mm'</code> 과 <code>'yyyy-mm-dd hh:MM'</code> 의 차이는?</li>
+<li>쪽 번호 1~10 을 링크로 만들 때 쓰는 유틸리티 메서드는?</li>
+<li>글 목록에서 제목을 30자까지만 보이려면?</li>
+</ol>
+<nav class="pager"><a href="ch04.html"><small>← 이전</small>4장 반복과 조건</a><a class="next" href="ch06.html"><small>다음 →</small>6장 폼 다루기</a></nav>
+</article></div>
+<footer>Thymeleaf 보충 교안 · 강사 김대철 · <a href="https://github.com/sinaboro/spring-boot-basics">GitHub</a></footer>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/powershell.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/dockerfile.min.js"></script>
+<script>
+document.querySelectorAll('pre code').forEach(function(el){
+  if(window.hljs && !/language-(text|plaintext)/.test(el.className)){ try{ hljs.highlightElement(el); }catch(e){} }
+  var b=document.createElement('button'); b.className='copy'; b.textContent='복사';
+  b.onclick=function(){                       // 코드 상자의 글자를 그대로 클립보드에 복사
+    navigator.clipboard.writeText(el.innerText).then(function(){
+      b.textContent='복사됨'; b.classList.add('ok');
+      setTimeout(function(){ b.textContent='복사'; b.classList.remove('ok'); },1500);
+    });
+  };
+  el.parentNode.appendChild(b);
+});
+</script>
+</body></html>

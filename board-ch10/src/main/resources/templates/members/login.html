@@ -13,9 +13,11 @@
     <p class="global-error" th:if="${param.error}">아이디 또는 비밀번호가 맞지 않습니다.</p>
     <p class="flash" th:if="${param.logout}">로그아웃했습니다.</p>
 
+    <!-- th:action 을 써야 Thymeleaf 가 보안용 숨은 값(CSRF 토큰)을 폼에 넣어 준다. action 만 쓰면 403 -->
     <form th:action="@{/login}" method="post" class="form">
         <label for="username">아이디</label>
-        <input type="text" id="username" name="username" autofocus>
+        <!-- th:field 를 쓰지 않는다: 로그인 폼은 폼 객체 없이 Security 가 username·password 이름으로 바로 읽는다 -->
+        <input type="text" id="username" name="username" autofocus>   <!-- autofocus: 화면을 열면 커서가 여기에 -->
         <label for="password">비밀번호</label>
         <input type="password" id="password" name="password">
         <div class="actions">

@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1장. Thymeleaf 는 무엇인가 - Thymeleaf 보충 교안</title>
+<meta name="description" content="Java 기초 문법을 배운 학생이  Spring Boot 로 웹 서비스를 처음 만들어 보는 40시간(5일) 과정 의 교안과 실습 코드입니다. 작은 예제로 스프링의 원리(빈·의존성 주입·MVC)를 익힌 뒤,  회원 가입·로그인이 되는 게시판 을 완성합니다. 코드 편집·실행은  IntelliJ IDEA , 데이터베이스는 Docker 로 띄운  PostgreSQL  을 씁니다.">
+<meta property="og:title" content="1장. Thymeleaf 는 무엇인가 - Thymeleaf 보충 교안"><meta property="og:description" content="Java 기초 문법을 배운 학생이  Spring Boot 로 웹 서비스를 처음 만들어 보는 40시간(5일) 과정 의 교안과 실습 코드입니다. 작은 예제로 스프링의 원리(빈·의존성 주입·MVC)를 익힌 뒤,  회원 가입·로그인이 되는 게시판 을 완성합니다. 코드 편집·실행은  IntelliJ IDEA , 데이터베이스는 Docker 로 띄운  PostgreSQL  을 씁니다.">
+<meta property="og:image" content="https://sinaboro.github.io/spring-boot-basics/images/b10_detail_owner.png"><meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Crect%20width%3D%2724%27%20height%3D%2724%27%20rx%3D%275%27%20fill%3D%27%236db33f%27/%3E%3Ctext%20x%3D%2712%27%20y%3D%2717%27%20font-size%3D%2712%27%20text-anchor%3D%27middle%27%20fill%3D%27white%27%20font-family%3D%27monospace%27%20font-weight%3D%27bold%27%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
+<script>
+if(/KAKAOTALK/i.test(navigator.userAgent)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);}
+</script>
+<style>
+:root{--ink:#1f2328;--sub:#59636e;--line:#e3e6ea;--bg:#f7f8fa;--card:#fff;--navy:#1f2a37;--acc:#6db33f;--acc2:#3d7d1e;
+--note:#fff7e8;--noteline:#e8890c;--code:#f3f5f7;--out:#fbfbf3;--link:#0969da}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e6edf3;--sub:#9da7b3;--line:#30363d;--bg:#0f141a;
+--card:#161b22;--navy:#0b1017;--note:#2a2312;--noteline:#c77a12;--code:#1b222b;--out:#1d1f16;--link:#58a6ff;--acc2:#6db33f}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+a{color:var(--link)}img{max-width:100%;height:auto}
+header.top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:5}
+header.top .in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;gap:10px;align-items:center}
+header.top a{color:#fff;text-decoration:none}.logo{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.logo b{color:var(--acc)}
+header.top .sp{flex:1}header.top .btn{font-size:14px;border:1px solid #ffffff55;border-radius:8px;padding:4px 10px;white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.doc{display:grid;grid-template-columns:250px minmax(0,1fr);gap:32px;padding:24px 16px 60px;max-width:1180px;margin:0 auto}
+.side{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px}
+.side a{display:block;padding:5px 10px;border-radius:6px;color:var(--ink);text-decoration:none;line-height:1.45}
+.side a.on{background:var(--acc);color:#fff;font-weight:700}.side a:hover:not(.on){background:var(--line)}
+.side .pdf{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+article{min-width:0}
+article h1{font-size:28px;line-height:1.35;margin:0 0 20px;padding-bottom:12px;border-bottom:4px solid var(--acc)}
+article h2{font-size:22px;margin:40px 0 12px;padding-left:10px;border-left:5px solid var(--acc2)}
+article h3{font-size:18px;margin:28px 0 8px}
+figure{margin:18px 0;text-align:center}.heroimg img{max-width:760px;width:100%}figure img{border:1px solid var(--line);border-radius:8px;background:#fff}
+figcaption{font-size:13px;color:var(--sub);margin-top:6px}
+.tbl{overflow-x:auto;margin:14px 0}table{border-collapse:collapse;width:100%;font-size:15px}
+th{background:var(--navy);color:#fff;text-align:left}th,td{padding:7px 10px;border:1px solid var(--line);vertical-align:top}
+blockquote.note{margin:16px 0;padding:10px 16px;background:var(--note);border-left:5px solid var(--noteline);border-radius:6px}
+blockquote.note p{margin:6px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-family:Consolas,"D2Coding",monospace;font-size:.92em}
+p.where{margin:18px 0 -8px;font-size:14px;color:var(--sub)}p.where b{color:#1d5fa8;margin-right:6px}
+.file,.out{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:18px 0 -6px;padding:6px 12px;
+background:var(--navy);color:#dfe6ee;border-radius:8px 8px 0 0;font:13px Consolas,"Malgun Gothic",monospace}
+.out{background:#6b6b4e;color:#fff;width:max-content}
+.file a{color:var(--acc);font-family:inherit;white-space:nowrap}.file span{overflow-wrap:anywhere}
+.file+pre,.out+pre{border-top-left-radius:0;margin-top:6px}.file+pre{border-top-right-radius:0}
+.out+pre{background:var(--out)}
+pre{position:relative;background:var(--code);padding:34px 14px 12px;border-radius:8px;overflow-x:auto;border:1px solid var(--line)}
+pre{line-height:1.55}pre code{display:block;background:none;padding:0;font-size:14px;line-height:1.55}
+pre code.hljs{padding:0!important;background:none!important}
+.copy{position:absolute;top:6px;right:6px;font-size:12px;padding:3px 9px;border-radius:6px;border:1px solid var(--line);
+background:var(--card);color:var(--ink);cursor:pointer;opacity:.85}.copy:hover{opacity:1}.copy.ok{background:#2da44e;color:#fff;border-color:#2da44e}
+.pager{display:flex;gap:12px;justify-content:space-between;margin-top:48px;padding-top:20px;border-top:1px solid var(--line)}
+.pager a{flex:1;padding:12px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);background:var(--card)}
+.pager a small{display:block;color:var(--sub)}.pager .next{text-align:right}
+select.jump{display:none;width:100%;font-size:16px;padding:8px;margin-bottom:12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+@media (max-width:860px){.doc{display:block;padding-top:16px}.side{display:none}select.jump{display:block}article h1{font-size:23px}
+header.top .hide-s{display:none}}
+.hero{background:var(--navy);color:#fff;padding:44px 0 36px}
+.hero h1{font-size:38px;margin:0 0 10px;line-height:1.25}.hero h1 b{color:var(--acc)}
+.hero p{margin:6px 0;color:#c9d4e0;max-width:780px}.hero p strong{color:#fff}.hero .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.cta a{padding:11px 18px;border-radius:10px;text-decoration:none;font-weight:700}
+.cta .main{background:var(--acc);color:#fff}.cta .sub{border:1px solid #ffffff66;color:#fff}
+section{padding:36px 0 8px}section h2{font-size:24px;margin:0 0 6px}section .lead{color:var(--sub);margin:0 0 18px}
+.toc{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
+.toc a{display:flex;gap:12px;align-items:center;padding:8px;border-radius:10px;text-decoration:none;color:var(--ink);
+background:var(--card);border:1px solid var(--line)}
+.toc a:hover{border-color:var(--acc)}
+.toc img{width:96px;height:58px;object-fit:cover;object-position:left top;border:1px solid var(--line);border-radius:6px;background:#fff;flex:none}
+.toc .noimg{width:96px;height:58px;border-radius:6px;background:var(--code);flex:none}
+.dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.dl a{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;text-decoration:none;color:var(--ink)}
+.dl a:hover{border-color:var(--acc)}.dl b{font-family:Consolas,monospace}.dl small{display:block;color:var(--sub)}
+footer{padding:40px 0 50px;color:var(--sub);font-size:14px;text-align:center}
+@media (max-width:600px){.hero h1{font-size:28px}.toc{grid-template-columns:1fr}}
+</style></head><body>
+<header class="top"><div class="in">
+<a class="logo" href="../index.html"><b>Spring Boot</b> 기초</a><span class="sp"></span>
+<a class="btn hide-s" href="../guide/ch00.html">처음부터</a>
+<a class="btn" href="../index.html#chapters">목차</a>
+<a class="btn" href="../SpringBoot_%EA%B8%B0%EC%B4%88_%ED%95%99%EC%8A%B5%EA%B5%90%EC%95%88.pdf" target="_blank">PDF</a>
+<a class="btn" href="https://github.com/sinaboro/spring-boot-basics" target="_blank">GitHub</a>
+</div></header>
+<div class="doc">
+<nav class="side"><a href="ch00.html">0장 이 교안을 쓰는 법</a><a href="ch01.html" class=on>1장 Thymeleaf 는 무엇인가</a><a href="ch02.html">2장 표현식 다섯 가지</a><a href="ch03.html">3장 속성 바꾸기</a><a href="ch04.html">4장 반복과 조건</a><a href="ch05.html">5장 유틸리티 객체</a><a href="ch06.html">6장 폼 다루기</a><a href="ch07.html">7장 화면 조각과 레이아웃</a><a href="ch08.html">8장 자주 하는 실수와 게시판 화면 읽기</a><a href="appA.html">부록 A 확인 문제 풀이</a><div class="pdf"><a href="../SpringBoot_Thymeleaf_%EA%B5%90%EC%95%88.pdf" target="_blank">📕 PDF 교안 (인쇄용)</a></div><div class="pdf"><a href="../index.html#extra">← 본 과정·보충 교안 목록</a></div></nav>
+<article>
+<select class="jump" onchange="location.href=this.value" aria-label="장 이동"><option value="ch00.html">0장 이 교안을 쓰는 법</option><option value="ch01.html" selected>1장 Thymeleaf 는 무엇인가</option><option value="ch02.html">2장 표현식 다섯 가지</option><option value="ch03.html">3장 속성 바꾸기</option><option value="ch04.html">4장 반복과 조건</option><option value="ch05.html">5장 유틸리티 객체</option><option value="ch06.html">6장 폼 다루기</option><option value="ch07.html">7장 화면 조각과 레이아웃</option><option value="ch08.html">8장 자주 하는 실수와 게시판 화면 읽기</option><option value="appA.html">부록 A 확인 문제 풀이</option></select>
+<h1 id="1장-thymeleaf-는-무엇인가">1장. Thymeleaf 는 무엇인가</h1>
+<h2 id="학습-목표">학습 목표</h2>
+<ul>
+<li>서버 사이드 렌더링(SSR)과 클라이언트 사이드 렌더링(CSR)의 차이를 안다.</li>
+<li>요청 → 컨트롤러 → 템플릿 → HTML 응답의 흐름을 그림으로 설명할 수 있다.</li>
+<li>Thymeleaf 가 <code>th:</code> 속성을 값으로 바꾸고 지운다는 것을 실제 HTML 로 확인한다.</li>
+<li><strong>내추럴 템플릿</strong>의 뜻을 알고, 미리보기 글자를 왜 남겨 두는지 안다.</li>
+</ul>
+<h2 id="1-1-화면은-누가-만드나">1-1. 화면은 누가 만드나</h2>
+<p>웹 화면(HTML)을 만드는 방법은 크게 두 가지다.</p>
+<figure><a href="../images/fig_t_ssr.png" target="_blank"><img src="../images/fig_t_ssr.png" alt="서버가 HTML 을 다 만들어 보내는 방식(왼쪽)과, 서버는 JSON 만 주고 브라우저가 화면을 만드는 방식(오른쪽)" loading="lazy"></a><figcaption>서버가 HTML 을 다 만들어 보내는 방식(왼쪽)과, 서버는 JSON 만 주고 브라우저가 화면을 만드는 방식(오른쪽)</figcaption></figure>
+<ul>
+<li><strong>서버 사이드 렌더링(SSR)</strong> - 서버가 데이터를 채워 <strong>완성된 HTML</strong> 을 보낸다. 브라우저는 받은 그대로 보여 준다. Thymeleaf, JSP 가 이 방식이다.</li>
+<li><strong>클라이언트 사이드 렌더링(CSR)</strong> - 서버는 <strong>데이터(JSON)</strong> 만 보낸다. 브라우저에서 돌아가는 자바스크립트(React, Vue 등)가 화면을 만든다. 본 과정 3·9장의 REST API 가 이쪽에 데이터를 준다.</li>
+</ul>
+<p>둘 중 무엇이 더 좋다기보다 쓰임새가 다르다. SSR 은 <strong>자바만 알아도 화면까지 만들 수 있고</strong>, 화면이 처음부터 완성되어 오므로 단순한 관리 화면·게시판에 잘 맞는다. 본 과정의 게시판도 SSR(Thymeleaf)로 만든다.</p>
+<h2 id="1-2-템플릿-엔진이-하는-일">1-2. 템플릿 엔진이 하는 일</h2>
+<p><strong>템플릿(template)</strong> 은 "빈칸이 있는 HTML" 이다. <strong>템플릿 엔진</strong>은 그 빈칸에 값을 채워 완성된 HTML 을 만든다.</p>
+<figure><a href="../images/fig_t_engine.png" target="_blank"><img src="../images/fig_t_engine.png" alt="템플릿 + Model 의 값 → Thymeleaf → 완성된 HTML. th:text 는 지워지고 값만 남는다" loading="lazy"></a><figcaption>템플릿 + Model 의 값 → Thymeleaf → 완성된 HTML. th:text 는 지워지고 값만 남는다</figcaption></figure>
+<p>Thymeleaf 의 빈칸 표시는 <strong><code>th:</code> 로 시작하는 속성</strong>이다. <code>&lt;span th:text="${name}"&gt;김학생&lt;/span&gt;</code> 은 "이 태그 안의 글을 Model 의 <code>name</code> 값으로 바꿔라" 라는 뜻이다. 그리면서 <code>th:text</code> 속성 자체는 지운다. 그래서 브라우저가 받는 HTML 에는 <code>th:</code> 가 하나도 남지 않는다.</p>
+<h2 id="1-3-요청에서-화면까지">1-3. 요청에서 화면까지</h2>
+<p>Spring MVC 에서 화면 하나가 만들어지는 과정을 따라가 보자.</p>
+<figure><a href="../images/fig_t_flow.png" target="_blank"><img src="../images/fig_t_flow.png" alt="① 컨트롤러가 Model 에 값을 담고 템플릿 이름을 돌려준다 ② 그 이름으로 파일을 찾는다 ③ 값을 채운다 ④ HTML 응답" loading="lazy"></a><figcaption>① 컨트롤러가 Model 에 값을 담고 템플릿 이름을 돌려준다 ② 그 이름으로 파일을 찾는다 ③ 값을 채운다 ④ HTML 응답</figcaption></figure>
+<ol>
+<li>브라우저가 <code>GET /hello</code> 를 보낸다. <code>@GetMapping("/hello")</code> 가 붙은 메서드가 불린다.</li>
+<li>메서드는 <code>Model</code> 에 값을 담고 <strong>템플릿 이름</strong> <code>"hello"</code> 를 돌려준다.</li>
+<li>Spring 은 <code>classpath:/templates/</code> + <code>hello</code> + <code>.html</code>, 곧 <code>src/main/resources/templates/hello.html</code> 을 찾는다.</li>
+<li>Thymeleaf 가 그 파일의 <code>th:</code> 속성을 Model 값으로 바꿔 HTML 을 완성하고, 그 HTML 이 응답으로 나간다.</li>
+</ol>
+<p>템플릿을 찾는 앞뒤 글자(<code>prefix</code>, <code>suffix</code>)는 설정 파일에 적혀 있다. 기본값과 같지만 눈으로 보도록 일부러 적어 두었다.</p>
+<div class="file"><span>📄 thymeleaf-lab/src/main/resources/application.yml</span><a href="https://github.com/sinaboro/spring-boot-basics/blob/main/thymeleaf-lab/src/main/resources/application.yml" target="_blank">GitHub 에서 보기</a></div>
+
+<pre><code class="language-yaml"># Thymeleaf 실습 설정. 데이터베이스는 쓰지 않는다.
+spring:
+  application:
+    name: thymeleaf-lab
+  thymeleaf:
+    cache: false            # 템플릿을 매번 새로 읽는다 → html 을 고치고 브라우저 새로고침만 하면 바로 보인다 (연습용)
+    prefix: classpath:/templates/   # 템플릿을 찾는 폴더 (기본값. 일부러 적어 두었다)
+    suffix: .html                   # 컨트롤러가 &quot;expr&quot; 을 돌려주면 templates/expr.html
+  messages:
+    basename: messages      # #{...} 메시지를 messages.properties 에서 찾는다 (2장)
+  web:
+    error:
+      include-message: always   # 오류 화면에 오류 글(message)도 보여 준다 (8장 실수 모음용. 실제 서비스에서는 never)
+
+server:
+  port: 8080
+</code></pre>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>설정</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>spring.thymeleaf.cache: false</code></td>
+<td>템플릿을 읽어 둔 것(캐시)을 쓰지 않고 요청마다 다시 읽는다. <strong>공부할 때는 false</strong>, 실제 서비스에서는 기본값 true (빠르다)</td>
+</tr>
+<tr>
+<td><code>prefix</code>, <code>suffix</code></td>
+<td>템플릿 이름 앞뒤에 붙일 글자. <code>"books/list"</code> → <code>classpath:/templates/books/list.html</code></td>
+</tr>
+<tr>
+<td><code>spring.messages.basename</code></td>
+<td><code>#{...}</code> 메시지를 찾을 파일 이름 (2장)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="1-4-컨트롤러---값을-담고-이름을-돌려준다">1-4. 컨트롤러 - 값을 담고 이름을 돌려준다</h2>
+<p>1~5장의 연습 화면은 모두 <code>LabController</code> 하나에 있다. 메서드마다 하는 일은 <strong>Model 에 값 담기 → 템플릿 이름 돌려주기</strong> 두 가지뿐이다.</p>
+<div class="file"><span>📄 thymeleaf-lab/src/main/java/com/example/thymeleaf/lab/LabController.java</span><a href="https://github.com/sinaboro/spring-boot-basics/blob/main/thymeleaf-lab/src/main/java/com/example/thymeleaf/lab/LabController.java" target="_blank">GitHub 에서 보기</a></div>
+
+<pre><code class="language-java">package com.example.thymeleaf.lab;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+
+import com.example.thymeleaf.book.BookStore;
+
+/**
+ * Thymeleaf 문법 연습 화면들 (1~5장). 장마다 메서드 하나, 템플릿 하나.
+ * 메서드가 하는 일은 &quot;Model 에 값 담기 → 템플릿 이름 돌려주기&quot; 두 가지뿐이다.
+ */
+@Controller
+public class LabController {
+
+    private final BookStore bookStore;
+
+    public LabController(BookStore bookStore) {
+        this.bookStore = bookStore;
+    }
+
+    /** 첫 화면: 연습 화면으로 가는 링크 모음 */
+    @GetMapping(&quot;/&quot;)
+    public String index() {
+        return &quot;index&quot;;                              // Model 에 담을 것이 없으면 Model 매개변수를 안 써도 된다
+    }
+
+    /** 1장: 처음 만드는 Thymeleaf 화면 (내추럴 템플릿) */
+    @GetMapping(&quot;/hello&quot;)
+    public String hello(Model model) {
+        model.addAttribute(&quot;name&quot;, &quot;김자바&quot;);
+        model.addAttribute(&quot;today&quot;, LocalDate.now());
+        model.addAttribute(&quot;count&quot;, bookStore.findAll().size());
+        return &quot;hello&quot;;                              // templates/hello.html
+    }
+
+    /** 2장: 표현식 ${} *{} #{} @{} ~{} */
+    @GetMapping(&quot;/expr&quot;)
+    public String expressions(Model model) {
+        model.addAttribute(&quot;user&quot;, new User(&quot;hong&quot;, &quot;홍길동&quot;, 27, null));   // 이메일은 일부러 null
+        model.addAttribute(&quot;book&quot;, bookStore.findAll().get(0));
+        model.addAttribute(&quot;bookId&quot;, 2);
+        model.addAttribute(&quot;keyword&quot;, &quot;스프링 부트&quot;);                      // 주소에 넣으면 알아서 %EC%8A%A4... 로 바뀐다
+        return &quot;expr&quot;;
+    }
+
+    /** 3장: 속성 바꾸기 th:text th:utext th:value th:classappend ... */
+    @GetMapping(&quot;/attr&quot;)
+    public String attributes(Model model) {
+        model.addAttribute(&quot;plain&quot;, &quot;&lt;b&gt;굵게&lt;/b&gt; 쓴 글&quot;);
+        model.addAttribute(&quot;script&quot;, &quot;&lt;script&gt;alert('해킹')&lt;/script&gt;안녕하세요&quot;);   // 사용자가 이런 글을 썼다면?
+        model.addAttribute(&quot;books&quot;, bookStore.findAll());
+        model.addAttribute(&quot;agree&quot;, true);
+        model.addAttribute(&quot;level&quot;, &quot;warning&quot;);                            // CSS 클래스 이름으로 쓸 값
+        return &quot;attr&quot;;
+    }
+
+    /** 4장: 반복과 조건 th:each th:if th:switch */
+    @GetMapping(&quot;/loop&quot;)
+    public String loops(Model model) {
+        model.addAttribute(&quot;books&quot;, bookStore.findAll());
+        model.addAttribute(&quot;empty&quot;, List.of());                            // 빈 목록
+        Map&lt;String, Integer&gt; scores = new LinkedHashMap&lt;&gt;();               // 넣은 순서를 지키는 Map
+        scores.put(&quot;국어&quot;, 90);
+        scores.put(&quot;영어&quot;, 75);
+        scores.put(&quot;수학&quot;, 58);
+        model.addAttribute(&quot;scores&quot;, scores);
+        model.addAttribute(&quot;role&quot;, &quot;ADMIN&quot;);
+        return &quot;loop&quot;;
+    }
+
+    /** 5장: 유틸리티 객체 #strings #numbers #temporals #lists ... */
+    @GetMapping(&quot;/util&quot;)
+    public String utilities(Model model) {
+        model.addAttribute(&quot;title&quot;, &quot;  Spring Boot 와 Thymeleaf  &quot;);       // 앞뒤 빈칸이 있는 글
+        model.addAttribute(&quot;longText&quot;, &quot;Thymeleaf 는 서버에서 HTML 을 만드는 템플릿 엔진입니다. 글이 길면 줄여서 보여 줍니다.&quot;);
+        model.addAttribute(&quot;price&quot;, 1234567);
+        model.addAttribute(&quot;rate&quot;, 0.0825);
+        model.addAttribute(&quot;now&quot;, LocalDateTime.of(2026, 12, 3, 14, 5, 9));   // 화면이 늘 같게 시각을 정해 둔다
+        model.addAttribute(&quot;books&quot;, bookStore.findAll());
+        model.addAttribute(&quot;tags&quot;, List.of(&quot;자바&quot;, &quot;스프링&quot;, &quot;웹&quot;));
+        return &quot;util&quot;;
+    }
+
+    /** 2장에서 쓰는 작은 record */
+    public record User(String id, String name, int age, String email) {
+    }
+}
+</code></pre>
+<ul>
+<li><code>@Controller</code> - 메서드가 돌려주는 글자를 <strong>템플릿 이름</strong>으로 본다. (<code>@RestController</code> 는 그 글자를 그대로 응답 본문에 쓴다 - 본 과정 4장)</li>
+<li><code>Model model</code> - 매개변수로 적어 두면 Spring 이 빈 Model 을 넣어 준다. <code>addAttribute("이름", 값)</code> 으로 담는다.</li>
+<li><code>return "hello";</code> - <code>templates/hello.html</code> 을 그려라.</li>
+</ul>
+<h2 id="1-5-첫-템플릿-hellohtml">1-5. 첫 템플릿 hello.html</h2>
+<div class="file"><span>📄 thymeleaf-lab/src/main/resources/templates/hello.html</span><a href="https://github.com/sinaboro/spring-boot-basics/blob/main/thymeleaf-lab/src/main/resources/templates/hello.html" target="_blank">GitHub 에서 보기</a></div>
+
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;!--
+  1장: 처음 만드는 Thymeleaf 템플릿.
+  보통 HTML 에 th: 속성만 더했다. 이 파일을 탐색기에서 더블 클릭해 브라우저로 열어도 &quot;미리보기 글자&quot; 로 잘 보인다.
+  (그래서 &quot;내추럴 템플릿&quot; 이라 한다) 서버를 거쳐 열면 th: 속성의 값으로 바뀐다.
+  일부러 조각(fragment)과 CSS 파일을 쓰지 않고 &lt;style&gt; 을 안에 두었다 → 파일만 열어도 모양이 같다.
+--&gt;
+&lt;html lang=&quot;ko&quot; xmlns:th=&quot;http://www.thymeleaf.org&quot;&gt;   &lt;!-- xmlns:th: IntelliJ 가 th: 속성을 알아보고 자동 완성해 준다 --&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;title&gt;첫 Thymeleaf 화면&lt;/title&gt;
+    &lt;style&gt;
+        body { font-family: &quot;Malgun Gothic&quot;, sans-serif; background: #f5f6f8; margin: 0; padding: 32px; }
+        .card { max-width: 560px; margin: auto; background: #fff; padding: 24px 30px; border-radius: 10px;
+                box-shadow: 0 1px 4px rgba(0,0,0,.1); border-top: 6px solid #6db33f; }
+        b { color: #1d6b0b; }
+    &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div class=&quot;card&quot;&gt;
+    &lt;!-- th:text: 태그 안의 글(김학생)을 Model 의 name 값으로 바꾼다 --&gt;
+    &lt;h1&gt;안녕하세요, &lt;span th:text=&quot;${name}&quot;&gt;김학생&lt;/span&gt; 님!&lt;/h1&gt;
+
+    &lt;!-- #{welcome(${name})}: messages.properties 의 welcome=어서 오세요, {0} 님! 에서 {0} 자리에 name 을 넣는다 --&gt;
+    &lt;p th:text=&quot;#{welcome(${name})}&quot;&gt;어서 오세요, 손님 님!&lt;/p&gt;
+
+    &lt;!-- 값이 숫자·날짜여도 글자로 바꿔 넣는다 --&gt;
+    &lt;p&gt;오늘은 &lt;b th:text=&quot;${today}&quot;&gt;2000-01-01&lt;/b&gt; 입니다.&lt;/p&gt;
+    &lt;p&gt;책방에는 책이 &lt;b th:text=&quot;${count}&quot;&gt;0&lt;/b&gt;권 있습니다.&lt;/p&gt;
+
+    &lt;!-- @{/books}: 앱 안의 주소. th:href 가 있으면 서버에서는 href 대신 이것을 쓴다 --&gt;
+    &lt;p&gt;&lt;a href=&quot;books.html&quot; th:href=&quot;@{/books}&quot;&gt;책 목록 보러 가기 →&lt;/a&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<p>서버를 켜고 http://localhost:8080/hello 를 연다.</p>
+<figure><a href="../images/t1_hello.png" target="_blank"><img src="../images/t1_hello.png" alt="/hello - Model 의 값(김자바, 오늘 날짜, 책 5권)이 채워졌다" loading="lazy"></a><figcaption>/hello - Model 의 값(김자바, 오늘 날짜, 책 5권)이 채워졌다</figcaption></figure>
+<p>템플릿의 <code>김학생</code>, <code>2000-01-01</code>, <code>0</code> 은 사라지고 Model 의 값이 들어갔다. 브라우저가 실제로 받은 HTML 을 확인해 보자. 브라우저에서 <strong>마우스 오른쪽 → 페이지 소스 보기</strong>(Ctrl+U)를 해도 되고, 터미널에서 curl 로 받아 봐도 된다.</p>
+<p class="where"><b>PowerShell</b></p>
+
+<pre><code class="language-powershell">chcp 65001                              # 터미널 글자판을 UTF-8 로 (한글이 깨지지 않게)
+curl.exe http://localhost:8080/hello    # 서버가 보낸 HTML 을 그대로 찍는다
+</code></pre>
+<div class="out">실행 결과</div>
+
+<pre><code class="language-text">PS C:\study\spring-boot-basics&gt; chcp 65001
+Active code page: 65001
+PS C:\study\spring-boot-basics&gt; curl.exe http://localhost:8080/hello
+&lt;!DOCTYPE html&gt;
+&lt;!--
+  1장: 처음 만드는 Thymeleaf 템플릿.
+  보통 HTML 에 th: 속성만 더했다. 이 파일을 탐색기에서 더블 클릭해 브라우저로 열어도 &quot;미리보기 글자&quot; 로 잘 보인다.
+  (그래서 &quot;내추럴 템플릿&quot; 이라 한다) 서버를 거쳐 열면 th: 속성의 값으로 바뀐다.
+  일부러 조각(fragment)과 CSS 파일을 쓰지 않고 &lt;style&gt; 을 안에 두었다 → 파일만 열어도 모양이 같다.
+--&gt;
+&lt;html lang=&quot;ko&quot;&gt;   &lt;!-- xmlns:th: IntelliJ 가 th: 속성을 알아보고 자동 완성해 준다 --&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;title&gt;첫 Thymeleaf 화면&lt;/title&gt;
+    &lt;style&gt;
+        body { font-family: &quot;Malgun Gothic&quot;, sans-serif; background: #f5f6f8; margin: 0; padding: 32px; }
+        .card { max-width: 560px; margin: auto; background: #fff; padding: 24px 30px; border-radius: 10px;
+                box-shadow: 0 1px 4px rgba(0,0,0,.1); border-top: 6px solid #6db33f; }
+        b { color: #1d6b0b; }
+    &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div class=&quot;card&quot;&gt;
+    &lt;!-- th:text: 태그 안의 글(김학생)을 Model 의 name 값으로 바꾼다 --&gt;
+    &lt;h1&gt;안녕하세요, &lt;span&gt;김자바&lt;/span&gt; 님!&lt;/h1&gt;
+
+    &lt;!-- #{welcome(${name})}: messages.properties 의 welcome=어서 오세요, {0} 님! 에서 {0} 자리에 name 을 넣는다 --&gt;
+    &lt;p&gt;어서 오세요, 김자바 님!&lt;/p&gt;
+
+    &lt;!-- 값이 숫자·날짜여도 글자로 바꿔 넣는다 --&gt;
+    &lt;p&gt;오늘은 &lt;b&gt;2026-12-03&lt;/b&gt; 입니다.&lt;/p&gt;
+    &lt;p&gt;책방에는 책이 &lt;b&gt;5&lt;/b&gt;권 있습니다.&lt;/p&gt;
+
+    &lt;!-- @{/books}: 앱 안의 주소. th:href 가 있으면 서버에서는 href 대신 이것을 쓴다 --&gt;
+    &lt;p&gt;&lt;a href=&quot;/books&quot;&gt;책 목록 보러 가기 →&lt;/a&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<p><code>th:text</code>, <code>th:href</code> 같은 속성이 <strong>하나도 남지 않았다.</strong> 그리고 <code>href="books.html"</code> 은 <code>th:href</code> 의 값 <code>/books</code> 로 바뀌었다. 브라우저는 Thymeleaf 를 전혀 모른다. 그냥 완성된 HTML 을 받을 뿐이다.</p>
+<blockquote class="note">
+<p><strong>HTML 주석은 그대로 나간다.</strong> 결과에 <code>&lt;!-- th:text: ... --&gt;</code> 같은 주석이 보인다. 화면에는 안 보이지만 "페이지 소스 보기" 로는 누구나 읽을 수 있으므로, 비밀번호나 내부 정보를 HTML 주석에 적으면 안 된다. 서버에만 남기고 싶은 주석은 <code>&lt;!--/* 이렇게 */--&gt;</code> 로 쓰면 Thymeleaf 가 지운다.</p>
+</blockquote>
+<h2 id="1-6-내추럴-템플릿---파일만-열어도-보인다">1-6. 내추럴 템플릿 - 파일만 열어도 보인다</h2>
+<p>이번에는 서버를 거치지 않고 <strong>파일을 그냥</strong> 열어 보자. 탐색기에서 <code>thymeleaf-lab\src\main\resources\templates\hello.html</code> 을 더블 클릭하면 브라우저가 파일을 연다.</p>
+<figure><a href="../images/t1_hello_file.png" target="_blank"><img src="../images/t1_hello_file.png" alt="같은 hello.html 을 파일로 연 화면 - th: 속성은 무시되고 미리보기 글자가 보인다" loading="lazy"></a><figcaption>같은 hello.html 을 파일로 연 화면 - th: 속성은 무시되고 미리보기 글자가 보인다</figcaption></figure>
+<p>브라우저는 <code>th:text</code> 를 모르는 속성이라 무시하고, 태그 안의 <strong>미리보기 글자</strong>(김학생, 2000-01-01)를 보여 준다. 이처럼 <strong>서버 없이 열어도 그럴듯한 화면이 되는 템플릿</strong>을 <strong>내추럴 템플릿(natural template)</strong> 이라 한다. 디자이너가 만든 HTML 에 <code>th:</code> 속성만 더하면 되고, 화면 모양을 서버 없이 확인할 수 있는 것이 Thymeleaf 의 장점이다.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th></th>
+<th>파일로 열면</th>
+<th>서버(<code>/hello</code>)로 열면</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;span th:text="${name}"&gt;김학생&lt;/span&gt;</code></td>
+<td>김학생</td>
+<td>김자바</td>
+</tr>
+<tr>
+<td><code>&lt;a href="books.html" th:href="@{/books}"&gt;</code></td>
+<td><code>books.html</code> 로 가는 링크</td>
+<td><code>/books</code> 로 가는 링크</td>
+</tr>
+<tr>
+<td><code>th:</code> 속성</td>
+<td>브라우저가 무시</td>
+<td>Thymeleaf 가 처리하고 지움</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote class="note">
+<p>그래서 미리보기 글자는 <strong>비워 두지 말고 그럴듯한 값</strong>을 넣어 두는 것이 좋다. 어차피 서버에서는 바뀌므로 무엇을 넣어도 결과는 같다.</p>
+</blockquote>
+<h2 id="1-7-템플릿-파일의-규칙">1-7. 템플릿 파일의 규칙</h2>
+<ul>
+<li>위치는 <code>src/main/resources/templates</code> 아래. 폴더를 나눠도 된다 (<code>books/list.html</code> → 이름 <code>"books/list"</code>).</li>
+<li>맨 위 <code>&lt;html xmlns:th="http://www.thymeleaf.org"&gt;</code> 는 <strong>IntelliJ 가 <code>th:</code> 속성을 알아보게</strong> 하는 표시다. 없어도 동작은 하지만 자동 완성과 오류 표시가 안 된다.</li>
+<li>Thymeleaf 는 HTML 을 꼼꼼히 읽는다. <code>&lt;input&gt;</code> 같은 빈 태그는 괜찮지만, <strong>여는 태그와 닫는 태그의 짝이 틀리면</strong> 오류가 난다 (8장).</li>
+<li>CSS·그림 같은 파일은 <code>templates</code> 가 아니라 <code>static</code> 폴더에 둔다. <code>static/css/lab.css</code> → 주소 <code>/css/lab.css</code>.</li>
+</ul>
+<h2 id="1-8-실습">1-8. 실습</h2>
+<ol>
+<li><code>LabController.hello()</code> 에 <code>model.addAttribute("hobby", "독서");</code> 를 더하고, <code>hello.html</code> 에 <code>&lt;p&gt;취미: &lt;b th:text="${hobby}"&gt;취미&lt;/b&gt;&lt;/p&gt;</code> 를 넣어 보시오. (Java 를 고쳤으니 서버를 다시 켠다)</li>
+<li><code>hello.html</code> 의 미리보기 글자 <code>김학생</code> 을 <code>아무개</code> 로 바꾸고 Ctrl+F9 → 새로고침. 서버 화면은 바뀌나? 파일로 열면?</li>
+<li><code>return "hello";</code> 를 <code>return "helo";</code> 로 틀리게 쓰면 브라우저에 무엇이 보이나? (8장에서 자세히)</li>
+</ol>
+<h2 id="정리">정리</h2>
+<ul>
+<li>Thymeleaf 는 서버에서 HTML 을 완성하는 <strong>템플릿 엔진</strong>이다 (SSR).</li>
+<li>컨트롤러: <code>Model</code> 에 값을 담고 <strong>템플릿 이름</strong>을 돌려준다 → <code>templates/이름.html</code>.</li>
+<li><code>th:</code> 속성은 값으로 바뀐 뒤 지워진다. 브라우저는 완성된 HTML 만 받는다.</li>
+<li>미리보기 글자가 있는 <strong>내추럴 템플릿</strong>이라 파일만 열어도 모양을 볼 수 있다.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li>SSR 과 CSR 에서 서버가 보내는 것은 각각 무엇인가?</li>
+<li>컨트롤러가 <code>"admin/users"</code> 를 돌려주면 어떤 파일을 쓰나?</li>
+<li><code>&lt;b th:text="${count}"&gt;0&lt;/b&gt;</code> 에서 <code>0</code> 은 언제 보이나?</li>
+<li>브라우저가 받은 HTML 에 <code>th:text</code> 가 남아 있지 않은 까닭은?</li>
+<li><code>spring.thymeleaf.cache: false</code> 는 무엇을 하며, 실제 서비스에서는 어떻게 두나?</li>
+</ol>
+<nav class="pager"><a href="ch00.html"><small>← 이전</small>0장 이 교안을 쓰는 법</a><a class="next" href="ch02.html"><small>다음 →</small>2장 표현식 다섯 가지</a></nav>
+</article></div>
+<footer>Thymeleaf 보충 교안 · 강사 김대철 · <a href="https://github.com/sinaboro/spring-boot-basics">GitHub</a></footer>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/powershell.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/dockerfile.min.js"></script>
+<script>
+document.querySelectorAll('pre code').forEach(function(el){
+  if(window.hljs && !/language-(text|plaintext)/.test(el.className)){ try{ hljs.highlightElement(el); }catch(e){} }
+  var b=document.createElement('button'); b.className='copy'; b.textContent='복사';
+  b.onclick=function(){                       // 코드 상자의 글자를 그대로 클립보드에 복사
+    navigator.clipboard.writeText(el.innerText).then(function(){
+      b.textContent='복사됨'; b.classList.add('ok');
+      setTimeout(function(){ b.textContent='복사'; b.classList.remove('ok'); },1500);
+    });
+  };
+  el.parentNode.appendChild(b);
+});
+</script>
+</body></html>

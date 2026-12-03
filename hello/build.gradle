@@ -1,31 +1,35 @@
+// Gradle 빌드 설정 (1장). 이 프로젝트가 쓰는 Java 버전과 라이브러리(의존성)를 적는다.
+// 고친 뒤에는 IntelliJ 오른쪽 위의 코끼리 단추(Gradle 변경 사항 불러오기)를 눌러야 반영된다.
 plugins {
-	id 'java'
-	id 'org.springframework.boot' version '4.2.0'
-	id 'io.spring.dependency-management' version '1.1.7'
+	id 'java'                                                     // Java 프로젝트로 빌드한다
+	id 'org.springframework.boot' version '4.2.0'                // Spring Boot 버전. bootRun·bootJar 작업이 생긴다
+	id 'io.spring.dependency-management' version '1.1.7'         // 아래 라이브러리들의 버전을 Spring Boot 에 맞춰 준다 (그래서 버전을 안 쓴다)
 }
 
-group = 'com.example'
-version = '0.0.1-SNAPSHOT'
+group = 'com.example'              // 만든 곳 (보통 회사 도메인을 거꾸로)
+version = '0.0.1-SNAPSHOT'         // 이 프로젝트의 버전
 description = 'Spring Boot first steps'
 
 java {
 	toolchain {
-		languageVersion = JavaLanguageVersion.of(21)
+		languageVersion = JavaLanguageVersion.of(21)   // JDK 21 로 컴파일한다
 	}
 }
 
 repositories {
-	mavenCentral()
+	mavenCentral()   // 라이브러리를 내려받는 인터넷 저장소
 }
 
 dependencies {
-	implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
-	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+	// implementation: 프로그램을 만들고 실행할 때 쓰는 라이브러리
+	implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'   // HTML 템플릿 엔진 (4장)
+	implementation 'org.springframework.boot:spring-boot-starter-webmvc'      // 웹 서버(톰캣) + Spring MVC + JSON (1·3장)
+	// testImplementation: 테스트 코드에서만 쓰는 라이브러리 (9장)
 	testImplementation 'org.springframework.boot:spring-boot-starter-thymeleaf-test'
 	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
-	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'              // 테스트를 실행하는 도구 (JUnit)
 }
 
 tasks.named('test') {
-	useJUnitPlatform()
+	useJUnitPlatform()   // 테스트는 JUnit 5 로 돌린다
 }

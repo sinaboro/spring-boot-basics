@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<!-- 5장: 유틸리티(도움) 객체. #이름 으로 시작하고, 글자·숫자·날짜·목록을 다루는 메서드를 준다 -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('도움 객체')}"></head>
+<body>
+<header th:replace="~{fragments/common :: header('util')}"></header>
+<main>
+    <h1>유틸리티 객체 연습</h1>
+
+    <h2>① #strings - 글자</h2>
+    <table>
+        <tr><th>식</th><th>결과</th></tr>
+        <tr><td><code>${title}</code></td><td>[<span th:text="${title}">글</span>]</td></tr>   <!-- 앞뒤 빈칸이 보이게 [ ] 로 감쌌다 -->
+        <tr><td><code>#strings.trim(title)</code></td><td>[<span th:text="${#strings.trim(title)}">글</span>]</td></tr>
+        <tr><td><code>#strings.toUpperCase(title)</code></td><td th:text="${#strings.toUpperCase(title)}">글</td></tr>
+        <tr><td><code>#strings.contains(title, 'Boot')</code></td><td th:text="${#strings.contains(title, 'Boot')}">참</td></tr>
+        <tr><td><code>#strings.abbreviate(longText, 20)</code></td><td th:text="${#strings.abbreviate(longText, 20)}">글</td></tr>   <!-- 20자로 줄이고 ... -->
+        <tr><td><code>#strings.isEmpty(null)</code></td><td th:text="${#strings.isEmpty(null)}">참</td></tr>
+        <tr><td><code>#strings.replace(title, ' ', '_')</code></td><td th:text="${#strings.replace(title, ' ', '_')}">글</td></tr>
+    </table>
+
+    <h2>② #numbers - 숫자 모양</h2>
+    <table>
+        <tr><th>식</th><th>결과</th></tr>
+        <tr><td><code>${price}</code></td><td th:text="${price}">0</td></tr>
+        <!-- formatInteger(값, 최소 자릿수, 'COMMA') : 세 자리마다 쉼표 -->
+        <tr><td><code>#numbers.formatInteger(price, 1, 'COMMA')</code></td><td th:text="${#numbers.formatInteger(price, 1, 'COMMA')}">0</td></tr>
+        <tr><td><code>#numbers.formatInteger(7, 3)</code></td><td th:text="${#numbers.formatInteger(7, 3)}">0</td></tr>   <!-- 3자리로 → 007 -->
+        <!-- formatDecimal(값, 최소 정수 자릿수, 'COMMA', 소수 자릿수, 'POINT') -->
+        <tr><td><code>#numbers.formatDecimal(price, 1, 'COMMA', 2, 'POINT')</code></td><td th:text="${#numbers.formatDecimal(price, 1, 'COMMA', 2, 'POINT')}">0</td></tr>
+        <tr><td><code>#numbers.formatPercent(rate, 1, 1)</code></td><td th:text="${#numbers.formatPercent(rate, 1, 1)}">0</td></tr>   <!-- 0.0825 → 8.3% -->
+        <tr><td><code>#numbers.sequence(1, 5)</code></td><td><span th:each="n : ${#numbers.sequence(1, 5)}" th:text="${n} + ' '">1</span></td></tr>   <!-- 쪽 번호 만들 때 -->
+    </table>
+
+    <h2>③ #temporals - 날짜·시각 (LocalDate, LocalDateTime)</h2>
+    <table>
+        <tr><th>식</th><th>결과</th></tr>
+        <tr><td><code>${now}</code></td><td th:text="${now}">시각</td></tr>   <!-- 그냥 찍으면 2026-12-03T14:05:09 처럼 T 가 보인다 -->
+        <tr><td><code>#temporals.format(now, 'yyyy-MM-dd HH:mm')</code></td><td th:text="${#temporals.format(now, 'yyyy-MM-dd HH:mm')}">시각</td></tr>
+        <tr><td><code>#temporals.format(now, 'yyyy년 M월 d일 (E)')</code></td><td th:text="${#temporals.format(now, 'yyyy년 M월 d일 (E)')}">시각</td></tr>
+        <tr><td><code>#temporals.format(now, 'a h시 m분')</code></td><td th:text="${#temporals.format(now, 'a h시 m분')}">시각</td></tr>
+        <tr><td><code>#temporals.year(now)</code>, <code>#temporals.dayOfWeekName(now)</code></td>
+            <td th:text="${#temporals.year(now)} + ', ' + ${#temporals.dayOfWeekName(now)}">값</td></tr>
+    </table>
+
+    <h2>④ #lists · #aggregates - 목록</h2>
+    <table>
+        <tr><th>식</th><th>결과</th></tr>
+        <tr><td><code>#lists.size(books)</code></td><td th:text="${#lists.size(books)}">0</td></tr>
+        <tr><td><code>#lists.isEmpty(books)</code></td><td th:text="${#lists.isEmpty(books)}">참</td></tr>
+        <tr><td><code>#lists.contains(tags, '스프링')</code></td><td th:text="${#lists.contains(tags, '스프링')}">참</td></tr>
+        <tr><td><code>#strings.listJoin(tags, ', ')</code></td><td th:text="${#strings.listJoin(tags, ', ')}">글</td></tr>
+        <!-- books.![price] : 각 책의 price 만 뽑은 목록 (모으기). #aggregates.sum 으로 더한다 -->
+        <tr><td><code>#aggregates.sum(books.![price])</code></td><td th:text="${#aggregates.sum(books.![price])}">0</td></tr>
+        <!-- books.?[조건] : 조건에 맞는 것만 거른 목록 -->
+        <tr><td><code>books.?[soldOut].size()</code></td><td th:text="${books.?[soldOut].size()}">0</td></tr>
+    </table>
+</main>
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

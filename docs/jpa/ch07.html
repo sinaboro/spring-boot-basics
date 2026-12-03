@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>7장. 지연 로딩과 N+1 문제 - JPA 보충 교안</title>
+<meta name="description" content="Java 기초 문법을 배운 학생이  Spring Boot 로 웹 서비스를 처음 만들어 보는 40시간(5일) 과정 의 교안과 실습 코드입니다. 작은 예제로 스프링의 원리(빈·의존성 주입·MVC)를 익힌 뒤,  회원 가입·로그인이 되는 게시판 을 완성합니다. 코드 편집·실행은  IntelliJ IDEA , 데이터베이스는 Docker 로 띄운  PostgreSQL  을 씁니다.">
+<meta property="og:title" content="7장. 지연 로딩과 N+1 문제 - JPA 보충 교안"><meta property="og:description" content="Java 기초 문법을 배운 학생이  Spring Boot 로 웹 서비스를 처음 만들어 보는 40시간(5일) 과정 의 교안과 실습 코드입니다. 작은 예제로 스프링의 원리(빈·의존성 주입·MVC)를 익힌 뒤,  회원 가입·로그인이 되는 게시판 을 완성합니다. 코드 편집·실행은  IntelliJ IDEA , 데이터베이스는 Docker 로 띄운  PostgreSQL  을 씁니다.">
+<meta property="og:image" content="https://sinaboro.github.io/spring-boot-basics/images/b10_detail_owner.png"><meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Crect%20width%3D%2724%27%20height%3D%2724%27%20rx%3D%275%27%20fill%3D%27%236db33f%27/%3E%3Ctext%20x%3D%2712%27%20y%3D%2717%27%20font-size%3D%2712%27%20text-anchor%3D%27middle%27%20fill%3D%27white%27%20font-family%3D%27monospace%27%20font-weight%3D%27bold%27%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
+<script>
+if(/KAKAOTALK/i.test(navigator.userAgent)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);}
+</script>
+<style>
+:root{--ink:#1f2328;--sub:#59636e;--line:#e3e6ea;--bg:#f7f8fa;--card:#fff;--navy:#1f2a37;--acc:#6db33f;--acc2:#3d7d1e;
+--note:#fff7e8;--noteline:#e8890c;--code:#f3f5f7;--out:#fbfbf3;--link:#0969da}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e6edf3;--sub:#9da7b3;--line:#30363d;--bg:#0f141a;
+--card:#161b22;--navy:#0b1017;--note:#2a2312;--noteline:#c77a12;--code:#1b222b;--out:#1d1f16;--link:#58a6ff;--acc2:#6db33f}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+a{color:var(--link)}img{max-width:100%;height:auto}
+header.top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:5}
+header.top .in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;gap:10px;align-items:center}
+header.top a{color:#fff;text-decoration:none}.logo{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.logo b{color:var(--acc)}
+header.top .sp{flex:1}header.top .btn{font-size:14px;border:1px solid #ffffff55;border-radius:8px;padding:4px 10px;white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.doc{display:grid;grid-template-columns:250px minmax(0,1fr);gap:32px;padding:24px 16px 60px;max-width:1180px;margin:0 auto}
+.side{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px}
+.side a{display:block;padding:5px 10px;border-radius:6px;color:var(--ink);text-decoration:none;line-height:1.45}
+.side a.on{background:var(--acc);color:#fff;font-weight:700}.side a:hover:not(.on){background:var(--line)}
+.side .pdf{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+article{min-width:0}
+article h1{font-size:28px;line-height:1.35;margin:0 0 20px;padding-bottom:12px;border-bottom:4px solid var(--acc)}
+article h2{font-size:22px;margin:40px 0 12px;padding-left:10px;border-left:5px solid var(--acc2)}
+article h3{font-size:18px;margin:28px 0 8px}
+figure{margin:18px 0;text-align:center}.heroimg img{max-width:760px;width:100%}figure img{border:1px solid var(--line);border-radius:8px;background:#fff}
+figcaption{font-size:13px;color:var(--sub);margin-top:6px}
+.tbl{overflow-x:auto;margin:14px 0}table{border-collapse:collapse;width:100%;font-size:15px}
+th{background:var(--navy);color:#fff;text-align:left}th,td{padding:7px 10px;border:1px solid var(--line);vertical-align:top}
+blockquote.note{margin:16px 0;padding:10px 16px;background:var(--note);border-left:5px solid var(--noteline);border-radius:6px}
+blockquote.note p{margin:6px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-family:Consolas,"D2Coding",monospace;font-size:.92em}
+p.where{margin:18px 0 -8px;font-size:14px;color:var(--sub)}p.where b{color:#1d5fa8;margin-right:6px}
+.file,.out{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:18px 0 -6px;padding:6px 12px;
+background:var(--navy);color:#dfe6ee;border-radius:8px 8px 0 0;font:13px Consolas,"Malgun Gothic",monospace}
+.out{background:#6b6b4e;color:#fff;width:max-content}
+.file a{color:var(--acc);font-family:inherit;white-space:nowrap}.file span{overflow-wrap:anywhere}
+.file+pre,.out+pre{border-top-left-radius:0;margin-top:6px}.file+pre{border-top-right-radius:0}
+.out+pre{background:var(--out)}
+pre{position:relative;background:var(--code);padding:34px 14px 12px;border-radius:8px;overflow-x:auto;border:1px solid var(--line)}
+pre{line-height:1.55}pre code{display:block;background:none;padding:0;font-size:14px;line-height:1.55}
+pre code.hljs{padding:0!important;background:none!important}
+.copy{position:absolute;top:6px;right:6px;font-size:12px;padding:3px 9px;border-radius:6px;border:1px solid var(--line);
+background:var(--card);color:var(--ink);cursor:pointer;opacity:.85}.copy:hover{opacity:1}.copy.ok{background:#2da44e;color:#fff;border-color:#2da44e}
+.pager{display:flex;gap:12px;justify-content:space-between;margin-top:48px;padding-top:20px;border-top:1px solid var(--line)}
+.pager a{flex:1;padding:12px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);background:var(--card)}
+.pager a small{display:block;color:var(--sub)}.pager .next{text-align:right}
+select.jump{display:none;width:100%;font-size:16px;padding:8px;margin-bottom:12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+@media (max-width:860px){.doc{display:block;padding-top:16px}.side{display:none}select.jump{display:block}article h1{font-size:23px}
+header.top .hide-s{display:none}}
+.hero{background:var(--navy);color:#fff;padding:44px 0 36px}
+.hero h1{font-size:38px;margin:0 0 10px;line-height:1.25}.hero h1 b{color:var(--acc)}
+.hero p{margin:6px 0;color:#c9d4e0;max-width:780px}.hero p strong{color:#fff}.hero .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.cta a{padding:11px 18px;border-radius:10px;text-decoration:none;font-weight:700}
+.cta .main{background:var(--acc);color:#fff}.cta .sub{border:1px solid #ffffff66;color:#fff}
+section{padding:36px 0 8px}section h2{font-size:24px;margin:0 0 6px}section .lead{color:var(--sub);margin:0 0 18px}
+.toc{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
+.toc a{display:flex;gap:12px;align-items:center;padding:8px;border-radius:10px;text-decoration:none;color:var(--ink);
+background:var(--card);border:1px solid var(--line)}
+.toc a:hover{border-color:var(--acc)}
+.toc img{width:96px;height:58px;object-fit:cover;object-position:left top;border:1px solid var(--line);border-radius:6px;background:#fff;flex:none}
+.toc .noimg{width:96px;height:58px;border-radius:6px;background:var(--code);flex:none}
+.dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.dl a{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;text-decoration:none;color:var(--ink)}
+.dl a:hover{border-color:var(--acc)}.dl b{font-family:Consolas,monospace}.dl small{display:block;color:var(--sub)}
+footer{padding:40px 0 50px;color:var(--sub);font-size:14px;text-align:center}
+@media (max-width:600px){.hero h1{font-size:28px}.toc{grid-template-columns:1fr}}
+</style></head><body>
+<header class="top"><div class="in">
+<a class="logo" href="../index.html"><b>Spring Boot</b> 기초</a><span class="sp"></span>
+<a class="btn hide-s" href="../guide/ch00.html">처음부터</a>
+<a class="btn" href="../index.html#chapters">목차</a>
+<a class="btn" href="../SpringBoot_%EA%B8%B0%EC%B4%88_%ED%95%99%EC%8A%B5%EA%B5%90%EC%95%88.pdf" target="_blank">PDF</a>
+<a class="btn" href="https://github.com/sinaboro/spring-boot-basics" target="_blank">GitHub</a>
+</div></header>
+<div class="doc">
+<nav class="side"><a href="ch00.html">0장 이 교안을 쓰는 법</a><a href="ch01.html">1장 JPA 한눈에 보기</a><a href="ch02.html">2장 엔티티 매핑</a><a href="ch03.html">3장 영속성 컨텍스트</a><a href="ch04.html">4장 트랜잭션</a><a href="ch05.html">5장 Spring Data JPA 저장소</a><a href="ch06.html">6장 연관관계</a><a href="ch07.html" class=on>7장 지연 로딩과 N+1 문제</a><a href="ch08.html">8장 정리 - 실무 규칙과 게시판 코드 다시 읽기</a><a href="appA.html">부록 A 확인 문제 풀이</a><div class="pdf"><a href="../SpringBoot_JPA_%EA%B5%90%EC%95%88.pdf" target="_blank">📕 PDF 교안 (인쇄용)</a></div><div class="pdf"><a href="../index.html#extra">← 본 과정·보충 교안 목록</a></div></nav>
+<article>
+<select class="jump" onchange="location.href=this.value" aria-label="장 이동"><option value="ch00.html">0장 이 교안을 쓰는 법</option><option value="ch01.html">1장 JPA 한눈에 보기</option><option value="ch02.html">2장 엔티티 매핑</option><option value="ch03.html">3장 영속성 컨텍스트</option><option value="ch04.html">4장 트랜잭션</option><option value="ch05.html">5장 Spring Data JPA 저장소</option><option value="ch06.html">6장 연관관계</option><option value="ch07.html" selected>7장 지연 로딩과 N+1 문제</option><option value="ch08.html">8장 정리 - 실무 규칙과 게시판 코드 다시 읽기</option><option value="appA.html">부록 A 확인 문제 풀이</option></select>
+<h1 id="7장-지연-로딩과-n1-문제">7장. 지연 로딩과 N+1 문제</h1>
+<h2 id="학습-목표">학습 목표</h2>
+<ul>
+<li>지연 로딩(LAZY)과 즉시 로딩(EAGER)의 차이를 안다.</li>
+<li>지연 로딩이 <strong>프록시</strong>(가짜 객체)로 동작한다는 것을 확인한다.</li>
+<li><code>LazyInitializationException</code> 이 왜, 언제 나는지 설명한다.</li>
+<li><strong>N+1 문제</strong>를 SQL 출력으로 확인하고 fetch join, <code>@EntityGraph</code>, 배치 크기로 고친다.</li>
+</ul>
+<h2 id="7-1-지연-로딩---쓸-때-읽는다">7-1. 지연 로딩 - 쓸 때 읽는다</h2>
+<p>글 목록 화면에 글쓴이 이름이 필요 없다면, 글을 읽을 때마다 회원까지 JOIN 해서 읽는 것은 낭비다. 그래서 <code>@ManyToOne(fetch = FetchType.LAZY)</code> 로 "<strong>글쓴이는 실제로 쓸 때 읽어라</strong>" 고 정해 둔다.</p>
+<figure><a href="../images/fig_j_proxy.png" target="_blank"><img src="../images/fig_j_proxy.png" alt="LAZY 면 글쓴이 자리에 id 만 아는 가짜(프록시)를 넣어 두고, getName() 을 부를 때 SELECT 한다" loading="lazy"></a><figcaption>LAZY 면 글쓴이 자리에 id 만 아는 가짜(프록시)를 넣어 두고, getName() 을 부를 때 SELECT 한다</figcaption></figure>
+<div class="file"><span>📄 jpa-lab/src/test/java/com/example/jpalab/ch7/FetchTest.java</span><a href="https://github.com/sinaboro/spring-boot-basics/blob/main/jpa-lab/src/test/java/com/example/jpalab/ch7/FetchTest.java" target="_blank">GitHub 에서 보기</a></div>
+
+<pre><code class="language-java">package com.example.jpalab.ch7;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.util.List;
+
+import org.hibernate.LazyInitializationException;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import com.example.jpalab.LabTestSupport;
+import com.example.jpalab.post.Post;
+
+/**
+ * JPA 교안 7장 - 지연 로딩, 프록시, N+1 문제와 해결.
+ */
+class FetchTest extends LabTestSupport {
+
+    @BeforeEach
+    void data() {
+        sampleData();
+    }
+
+    @Test
+    void 지연_로딩_글쓴이는_쓸_때_읽는다() {
+        tx.executeWithoutResult(status -&gt; {
+            step(&quot;글 하나 찾기&quot;);
+            Post post = postRepository.findById(1L).orElseThrow();   // posts 만 SELECT
+            step(&quot;post.getAuthor() 의 클래스 = &quot; + post.getAuthor().getClass().getSimpleName());   // 가짜(프록시) 객체
+            step(&quot;post.getAuthor().getName() 호출&quot;);
+            String name = post.getAuthor().getName();                // 이때 members SELECT
+            step(&quot;이름 = &quot; + name);
+        });
+    }
+
+    @Test
+    void 트랜잭션_밖에서_지연_로딩하면_예외() {
+        step(&quot;트랜잭션 없이 글 찾기 (findById 자체의 짧은 트랜잭션은 이미 끝났다)&quot;);
+        Post post = postRepository.findById(1L).orElseThrow();
+        step(&quot;post.getAuthor().getName() 호출&quot;);
+        LazyInitializationException e = assertThrows(LazyInitializationException.class,
+                () -&gt; post.getAuthor().getName());
+        step(&quot;예외: &quot; + e.getClass().getSimpleName() + &quot; - &quot; + e.getMessage());
+    }
+
+    @Test
+    void N_플러스_1_문제() {
+        tx.executeWithoutResult(status -&gt; {
+            step(&quot;글 목록 SELECT (1번)&quot;);
+            List&lt;Post&gt; posts = postRepository.findAll();
+            step(&quot;글마다 글쓴이 이름과 댓글 수를 찍는다&quot;);
+            for (Post p : posts) {
+                // 글쓴이: 처음 보는 회원일 때만 SELECT (같은 회원은 1차 캐시)
+                // 댓글 목록: 글마다 SELECT → 글이 100개면 100번!
+                System.out.println(&quot;  &quot; + p.getTitle() + &quot; / &quot; + p.getAuthor().getName()
+                        + &quot; / 댓글 &quot; + p.getComments().size());
+            }
+        });
+    }
+
+    @Test
+    void 해결1_fetch_join() {
+        tx.executeWithoutResult(status -&gt; {
+            step(&quot;findAllWithAuthor() - join fetch&quot;);
+            List&lt;Post&gt; posts = postRepository.findAllWithAuthor();
+            step(&quot;글쓴이 이름 찍기 - SQL 이 더 나가지 않는다&quot;);
+            posts.forEach(p -&gt; System.out.println(&quot;  &quot; + p.getTitle() + &quot; / &quot; + p.getAuthor().getName()));
+        });
+    }
+
+    @Test
+    void 해결2_EntityGraph() {
+        tx.executeWithoutResult(status -&gt; {
+            step(&quot;findAllWithAuthorGraph() - @EntityGraph(attributePaths = \&quot;author\&quot;)&quot;);
+            List&lt;Post&gt; posts = postRepository.findAllWithAuthorGraph();
+            posts.forEach(p -&gt; System.out.println(&quot;  &quot; + p.getTitle() + &quot; / &quot; + p.getAuthor().getName()));
+        });
+    }
+
+    @Test
+    void 글_하나와_댓글을_한_번에() {
+        tx.executeWithoutResult(status -&gt; {
+            step(&quot;findWithComments(1) - left join fetch p.comments&quot;);
+            Post post = postRepository.findWithComments(1L).orElseThrow();
+            post.getComments().forEach(c -&gt; System.out.println(&quot;  &quot; + c));
+            assertThat(post.getComments()).hasSize(2);
+        });
+    }
+}
+</code></pre>
+<div class="out">실행 결과</div>
+
+<pre><code class="language-text">▶ 글 하나 찾기
+Hibernate: select p1_0.id,p1_0.author_id,p1_0.content,p1_0.created_at,p1_0.title,p1_0.updated_at,p1_0.view_count from jpa_lab.posts p1_0 where p1_0.id=?
+▶ post.getAuthor() 의 클래스 = Member$HibernateProxy
+▶ post.getAuthor().getName() 호출
+Hibernate: select m1_0.id,m1_0.created_at,m1_0.name,m1_0.role,m1_0.updated_at,m1_0.username from jpa_lab.members m1_0 where m1_0.id=?
+▶ 이름 = 홍길동
+</code></pre>
+<ul>
+<li><code>findById(1L)</code> 은 <strong>posts 만</strong> SELECT 했다. members 는 읽지 않았다.</li>
+<li><code>post.getAuthor()</code> 의 클래스가 <code>Member</code> 가 아니라 <strong><code>Member$HibernateProxy</code></strong> 다. Hibernate 가 만든 <strong>프록시(대리 객체)</strong> 로, <code>Member</code> 를 물려받은 가짜다. id(외래 키 값 1)만 알고 나머지는 비어 있다.</li>
+<li><code>getName()</code> 을 부르는 순간 프록시가 <strong>그제서야</strong> members 를 SELECT 해서 진짜 값을 채운다.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th></th>
+<th>LAZY (지연)</th>
+<th>EAGER (즉시)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>언제 읽나</td>
+<td>실제로 쓸 때</td>
+<td>엔티티를 읽을 때 함께</td>
+</tr>
+<tr>
+<td>기본값</td>
+<td><code>@OneToMany</code>, <code>@ManyToMany</code></td>
+<td><code>@ManyToOne</code>, <code>@OneToOne</code></td>
+</tr>
+<tr>
+<td>권장</td>
+<td><strong>모두 LAZY</strong></td>
+<td>쓰지 않는다 - 필요 없을 때도 늘 읽고, 목록에서는 N+1 을 일으킨다</td>
+</tr>
+</tbody>
+</table></div>
+<p>필요할 때 함께 읽는 방법은 7-4 의 fetch join 이다. <strong>"기본은 LAZY, 필요한 곳에서만 fetch join"</strong> 이 JPA 의 기본 규칙이다.</p>
+<h2 id="7-2-lazyinitializationexception">7-2. LazyInitializationException</h2>
+<p>프록시는 값을 채우려면 DB 에 물어봐야 하고, 물어보려면 <strong>영속성 컨텍스트(트랜잭션)가 열려 있어야</strong> 한다.</p>
+<div class="out">실행 결과</div>
+
+<pre><code class="language-text">▶ 트랜잭션 없이 글 찾기 (findById 자체의 짧은 트랜잭션은 이미 끝났다)
+Hibernate: select p1_0.id,p1_0.author_id,p1_0.content,p1_0.created_at,p1_0.title,p1_0.updated_at,p1_0.view_count from jpa_lab.posts p1_0 where p1_0.id=?
+▶ post.getAuthor().getName() 호출
+▶ 예외: LazyInitializationException - Could not initialize proxy [com.example.jpalab.member.Member#1] - no session
+</code></pre>
+<p><code>findById</code> 는 자기만의 짧은 트랜잭션에서 돌고 끝났다. 그 뒤에 <code>getName()</code> 을 부르자 <code>Could not initialize proxy [...Member#1] - no session</code> - 프록시를 채울 <strong>세션(영속성 컨텍스트)이 없다</strong>는 오류다.</p>
+<p><strong>실무에서 자주 만나는 모양</strong>: 서비스가 엔티티를 돌려주고, 컨트롤러나 템플릿에서 <code>${post.author.name}</code> 을 꺼내다가 이 오류가 난다. 서비스의 트랜잭션은 이미 끝났기 때문이다.</p>
+<p><strong>고치는 법</strong></p>
+<ol>
+<li><strong>서비스 안(트랜잭션 안)에서 필요한 값을 다 꺼내 DTO 로 바꿔</strong> 돌려준다. 본 과정 6장의 <code>PostResponse.from(post)</code> 가 서비스 안에서 <code>post.getAuthor().getName()</code> 을 불러 두는 까닭이다. ← 가장 좋은 방법</li>
+<li>처음부터 fetch join 으로 함께 읽는다 (7-4).</li>
+</ol>
+<blockquote class="note">
+<p><strong>open-in-view</strong> Spring Boot 는 기본으로 <strong>화면을 다 그릴 때까지</strong> 영속성 컨텍스트를 열어 두는 설정(<code>spring.jpa.open-in-view: true</code>)을 켜 둔다. 그러면 템플릿에서도 지연 로딩이 되어 이 오류가 안 난다. 편하지만, DB 연결을 화면을 그리는 내내 붙잡고 있고 어디서 SQL 이 나가는지 알기 어렵다. 본 과정 게시판은 <code>open-in-view: false</code> 로 끄고 DTO 로 넘긴다 (본 과정 5장 <code>application.yml</code>).</p>
+</blockquote>
+<h2 id="7-3-n1-문제">7-3. N+1 문제</h2>
+<p>글 목록을 읽고, 글마다 글쓴이 이름과 댓글 수를 찍어 보자. 흔한 목록 화면이다.</p>
+<div class="out">실행 결과</div>
+
+<pre><code class="language-text">▶ 글 목록 SELECT (1번)
+Hibernate: select p1_0.id,p1_0.author_id,p1_0.content,p1_0.created_at,p1_0.title,p1_0.updated_at,p1_0.view_count from jpa_lab.posts p1_0
+▶ 글마다 글쓴이 이름과 댓글 수를 찍는다
+Hibernate: select m1_0.id,m1_0.created_at,m1_0.name,m1_0.role,m1_0.updated_at,m1_0.username from jpa_lab.members m1_0 where m1_0.id=?
+Hibernate: select c1_0.post_id,c1_0.id,c1_0.content,c1_0.writer from jpa_lab.comments c1_0 where c1_0.post_id=? order by c1_0.id
+  Spring Boot 시작하기 / 홍길동 / 댓글 2
+Hibernate: select c1_0.post_id,c1_0.id,c1_0.content,c1_0.writer from jpa_lab.comments c1_0 where c1_0.post_id=? order by c1_0.id
+  JPA 엔티티 만들기 / 홍길동 / 댓글 1
+Hibernate: select m1_0.id,m1_0.created_at,m1_0.name,m1_0.role,m1_0.updated_at,m1_0.username from jpa_lab.members m1_0 where m1_0.id=?
+Hibernate: select c1_0.post_id,c1_0.id,c1_0.content,c1_0.writer from jpa_lab.comments c1_0 where c1_0.post_id=? order by c1_0.id
+  Thymeleaf 반복문 / 김철수 / 댓글 0
+Hibernate: select c1_0.post_id,c1_0.id,c1_0.content,c1_0.writer from jpa_lab.comments c1_0 where c1_0.post_id=? order by c1_0.id
+  JPA 연관관계 / 김철수 / 댓글 1
+Hibernate: select m1_0.id,m1_0.created_at,m1_0.name,m1_0.role,m1_0.updated_at,m1_0.username from jpa_lab.members m1_0 where m1_0.id=?
+Hibernate: select c1_0.post_id,c1_0.id,c1_0.content,c1_0.writer from jpa_lab.comments c1_0 where c1_0.post_id=? order by c1_0.id
+  트랜잭션 이야기 / 관리자 / 댓글 0
+Hibernate: select c1_0.post_id,c1_0.id,c1_0.content,c1_0.writer from jpa_lab.comments c1_0 where c1_0.post_id=? order by c1_0.id
+  N+1 문제 잡기 / 홍길동 / 댓글 0
+</code></pre>
+<p>SQL 을 세어 보자.</p>
+<ul>
+<li>글 목록 1번 (<code>select ... from posts</code>)</li>
+<li>글쓴이: 처음 보는 회원마다 1번 → 홍길동, 김철수, 관리자 <strong>3번</strong> (같은 회원은 1차 캐시)</li>
+<li>댓글 목록: <strong>글마다 1번 → 6번</strong></li>
+</ul>
+<p>모두 <strong>10번</strong>이다. 목록 쿼리 <strong>1번</strong> 뒤에 결과 <strong>N개</strong>마다 쿼리가 하나씩 더 나가서 <strong>N+1 문제</strong>라 부른다. 글이 6개라 10번이지, 한 쪽에 100개씩 보여 주면 200번이 넘는다. 화면이 느려지는 가장 흔한 까닭이다.</p>
+<figure><a href="../images/fig_j_nplus1.png" target="_blank"><img src="../images/fig_j_nplus1.png" alt="N+1 - 글마다 쿼리가 하나씩. fetch join 과 배치 크기로 줄인다" loading="lazy"></a><figcaption>N+1 - 글마다 쿼리가 하나씩. fetch join 과 배치 크기로 줄인다</figcaption></figure>
+<blockquote class="note">
+<p><strong>EAGER 로 바꾸면 되지 않나?</strong> 안 된다. EAGER 여도 <code>findAll()</code> 은 먼저 posts 만 읽고, 그다음 글마다 회원을 읽으러 간다. N+1 이 그대로 나고, 필요 없는 화면에서도 늘 읽는다.</p>
+</blockquote>
+<h2 id="7-4-해결-1---fetch-join">7-4. 해결 1 - fetch join</h2>
+<pre><code class="language-java">@Query(&quot;select p from Post p join fetch p.author order by p.id&quot;)
+List&lt;Post&gt; findAllWithAuthor();
+</code></pre>
+<div class="out">실행 결과</div>
+
+<pre><code class="language-text">▶ findAllWithAuthor() - join fetch
+Hibernate: select p1_0.id,p1_0.author_id,a1_0.id,a1_0.created_at,a1_0.name,a1_0.role,a1_0.updated_at,a1_0.username,p1_0.content,p1_0.created_at,p1_0.title,p1_0.updated_at,p1_0.view_count from jpa_lab.posts p1_0 join jpa_lab.members a1_0 on a1_0.id=p1_0.author_id order by p1_0.id
+▶ 글쓴이 이름 찍기 - SQL 이 더 나가지 않는다
+  Spring Boot 시작하기 / 홍길동
+  JPA 엔티티 만들기 / 홍길동
+  Thymeleaf 반복문 / 김철수
+  JPA 연관관계 / 김철수
+  트랜잭션 이야기 / 관리자
+  N+1 문제 잡기 / 홍길동
+</code></pre>
+<p>SQL <strong>한 번</strong>에 <code>join jpa_lab.members</code> 로 글과 회원을 함께 읽었다. 그 뒤 이름을 찍을 때 SQL 이 더 나가지 않는다. <code>join fetch</code> 는 "JOIN 해서 <strong>그 엔티티까지 채워라</strong>" 는 JPQL 이다. (그냥 <code>join</code> 은 조건에만 쓰고 채우지는 않는다)</p>
+<h2 id="7-5-해결-2---entitygraph">7-5. 해결 2 - @EntityGraph</h2>
+<pre><code class="language-java">@EntityGraph(attributePaths = &quot;author&quot;)
+@Query(&quot;select p from Post p order by p.id&quot;)
+List&lt;Post&gt; findAllWithAuthorGraph();
+</code></pre>
+<div class="out">실행 결과</div>
+
+<pre><code class="language-text">▶ findAllWithAuthorGraph() - @EntityGraph(attributePaths = &quot;author&quot;)
+Hibernate: select p1_0.id,p1_0.author_id,a1_0.id,a1_0.created_at,a1_0.name,a1_0.role,a1_0.updated_at,a1_0.username,p1_0.content,p1_0.created_at,p1_0.title,p1_0.updated_at,p1_0.view_count from jpa_lab.posts p1_0 join jpa_lab.members a1_0 on a1_0.id=p1_0.author_id order by p1_0.id
+  Spring Boot 시작하기 / 홍길동
+  JPA 엔티티 만들기 / 홍길동
+  Thymeleaf 반복문 / 김철수
+  JPA 연관관계 / 김철수
+  트랜잭션 이야기 / 관리자
+  N+1 문제 잡기 / 홍길동
+</code></pre>
+<p>JPQL 에 <code>join fetch</code> 를 쓰지 않고 "author 도 함께" 라고 <strong>어노테이션으로</strong> 말한다. 쿼리 메서드에도 붙일 수 있다 (<code>@EntityGraph(attributePaths = "author") List&lt;Post&gt; findByTitleContaining(String k);</code>). 결과 SQL 은 fetch join 과 같다.</p>
+<h2 id="7-6-컬렉션-fetch-join">7-6. 컬렉션 fetch join</h2>
+<p>글 <strong>하나</strong>와 그 댓글 목록을 함께 읽을 때도 fetch join 을 쓴다.</p>
+<div class="out">실행 결과</div>
+
+<pre><code class="language-text">▶ findWithComments(1) - left join fetch p.comments
+Hibernate: select p1_0.id,p1_0.author_id,c1_0.post_id,c1_0.id,c1_0.content,c1_0.writer,p1_0.content,p1_0.created_at,p1_0.title,p1_0.updated_at,p1_0.view_count from jpa_lab.posts p1_0 left join jpa_lab.comments c1_0 on p1_0.id=c1_0.post_id where p1_0.id=? order by c1_0.id
+  Comment(id=1, content=잘 봤습니다)
+  Comment(id=2, content=저도 따라 해 볼게요)
+</code></pre>
+<blockquote class="note">
+<p><strong>컬렉션(@OneToMany)을 fetch join 할 때 주의</strong> 글 여러 개 + 댓글을 fetch join 하면 JOIN 결과는 댓글 수만큼 행이 늘어난다. 이 상태로 <strong>쪽 나누기(Pageable)를 하면</strong> Hibernate 가 모든 행을 메모리로 읽어 와서 나눈다 (경고 <code>HHH90003004</code> 가 찍힌다). 목록 + 컬렉션에는 다음의 배치 크기를 쓴다.</p>
+</blockquote>
+<h2 id="7-7-해결-3---default_batch_fetch_size">7-7. 해결 3 - default_batch_fetch_size</h2>
+<p>설정 한 줄로 지연 로딩을 <strong>모아서</strong> 한다.</p>
+<div class="file"><span>📄 jpa-lab/src/test/java/com/example/jpalab/ch7/BatchSizeTest.java</span><a href="https://github.com/sinaboro/spring-boot-basics/blob/main/jpa-lab/src/test/java/com/example/jpalab/ch7/BatchSizeTest.java" target="_blank">GitHub 에서 보기</a></div>
+
+<pre><code class="language-java">package com.example.jpalab.ch7;
+
+import java.util.List;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+
+import com.example.jpalab.LabTestSupport;
+import com.example.jpalab.post.Post;
+
+/**
+ * JPA 교안 7장 - 해결 3: default_batch_fetch_size.
+ * 이 테스트만 설정 하나를 더해서 켠다. (application.yml 에 넣으면 프로젝트 전체에 적용된다)
+ */
+@SpringBootTest(properties = &quot;spring.jpa.properties.hibernate.default_batch_fetch_size=100&quot;)
+class BatchSizeTest extends LabTestSupport {
+
+    @BeforeEach
+    void data() {
+        sampleData();
+    }
+
+    @Test
+    void 배치_크기를_정하면_IN_으로_모아서_읽는다() {
+        tx.executeWithoutResult(status -&gt; {
+            step(&quot;글 목록 SELECT&quot;);
+            List&lt;Post&gt; posts = postRepository.findAll();
+            step(&quot;글마다 글쓴이 이름과 댓글 수&quot;);
+            for (Post p : posts) {
+                System.out.println(&quot;  &quot; + p.getTitle() + &quot; / &quot; + p.getAuthor().getName()
+                        + &quot; / 댓글 &quot; + p.getComments().size());
+            }
+        });
+    }
+}
+</code></pre>
+<div class="out">실행 결과</div>
+
+<pre><code class="language-text">▶ 글 목록 SELECT
+Hibernate: select p1_0.id,p1_0.author_id,p1_0.content,p1_0.created_at,p1_0.title,p1_0.updated_at,p1_0.view_count from jpa_lab.posts p1_0
+▶ 글마다 글쓴이 이름과 댓글 수
+Hibernate: select m1_0.id,m1_0.created_at,m1_0.name,m1_0.role,m1_0.updated_at,m1_0.username from jpa_lab.members m1_0 where m1_0.id = any (?)
+Hibernate: select c1_0.post_id,c1_0.id,c1_0.content,c1_0.writer from jpa_lab.comments c1_0 where c1_0.post_id = any (?) order by c1_0.id
+  Spring Boot 시작하기 / 홍길동 / 댓글 2
+  JPA 엔티티 만들기 / 홍길동 / 댓글 1
+  Thymeleaf 반복문 / 김철수 / 댓글 0
+  JPA 연관관계 / 김철수 / 댓글 1
+  트랜잭션 이야기 / 관리자 / 댓글 0
+  N+1 문제 잡기 / 홍길동 / 댓글 0
+</code></pre>
+<p>코드는 7-3 의 N+1 실험과 <strong>똑같은데</strong> SQL 이 3번으로 줄었다.</p>
+<ul>
+<li>첫 글쓴이를 읽을 때, 영속성 컨텍스트에 있는 <strong>아직 안 읽은 회원 프록시를 모두 모아</strong> <code>where id = any (?)</code> (= IN) 한 번에 읽는다.</li>
+<li>댓글도 글 6개 것을 한 번에 읽는다.</li>
+</ul>
+<p>fetch join 은 쿼리를 따로 만들어야 하지만, 배치 크기는 <strong>설정만으로 프로젝트 전체의 N+1 을 크게 줄인다.</strong> 실무에서는 <code>application.yml</code> 에 넣어 둔다.</p>
+<pre><code class="language-yaml">spring:
+  jpa:
+    properties:
+      hibernate:
+        default_batch_fetch_size: 100   # 지연 로딩을 100개씩 모아 IN 으로 읽는다
+</code></pre>
+<h2 id="7-8-실습">7-8. 실습</h2>
+<ol>
+<li><code>FetchTest</code> 의 N+1 실험을 실행 창에서 돌리고, <code>Hibernate:</code> 줄을 직접 세어 보시오.</li>
+<li><code>PostRepository</code> 에 <code>@EntityGraph(attributePaths = "author") List&lt;Post&gt; findByTitleContaining(String keyword);</code> 를 더할 수 있을까? 이미 같은 이름의 메서드가 있다면? (다른 이름으로 만들어 실험해 보자)</li>
+<li><code>application.yml</code> 에 <code>default_batch_fetch_size: 100</code> 을 넣고 <code>FetchTest</code> 의 N+1 실험을 다시 돌리면?</li>
+<li><code>Post.author</code> 의 <code>fetch = FetchType.LAZY</code> 를 지우고(EAGER) 지연 로딩 실험을 돌리면 SQL 이 어떻게 바뀌나?</li>
+</ol>
+<h2 id="정리">정리</h2>
+<ul>
+<li>연관은 <strong>모두 LAZY</strong>. 프록시가 자리를 지키다가 실제로 쓸 때 SELECT 한다.</li>
+<li>트랜잭션 밖에서 프록시를 쓰면 <code>LazyInitializationException</code> → 서비스 안에서 DTO 로 바꿔 돌려준다.</li>
+<li>목록 + 연관 = <strong>N+1</strong>. 해결: <code>join fetch</code>, <code>@EntityGraph</code>, <code>default_batch_fetch_size</code>.</li>
+<li>show-sql 로 <strong>쿼리 수를 세는 습관</strong>이 N+1 을 일찍 잡는다.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li>LAZY 로 읽은 <code>post.getAuthor()</code> 에는 무엇이 들어 있나?</li>
+<li><code>LazyInitializationException ... no session</code> 의 뜻은?</li>
+<li>글 20개 목록에서 글마다 글쓴이 이름을 찍었다. 글쓴이가 모두 다르면 SQL 은 몇 번?</li>
+<li><code>join</code> 과 <code>join fetch</code> 의 차이는?</li>
+<li>컬렉션 fetch join 과 쪽 나누기를 함께 쓰면 무엇이 문제인가? 대신 무엇을 쓰나?</li>
+</ol>
+<nav class="pager"><a href="ch06.html"><small>← 이전</small>6장 연관관계</a><a class="next" href="ch08.html"><small>다음 →</small>8장 정리 - 실무 규칙과 게시판 코드 다시 읽기</a></nav>
+</article></div>
+<footer>JPA 보충 교안 · 강사 김대철 · <a href="https://github.com/sinaboro/spring-boot-basics">GitHub</a></footer>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/powershell.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/dockerfile.min.js"></script>
+<script>
+document.querySelectorAll('pre code').forEach(function(el){
+  if(window.hljs && !/language-(text|plaintext)/.test(el.className)){ try{ hljs.highlightElement(el); }catch(e){} }
+  var b=document.createElement('button'); b.className='copy'; b.textContent='복사';
+  b.onclick=function(){                       // 코드 상자의 글자를 그대로 클립보드에 복사
+    navigator.clipboard.writeText(el.innerText).then(function(){
+      b.textContent='복사됨'; b.classList.add('ok');
+      setTimeout(function(){ b.textContent='복사'; b.classList.remove('ok'); },1500);
+    });
+  };
+  el.parentNode.appendChild(b);
+});
+</script>
+</body></html>

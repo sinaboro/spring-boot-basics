@@ -124,7 +124,11 @@ public class MenuPageController {
 
 ![메뉴 목록 화면 - th:each 가 메뉴 수만큼 줄을 만들었다](../images/h4_list.png)
 
+![템플릿 + Model 의 값 → Thymeleaf → 완성된 HTML. th: 속성은 값으로 바뀌고 지워진다](../images/fig_t_engine.png)
+
 Thymeleaf 는 **보통의 HTML 에 `th:` 속성을 더한** 모양이다. 서버가 그릴 때 `th:` 속성의 값으로 바꿔치기하고, `th:` 속성은 지운다. 그래서 `<td th:text="${menu.id}">1</td>` 의 `1` 은 미리보기용 글자일 뿐, 실제로는 메뉴 번호로 바뀐다.
+
+![Thymeleaf 표현식 다섯 가지 - 기호마다 값을 가져오는 곳이 다르다](../images/fig_t_expr.png)
 
 | 문법 | 뜻 | 예 |
 |---|---|---|
@@ -146,21 +150,22 @@ Thymeleaf 는 **보통의 HTML 에 `th:` 속성을 더한** 모양이다. 서버
 <!DOCTYPE html>
 <!-- 메뉴 한 개 화면 (4장). 메뉴가 없으면(null) 안내 글을 보여 준다 -->
 <html xmlns:th="http://www.thymeleaf.org">
+<!-- th:replace: 이 태그를 fragments/layout.html 의 head 조각으로 바꾼다. '메뉴 보기' 는 창 제목 -->
 <head th:replace="~{fragments/layout :: head('메뉴 보기')}"></head>
 <body>
-<header th:replace="~{fragments/layout :: header}"></header>
+<header th:replace="~{fragments/layout :: header}"></header>   <!-- 공통 머리 메뉴 -->
 
 <main>
     <!-- th:if / th:unless: 조건이 참일 때 / 거짓일 때만 그린다 -->
     <div th:if="${menu != null}" class="card">
-        <h1 th:text="${menu.name}">아메리카노</h1>
+        <h1 th:text="${menu.name}">아메리카노</h1>   <!-- ${menu.name}: Model 의 menu 에서 name() 을 꺼낸다 -->
         <p>가격: <b th:text="${#numbers.formatInteger(menu.price, 1, 'COMMA')} + '원'">3,000원</b></p>
         <!-- 삼항 연산: 조건 ? 참일 때 : 거짓일 때 -->
         <p th:text="${menu.price >= 4000} ? '조금 비싼 메뉴예요' : '부담 없는 메뉴예요'">설명</p>
     </div>
     <p th:unless="${menu != null}" class="error">그런 메뉴가 없습니다.</p>
 
-    <p><a th:href="@{/menus}">← 목록으로</a></p>
+    <p><a th:href="@{/menus}">← 목록으로</a></p>   <!-- @{/menus}: 앱 안의 주소 /menus 를 만든다 -->
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>
@@ -200,12 +205,14 @@ Thymeleaf 는 **보통의 HTML 에 `th:` 속성을 더한** 모양이다. 서버
 <!DOCTYPE html>
 <!-- 여러 화면이 함께 쓰는 조각(fragment) 모음 (4장). th:fragment 로 이름을 붙이고, 다른 화면에서 th:replace 로 끼워 넣는다 -->
 <html xmlns:th="http://www.thymeleaf.org">
+<!-- head(title): 괄호 안 title 은 쓰는 쪽이 넘겨주는 값. th:replace="~{fragments/layout :: head('메뉴 목록')}" -->
 <head th:fragment="head(title)">
-    <meta charset="UTF-8">
+    <meta charset="UTF-8">   <!-- 한글이 깨지지 않도록 글자판을 UTF-8 로 -->
     <title th:text="${title} + ' - 카페 메뉴'">제목</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">  <!-- @{...}: 앱의 주소를 만들어 준다 (static/css/style.css) -->
 </head>
 <body>
+<!-- 모든 화면 위쪽의 초록 띠. 메뉴를 더하려면 여기 한 곳만 고치면 된다 -->
 <header th:fragment="header">
     <a class="logo" th:href="@{/menus}">☕ 카페 메뉴</a>
     <nav><a th:href="@{/menus}">메뉴 목록</a> <a th:href="@{/api/menus}">JSON 보기</a></nav>
@@ -223,6 +230,10 @@ Thymeleaf 는 **보통의 HTML 에 `th:` 속성을 더한** 모양이다. 서버
 ```
 
 CSS 같은 파일은 `src/main/resources/static` 에 둔다. `static/css/style.css` 는 주소 `/css/style.css` 로 그대로 내려간다.
+
+![th:insert 는 내 태그 안에 조각을 넣고, th:replace 는 내 태그를 조각으로 바꾼다. 보통 th:replace 를 쓴다](../images/fig_t_insert_replace.png)
+
+> **더 깊이 공부하려면 - Thymeleaf 보충 교안** 이 장은 게시판을 만드는 데 꼭 필요한 문법만 다뤘다. 저장소의 **`thymeleaf-lab`** 프로젝트와 **Thymeleaf 교안**(`docs/SpringBoot_Thymeleaf_교안.pdf`, 웹 교안 첫 화면의 "보충 교안")에서 표현식 다섯 가지, `th:each` 상태 변수, `#numbers`·`#temporals`, 폼 `th:object`/`th:field` 와 검증 오류, 레이아웃, 자주 하는 실수를 화면과 함께 하나씩 익힐 수 있다. 7·8장(게시판 폼·검증)을 하기 전에 보충 교안 1~6장을 보면 좋다.
 
 ## 4-7. 실습
 

@@ -66,13 +66,15 @@ package com.example.board.post;
  */
 public class PostForm {
 
-    private String title;
-    private String content;
-    private String author;
+    private String title;     // 입력 칸 name="title" 의 값이 들어온다
+    private String content;   // <textarea name="content">
+    private String author;    // 글쓴이 (10장에서 로그인한 회원으로 바뀐다)
 
+    // 빈 생성자: 글쓰기 화면을 처음 열 때 빈 폼을 만들고, 폼을 보낼 때 Spring 이 이것으로 만든 뒤 setter 로 값을 넣는다
     public PostForm() {
     }
 
+    // 고치기 화면: 이미 쓴 글의 값을 채운 폼을 만들 때 (PostService.getForm)
     public PostForm(String title, String content, String author) {
         this.title = title;
         this.content = content;
@@ -115,15 +117,16 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class PostService {
 
-    private final PostRepository postRepository;
+    private final PostRepository postRepository;   // DB 일은 저장소에 맡긴다
 
-    public PostService(PostRepository postRepository) {
+    public PostService(PostRepository postRepository) {   // 생성자 주입 (2장)
         this.postRepository = postRepository;
     }
 
     // 목록: 검색어가 비어 있으면 "" 로 찾으므로 모든 글이 나온다 (LIKE '%%')
     public Page<PostResponse> list(String keyword, Pageable pageable) {
-        String word = keyword == null ? "" : keyword.trim();
+        String word = keyword == null ? "" : keyword.trim();   // 검색어가 없으면(null) 빈 글자, 앞뒤 빈칸은 지운다
+        // Page<Post> → Page<PostResponse>: map 으로 글마다 DTO 로 바꾼다 (쪽 정보는 그대로)
         return postRepository.findByTitleContaining(word, pageable).map(PostResponse::from);
     }
 
@@ -141,23 +144,29 @@ public class PostService {
         return new PostForm(post.getTitle(), post.getContent(), post.getAuthor());
     }
 
+    // 글쓰기: 폼(DTO) → 엔티티로 바꿔 저장하고, 새 글 번호를 돌려준다 (컨트롤러가 그 번호로 redirect)
     @Transactional
     public Long create(PostForm form) {
-        Post saved = postRepository.save(new Post(form.getTitle(), form.getContent(), form.getAuthor()));
-        return saved.getId();
+        Post saved = postRepository.save(new Post(form.getTitle(), form.getContent(), form.getAuthor()));   // INSERT
+        return saved.getId();   // DB 가 매긴 번호
     }
+
+    // 고치기: 찾아서 값만 바꾼다. save() 가 없다
 
     @Transactional
     public void update(Long id, PostForm form) {
         findPost(id).update(form.getTitle(), form.getContent());   // 역시 변경 감지로 UPDATE
     }
 
+    // 지우기
     @Transactional
     public void delete(Long id) {
         postRepository.delete(findPost(id));   // 없는 번호면 findPost 에서 예외
     }
 
+    // 번호로 글을 찾는다. 없으면 PostNotFoundException (여러 메서드가 함께 쓰므로 따로 뺐다)
     private Post findPost(Long id) {
+        // findById 는 Optional<Post>. orElseThrow: 비어 있으면 괄호 안에서 만든 예외를 던진다
         return postRepository.findById(id).orElseThrow(() -> new PostNotFoundException(id));
     }
 }
@@ -182,6 +191,10 @@ public void update(Long id, PostForm form) {
 ```
 
 트랜잭션 안에서 읽어 온 엔티티는 JPA 가 지켜보고 있다가, **트랜잭션이 끝날 때 바뀐 값이 있으면 알아서 `UPDATE` 를 실행**한다. 이것을 **변경 감지(dirty checking)** 라 한다. 글을 읽을 때 로그를 보면 조회수를 올리는 `UPDATE` 가 실행되는 것을 볼 수 있다.
+
+![JPA 는 트랜잭션마다 영속성 컨텍스트를 두고, 처음 읽은 값(스냅샷)과 지금 값을 비교해 다르면 UPDATE 를 만든다](../images/fig_j_pc.png)
+
+> 변경 감지가 어떻게 동작하는지, 트랜잭션이 없으면 어떻게 되는지는 **JPA 보충 교안 3·4장**에서 SQL 출력으로 하나씩 확인한다.
 
 <!-- run: board/dirty-check -->
 
@@ -215,6 +228,8 @@ Hibernate:
 `select` 로 글을 읽고, 트랜잭션이 끝날 때 `update` 가 저절로 실행됐다. (Hibernate 는 기본으로 바뀌지 않은 열까지 모두 `set` 에 넣는다)
 
 > **고친 시각(updatedAt) 은 어디서 바꿀까?** JPA 에는 UPDATE 직전에 불리는 `@PreUpdate` 가 있지만, 쓰면 **조회수만 올라가도** UPDATE 가 일어나 "고친 글" 이 되어 버린다. 그래서 `Post` 는 고친 시각을 `update(title, content)` 메서드 안에서만 바꾼다. 무엇이 "고친 것" 인지는 업무 규칙이므로 코드에 드러나게 쓰는 편이 낫다.
+
+![@Transactional 이 있으면 예외 때 모두 되돌리고, 없으면 앞에서 저장한 것이 남는다](../images/fig_j_tx.png)
 
 ## 6-4. 없는 글 - 예외 던지기
 

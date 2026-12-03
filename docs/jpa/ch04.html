@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4장. 트랜잭션 - JPA 보충 교안</title>
+<meta name="description" content="Java 기초 문법을 배운 학생이  Spring Boot 로 웹 서비스를 처음 만들어 보는 40시간(5일) 과정 의 교안과 실습 코드입니다. 작은 예제로 스프링의 원리(빈·의존성 주입·MVC)를 익힌 뒤,  회원 가입·로그인이 되는 게시판 을 완성합니다. 코드 편집·실행은  IntelliJ IDEA , 데이터베이스는 Docker 로 띄운  PostgreSQL  을 씁니다.">
+<meta property="og:title" content="4장. 트랜잭션 - JPA 보충 교안"><meta property="og:description" content="Java 기초 문법을 배운 학생이  Spring Boot 로 웹 서비스를 처음 만들어 보는 40시간(5일) 과정 의 교안과 실습 코드입니다. 작은 예제로 스프링의 원리(빈·의존성 주입·MVC)를 익힌 뒤,  회원 가입·로그인이 되는 게시판 을 완성합니다. 코드 편집·실행은  IntelliJ IDEA , 데이터베이스는 Docker 로 띄운  PostgreSQL  을 씁니다.">
+<meta property="og:image" content="https://sinaboro.github.io/spring-boot-basics/images/b10_detail_owner.png"><meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Crect%20width%3D%2724%27%20height%3D%2724%27%20rx%3D%275%27%20fill%3D%27%236db33f%27/%3E%3Ctext%20x%3D%2712%27%20y%3D%2717%27%20font-size%3D%2712%27%20text-anchor%3D%27middle%27%20fill%3D%27white%27%20font-family%3D%27monospace%27%20font-weight%3D%27bold%27%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
+<script>
+if(/KAKAOTALK/i.test(navigator.userAgent)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);}
+</script>
+<style>
+:root{--ink:#1f2328;--sub:#59636e;--line:#e3e6ea;--bg:#f7f8fa;--card:#fff;--navy:#1f2a37;--acc:#6db33f;--acc2:#3d7d1e;
+--note:#fff7e8;--noteline:#e8890c;--code:#f3f5f7;--out:#fbfbf3;--link:#0969da}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e6edf3;--sub:#9da7b3;--line:#30363d;--bg:#0f141a;
+--card:#161b22;--navy:#0b1017;--note:#2a2312;--noteline:#c77a12;--code:#1b222b;--out:#1d1f16;--link:#58a6ff;--acc2:#6db33f}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+a{color:var(--link)}img{max-width:100%;height:auto}
+header.top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:5}
+header.top .in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;gap:10px;align-items:center}
+header.top a{color:#fff;text-decoration:none}.logo{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.logo b{color:var(--acc)}
+header.top .sp{flex:1}header.top .btn{font-size:14px;border:1px solid #ffffff55;border-radius:8px;padding:4px 10px;white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.doc{display:grid;grid-template-columns:250px minmax(0,1fr);gap:32px;padding:24px 16px 60px;max-width:1180px;margin:0 auto}
+.side{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px}
+.side a{display:block;padding:5px 10px;border-radius:6px;color:var(--ink);text-decoration:none;line-height:1.45}
+.side a.on{background:var(--acc);color:#fff;font-weight:700}.side a:hover:not(.on){background:var(--line)}
+.side .pdf{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+article{min-width:0}
+article h1{font-size:28px;line-height:1.35;margin:0 0 20px;padding-bottom:12px;border-bottom:4px solid var(--acc)}
+article h2{font-size:22px;margin:40px 0 12px;padding-left:10px;border-left:5px solid var(--acc2)}
+article h3{font-size:18px;margin:28px 0 8px}
+figure{margin:18px 0;text-align:center}.heroimg img{max-width:760px;width:100%}figure img{border:1px solid var(--line);border-radius:8px;background:#fff}
+figcaption{font-size:13px;color:var(--sub);margin-top:6px}
+.tbl{overflow-x:auto;margin:14px 0}table{border-collapse:collapse;width:100%;font-size:15px}
+th{background:var(--navy);color:#fff;text-align:left}th,td{padding:7px 10px;border:1px solid var(--line);vertical-align:top}
+blockquote.note{margin:16px 0;padding:10px 16px;background:var(--note);border-left:5px solid var(--noteline);border-radius:6px}
+blockquote.note p{margin:6px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-family:Consolas,"D2Coding",monospace;font-size:.92em}
+p.where{margin:18px 0 -8px;font-size:14px;color:var(--sub)}p.where b{color:#1d5fa8;margin-right:6px}
+.file,.out{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:18px 0 -6px;padding:6px 12px;
+background:var(--navy);color:#dfe6ee;border-radius:8px 8px 0 0;font:13px Consolas,"Malgun Gothic",monospace}
+.out{background:#6b6b4e;color:#fff;width:max-content}
+.file a{color:var(--acc);font-family:inherit;white-space:nowrap}.file span{overflow-wrap:anywhere}
+.file+pre,.out+pre{border-top-left-radius:0;margin-top:6px}.file+pre{border-top-right-radius:0}
+.out+pre{background:var(--out)}
+pre{position:relative;background:var(--code);padding:34px 14px 12px;border-radius:8px;overflow-x:auto;border:1px solid var(--line)}
+pre{line-height:1.55}pre code{display:block;background:none;padding:0;font-size:14px;line-height:1.55}
+pre code.hljs{padding:0!important;background:none!important}
+.copy{position:absolute;top:6px;right:6px;font-size:12px;padding:3px 9px;border-radius:6px;border:1px solid var(--line);
+background:var(--card);color:var(--ink);cursor:pointer;opacity:.85}.copy:hover{opacity:1}.copy.ok{background:#2da44e;color:#fff;border-color:#2da44e}
+.pager{display:flex;gap:12px;justify-content:space-between;margin-top:48px;padding-top:20px;border-top:1px solid var(--line)}
+.pager a{flex:1;padding:12px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);background:var(--card)}
+.pager a small{display:block;color:var(--sub)}.pager .next{text-align:right}
+select.jump{display:none;width:100%;font-size:16px;padding:8px;margin-bottom:12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+@media (max-width:860px){.doc{display:block;padding-top:16px}.side{display:none}select.jump{display:block}article h1{font-size:23px}
+header.top .hide-s{display:none}}
+.hero{background:var(--navy);color:#fff;padding:44px 0 36px}
+.hero h1{font-size:38px;margin:0 0 10px;line-height:1.25}.hero h1 b{color:var(--acc)}
+.hero p{margin:6px 0;color:#c9d4e0;max-width:780px}.hero p strong{color:#fff}.hero .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.cta a{padding:11px 18px;border-radius:10px;text-decoration:none;font-weight:700}
+.cta .main{background:var(--acc);color:#fff}.cta .sub{border:1px solid #ffffff66;color:#fff}
+section{padding:36px 0 8px}section h2{font-size:24px;margin:0 0 6px}section .lead{color:var(--sub);margin:0 0 18px}
+.toc{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
+.toc a{display:flex;gap:12px;align-items:center;padding:8px;border-radius:10px;text-decoration:none;color:var(--ink);
+background:var(--card);border:1px solid var(--line)}
+.toc a:hover{border-color:var(--acc)}
+.toc img{width:96px;height:58px;object-fit:cover;object-position:left top;border:1px solid var(--line);border-radius:6px;background:#fff;flex:none}
+.toc .noimg{width:96px;height:58px;border-radius:6px;background:var(--code);flex:none}
+.dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.dl a{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;text-decoration:none;color:var(--ink)}
+.dl a:hover{border-color:var(--acc)}.dl b{font-family:Consolas,monospace}.dl small{display:block;color:var(--sub)}
+footer{padding:40px 0 50px;color:var(--sub);font-size:14px;text-align:center}
+@media (max-width:600px){.hero h1{font-size:28px}.toc{grid-template-columns:1fr}}
+</style></head><body>
+<header class="top"><div class="in">
+<a class="logo" href="../index.html"><b>Spring Boot</b> 기초</a><span class="sp"></span>
+<a class="btn hide-s" href="../guide/ch00.html">처음부터</a>
+<a class="btn" href="../index.html#chapters">목차</a>
+<a class="btn" href="../SpringBoot_%EA%B8%B0%EC%B4%88_%ED%95%99%EC%8A%B5%EA%B5%90%EC%95%88.pdf" target="_blank">PDF</a>
+<a class="btn" href="https://github.com/sinaboro/spring-boot-basics" target="_blank">GitHub</a>
+</div></header>
+<div class="doc">
+<nav class="side"><a href="ch00.html">0장 이 교안을 쓰는 법</a><a href="ch01.html">1장 JPA 한눈에 보기</a><a href="ch02.html">2장 엔티티 매핑</a><a href="ch03.html">3장 영속성 컨텍스트</a><a href="ch04.html" class=on>4장 트랜잭션</a><a href="ch05.html">5장 Spring Data JPA 저장소</a><a href="ch06.html">6장 연관관계</a><a href="ch07.html">7장 지연 로딩과 N+1 문제</a><a href="ch08.html">8장 정리 - 실무 규칙과 게시판 코드 다시 읽기</a><a href="appA.html">부록 A 확인 문제 풀이</a><div class="pdf"><a href="../SpringBoot_JPA_%EA%B5%90%EC%95%88.pdf" target="_blank">📕 PDF 교안 (인쇄용)</a></div><div class="pdf"><a href="../index.html#extra">← 본 과정·보충 교안 목록</a></div></nav>
+<article>
+<select class="jump" onchange="location.href=this.value" aria-label="장 이동"><option value="ch00.html">0장 이 교안을 쓰는 법</option><option value="ch01.html">1장 JPA 한눈에 보기</option><option value="ch02.html">2장 엔티티 매핑</option><option value="ch03.html">3장 영속성 컨텍스트</option><option value="ch04.html" selected>4장 트랜잭션</option><option value="ch05.html">5장 Spring Data JPA 저장소</option><option value="ch06.html">6장 연관관계</option><option value="ch07.html">7장 지연 로딩과 N+1 문제</option><option value="ch08.html">8장 정리 - 실무 규칙과 게시판 코드 다시 읽기</option><option value="appA.html">부록 A 확인 문제 풀이</option></select>
+<h1 id="4장-트랜잭션">4장. 트랜잭션</h1>
+<h2 id="학습-목표">학습 목표</h2>
+<ul>
+<li>트랜잭션이 무엇이고 왜 필요한지 예로 설명한다.</li>
+<li><code>@Transactional</code> 이 있을 때와 없을 때의 차이를 실험으로 확인한다.</li>
+<li><code>readOnly = true</code> 가 무엇을 하는지 안다.</li>
+<li>트랜잭션을 <strong>서비스 계층</strong>에 두는 까닭과 주의할 점을 안다.</li>
+</ul>
+<h2 id="4-1-트랜잭션---모두-되거나-모두-안-되거나">4-1. 트랜잭션 - 모두 되거나, 모두 안 되거나</h2>
+<p>계좌 이체를 생각해 보자. "A 의 돈을 빼기" 와 "B 에게 돈 넣기" 두 가지를 해야 한다. 첫 번째만 되고 두 번째에서 오류가 나면 돈이 사라진다. 이런 일을 막으려고 <strong>여러 작업을 하나로 묶어, 모두 성공하면 확정(commit)하고 하나라도 실패하면 모두 되돌린다(rollback).</strong> 이 묶음이 <strong>트랜잭션</strong>이다.</p>
+<figure><a href="../images/fig_j_tx.png" target="_blank"><img src="../images/fig_j_tx.png" alt="@Transactional 이 있으면 예외 때 둘 다 되돌리고, 없으면 앞의 저장이 남는다" loading="lazy"></a><figcaption>@Transactional 이 있으면 예외 때 둘 다 되돌리고, 없으면 앞의 저장이 남는다</figcaption></figure>
+<h2 id="4-2-실험할-서비스-두-개">4-2. 실험할 서비스 두 개</h2>
+<div class="file"><span>📄 jpa-lab/src/main/java/com/example/jpalab/post/PostService.java</span><a href="https://github.com/sinaboro/spring-boot-basics/blob/main/jpa-lab/src/main/java/com/example/jpalab/post/PostService.java" target="_blank">GitHub 에서 보기</a></div>
+
+<pre><code class="language-java">package com.example.jpalab.post;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.example.jpalab.member.Member;
+import com.example.jpalab.member.MemberRepository;
+
+/**
+ * 글 서비스 (JPA 교안 4장 - 트랜잭션).
+ *
+ * @Transactional(readOnly = true) 를 클래스에 붙여 &quot;기본은 읽기 전용&quot; 으로 두고,
+ * 데이터를 바꾸는 메서드에만 @Transactional 을 다시 붙인다. (메서드에 붙인 것이 이긴다)
+ */
+@Service
+@Transactional(readOnly = true)
+public class PostService {
+
+    private final PostRepository postRepository;
+    private final MemberRepository memberRepository;
+
+    public PostService(PostRepository postRepository, MemberRepository memberRepository) {
+        this.postRepository = postRepository;
+        this.memberRepository = memberRepository;
+    }
+
+    /** 글쓰기: 회원을 찾고 → 글을 만들어 저장. 하나라도 실패하면 모두 없던 일로 */
+    @Transactional
+    public Long write(String username, String title, String content) {
+        Member author = memberRepository.findByUsername(username)
+                .orElseThrow(() -&gt; new IllegalArgumentException(&quot;없는 회원: &quot; + username));
+        return postRepository.save(new Post(title, content, author)).getId();
+    }
+
+    /**
+     * 글 두 개를 쓰다가 마지막에 예외가 난다.
+     * 트랜잭션 안이므로 앞에서 저장한 두 글도 모두 되돌려진다(rollback).
+     */
+    @Transactional
+    public void writeTwoThenFail(String username) {
+        write(username, &quot;첫 번째 글&quot;, &quot;저장될까?&quot;);
+        write(username, &quot;두 번째 글&quot;, &quot;저장될까?&quot;);
+        throw new IllegalStateException(&quot;두 글을 쓴 뒤 문제가 생겼다!&quot;);   // RuntimeException → rollback
+    }
+
+    /** 글 고치기: save() 를 부르지 않는다. 트랜잭션이 끝날 때 바뀐 것을 찾아 UPDATE (변경 감지) */
+    @Transactional
+    public void edit(Long id, String title, String content) {
+        Post post = postRepository.findById(id).orElseThrow();
+        post.update(title, content);
+    }
+
+    /** 읽기 전용 트랜잭션 안에서 값을 바꾸면? → flush 를 하지 않으므로 UPDATE 가 나가지 않는다 */
+    public void editInReadOnly(Long id, String title) {
+        Post post = postRepository.findById(id).orElseThrow();
+        post.update(title, post.getContent());
+    }
+}
+</code></pre>
+<p>비교용으로 <code>@Transactional</code> 을 <strong>빼 버린</strong> 서비스도 만들었다. 하는 일은 같다.</p>
+<div class="file"><span>📄 jpa-lab/src/main/java/com/example/jpalab/post/NoTxPostService.java</span><a href="https://github.com/sinaboro/spring-boot-basics/blob/main/jpa-lab/src/main/java/com/example/jpalab/post/NoTxPostService.java" target="_blank">GitHub 에서 보기</a></div>
+
+<pre><code class="language-java">package com.example.jpalab.post;
+
+import org.springframework.stereotype.Service;
+
+import com.example.jpalab.member.Member;
+import com.example.jpalab.member.MemberRepository;
+
+/**
+ * 비교용: @Transactional 이 없는 서비스 (JPA 교안 4장).
+ * save() 하나하나가 저마다 짧은 트랜잭션으로 바로 저장(commit)된다.
+ * 그래서 중간에 예외가 나도 앞에서 저장한 글은 남는다 → &quot;반쪽짜리&quot; 데이터.
+ */
+@Service
+public class NoTxPostService {
+
+    private final PostRepository postRepository;
+    private final MemberRepository memberRepository;
+
+    public NoTxPostService(PostRepository postRepository, MemberRepository memberRepository) {
+        this.postRepository = postRepository;
+        this.memberRepository = memberRepository;
+    }
+
+    public void writeTwoThenFail(String username) {
+        Member author = memberRepository.findByUsername(username).orElseThrow();
+        postRepository.save(new Post(&quot;첫 번째 글&quot;, &quot;저장될까?&quot;, author));   // 여기서 바로 commit
+        postRepository.save(new Post(&quot;두 번째 글&quot;, &quot;저장될까?&quot;, author));   // 여기서도 바로 commit
+        throw new IllegalStateException(&quot;두 글을 쓴 뒤 문제가 생겼다!&quot;);
+    }
+}
+</code></pre>
+<p>실험 코드:</p>
+<div class="file"><span>📄 jpa-lab/src/test/java/com/example/jpalab/ch4/TransactionTest.java</span><a href="https://github.com/sinaboro/spring-boot-basics/blob/main/jpa-lab/src/test/java/com/example/jpalab/ch4/TransactionTest.java" target="_blank">GitHub 에서 보기</a></div>
+
+<pre><code class="language-java">package com.example.jpalab.ch4;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import com.example.jpalab.LabTestSupport;
+import com.example.jpalab.member.Member;
+import com.example.jpalab.member.Role;
+import com.example.jpalab.post.NoTxPostService;
+import com.example.jpalab.post.PostService;
+
+/**
+ * JPA 교안 4장 - 트랜잭션.
+ * PostService(@Transactional 있음) 와 NoTxPostService(없음) 를 같은 상황에서 비교한다.
+ */
+class TransactionTest extends LabTestSupport {
+
+    @Autowired
+    PostService postService;
+
+    @Autowired
+    NoTxPostService noTxPostService;
+
+    @Test
+    void 트랜잭션_안에서_예외가_나면_모두_되돌린다() {
+        memberRepository.save(new Member(&quot;hong&quot;, &quot;홍길동&quot;, Role.USER));
+
+        step(&quot;PostService.writeTwoThenFail() - 글 두 개를 쓰고 예외&quot;);
+        IllegalStateException e = assertThrows(IllegalStateException.class,
+                () -&gt; postService.writeTwoThenFail(&quot;hong&quot;));
+        step(&quot;예외: &quot; + e.getMessage());
+
+        long count = postRepository.count();
+        step(&quot;남은 글 수 = &quot; + count + &quot;  (INSERT 는 나갔지만 rollback 으로 지워졌다)&quot;);
+        assertThat(count).isZero();
+    }
+
+    @Test
+    void 트랜잭션이_없으면_반쪽만_남는다() {
+        memberRepository.save(new Member(&quot;hong&quot;, &quot;홍길동&quot;, Role.USER));
+
+        step(&quot;NoTxPostService.writeTwoThenFail() - 같은 일, @Transactional 없음&quot;);
+        assertThrows(IllegalStateException.class, () -&gt; noTxPostService.writeTwoThenFail(&quot;hong&quot;));
+
+        long count = postRepository.count();
+        step(&quot;남은 글 수 = &quot; + count + &quot;  (save 마다 바로 commit 되어 되돌릴 수 없다)&quot;);
+        assertThat(count).isEqualTo(2);
+    }
+
+    @Test
+    void 서비스에서_고치기_변경_감지() {
+        memberRepository.save(new Member(&quot;hong&quot;, &quot;홍길동&quot;, Role.USER));
+        Long id = postService.write(&quot;hong&quot;, &quot;처음 제목&quot;, &quot;처음 내용&quot;);
+
+        step(&quot;PostService.edit() 호출 - 안에서 save() 를 부르지 않는다&quot;);
+        postService.edit(id, &quot;고친 제목&quot;, &quot;고친 내용&quot;);
+        step(&quot;edit() 이 끝났다 (트랜잭션 commit)&quot;);
+
+        assertThat(postRepository.findById(id).orElseThrow().getTitle()).isEqualTo(&quot;고친 제목&quot;);
+    }
+
+    @Test
+    void 읽기_전용_트랜잭션에서는_바꿔도_UPDATE_가_없다() {
+        memberRepository.save(new Member(&quot;hong&quot;, &quot;홍길동&quot;, Role.USER));
+        Long id = postService.write(&quot;hong&quot;, &quot;처음 제목&quot;, &quot;처음 내용&quot;);
+
+        step(&quot;PostService.editInReadOnly() 호출 - readOnly = true 인 메서드&quot;);
+        postService.editInReadOnly(id, &quot;고친 제목&quot;);
+        step(&quot;끝났다. UPDATE 가 없다&quot;);
+
+        String title = postRepository.findById(id).orElseThrow().getTitle();
+        step(&quot;DB 의 제목 = &quot; + title);
+        assertThat(title).isEqualTo(&quot;처음 제목&quot;);
+    }
+}
+</code></pre>
+<h2 id="4-3-예외가-나면-모두-되돌린다">4-3. 예외가 나면 모두 되돌린다</h2>
+<div class="out">실행 결과</div>
+
+<pre><code class="language-text">Hibernate: insert into jpa_lab.members (created_at,name,role,updated_at,username) values (?,?,?,?,?)
+▶ PostService.writeTwoThenFail() - 글 두 개를 쓰고 예외
+Hibernate: select m1_0.id,m1_0.created_at,m1_0.name,m1_0.role,m1_0.updated_at,m1_0.username from jpa_lab.members m1_0 where m1_0.username=?
+Hibernate: insert into jpa_lab.posts (author_id,content,created_at,title,updated_at,view_count) values (?,?,?,?,?,?)
+Hibernate: select m1_0.id,m1_0.created_at,m1_0.name,m1_0.role,m1_0.updated_at,m1_0.username from jpa_lab.members m1_0 where m1_0.username=?
+Hibernate: insert into jpa_lab.posts (author_id,content,created_at,title,updated_at,view_count) values (?,?,?,?,?,?)
+▶ 예외: 두 글을 쓴 뒤 문제가 생겼다!
+Hibernate: select count(*) from jpa_lab.posts p1_0
+▶ 남은 글 수 = 0  (INSERT 는 나갔지만 rollback 으로 지워졌다)
+</code></pre>
+<p>INSERT 가 두 번 <strong>DB 로 나갔다</strong>(IDENTITY 라 바로 INSERT). 그런데 예외가 난 뒤 세어 보니 0 개다. 메서드가 <code>RuntimeException</code> 으로 끝나자 Spring 이 <strong>rollback</strong> 해서 두 INSERT 를 모두 없던 일로 만들었다.</p>
+<h2 id="4-4-트랜잭션이-없으면-반쪽만-남는다">4-4. 트랜잭션이 없으면 반쪽만 남는다</h2>
+<div class="out">실행 결과</div>
+
+<pre><code class="language-text">Hibernate: insert into jpa_lab.members (created_at,name,role,updated_at,username) values (?,?,?,?,?)
+▶ NoTxPostService.writeTwoThenFail() - 같은 일, @Transactional 없음
+Hibernate: select m1_0.id,m1_0.created_at,m1_0.name,m1_0.role,m1_0.updated_at,m1_0.username from jpa_lab.members m1_0 where m1_0.username=?
+Hibernate: insert into jpa_lab.posts (author_id,content,created_at,title,updated_at,view_count) values (?,?,?,?,?,?)
+Hibernate: insert into jpa_lab.posts (author_id,content,created_at,title,updated_at,view_count) values (?,?,?,?,?,?)
+Hibernate: select count(*) from jpa_lab.posts p1_0
+▶ 남은 글 수 = 2  (save 마다 바로 commit 되어 되돌릴 수 없다)
+</code></pre>
+<p>같은 일을 했는데 2 개가 남았다. <code>@Transactional</code> 이 없으면 <code>postRepository.save()</code> <strong>하나하나가</strong> 저마다 짧은 트랜잭션(Spring Data JPA 저장소 메서드에 기본으로 붙어 있다)으로 실행되고 바로 commit 된다. 뒤에서 예외가 나도 이미 확정된 것은 되돌릴 수 없다. "글 두 개를 다 쓰거나, 하나도 안 쓰거나" 를 지키려면 <strong>둘을 한 트랜잭션으로 묶어야</strong> 한다.</p>
+<h2 id="4-5-서비스에서-고치기---변경-감지">4-5. 서비스에서 고치기 - 변경 감지</h2>
+<div class="out">실행 결과</div>
+
+<pre><code class="language-text">Hibernate: insert into jpa_lab.members (created_at,name,role,updated_at,username) values (?,?,?,?,?)
+Hibernate: select m1_0.id,m1_0.created_at,m1_0.name,m1_0.role,m1_0.updated_at,m1_0.username from jpa_lab.members m1_0 where m1_0.username=?
+Hibernate: insert into jpa_lab.posts (author_id,content,created_at,title,updated_at,view_count) values (?,?,?,?,?,?)
+▶ PostService.edit() 호출 - 안에서 save() 를 부르지 않는다
+Hibernate: select p1_0.id,p1_0.author_id,p1_0.content,p1_0.created_at,p1_0.title,p1_0.updated_at,p1_0.view_count from jpa_lab.posts p1_0 where p1_0.id=?
+Hibernate: update jpa_lab.posts set author_id=?,content=?,title=?,updated_at=?,view_count=? where id=?
+▶ edit() 이 끝났다 (트랜잭션 commit)
+Hibernate: select p1_0.id,p1_0.author_id,p1_0.content,p1_0.created_at,p1_0.title,p1_0.updated_at,p1_0.view_count from jpa_lab.posts p1_0 where p1_0.id=?
+</code></pre>
+<p><code>edit()</code> 안에는 <code>save()</code> 가 없는데 메서드가 끝날 때 UPDATE 가 나갔다. 3장의 변경 감지가 <strong>서비스 메서드의 트랜잭션</strong> 단위로 일어난 것이다. 본 과정 6장 게시판의 <code>PostService.update()</code> 와 같은 모양이다.</p>
+<h2 id="4-6-readonly-true">4-6. readOnly = true</h2>
+<div class="out">실행 결과</div>
+
+<pre><code class="language-text">Hibernate: insert into jpa_lab.members (created_at,name,role,updated_at,username) values (?,?,?,?,?)
+Hibernate: select m1_0.id,m1_0.created_at,m1_0.name,m1_0.role,m1_0.updated_at,m1_0.username from jpa_lab.members m1_0 where m1_0.username=?
+Hibernate: insert into jpa_lab.posts (author_id,content,created_at,title,updated_at,view_count) values (?,?,?,?,?,?)
+▶ PostService.editInReadOnly() 호출 - readOnly = true 인 메서드
+Hibernate: select p1_0.id,p1_0.author_id,p1_0.content,p1_0.created_at,p1_0.title,p1_0.updated_at,p1_0.view_count from jpa_lab.posts p1_0 where p1_0.id=?
+▶ 끝났다. UPDATE 가 없다
+Hibernate: select p1_0.id,p1_0.author_id,p1_0.content,p1_0.created_at,p1_0.title,p1_0.updated_at,p1_0.view_count from jpa_lab.posts p1_0 where p1_0.id=?
+▶ DB 의 제목 = 처음 제목
+</code></pre>
+<p><code>editInReadOnly()</code> 는 클래스에 붙은 <code>@Transactional(readOnly = true)</code> 를 따른다. 값을 바꿨지만 <strong>UPDATE 가 나가지 않았다.</strong> 읽기 전용 트랜잭션에서는 Spring 이 Hibernate 에게 "flush 하지 마라" 라고 알려 주기 때문이다. 그래서</p>
+<ul>
+<li>실수로 값을 바꿔도 DB 가 바뀌지 않는다 (안전).</li>
+<li>스냅샷 비교(변경 감지)를 할 필요가 없어 조금 빠르다.</li>
+</ul>
+<p><strong>조회만 하는 메서드는 <code>readOnly = true</code></strong>, 데이터를 바꾸는 메서드에만 <code>@Transactional</code> 을 붙인다. 클래스에 <code>readOnly = true</code> 를 붙이고 바꾸는 메서드에만 다시 붙이는 모양을 많이 쓴다. (메서드에 붙인 것이 클래스에 붙인 것보다 먼저다)</p>
+<h2 id="4-7-트랜잭션은-서비스에">4-7. 트랜잭션은 서비스에</h2>
+<figure><a href="../images/fig_layers.png" target="_blank"><img src="../images/fig_layers.png" alt="본 과정 6장의 계층 - 트랜잭션은 서비스 메서드 하나" loading="lazy"></a><figcaption>본 과정 6장의 계층 - 트랜잭션은 서비스 메서드 하나</figcaption></figure>
+<ul>
+<li><strong>서비스 메서드 하나 = 업무 하나 = 트랜잭션 하나.</strong> "글쓴이를 찾고 글을 저장한다" 처럼 여러 저장소를 함께 쓰는 일이 한 트랜잭션으로 묶인다.</li>
+<li>컨트롤러에 두지 않는다. 컨트롤러는 요청·응답만 다룬다.</li>
+<li>저장소에는 이미 메서드마다 짧은 트랜잭션이 있다. 그것만으로는 4-4 처럼 묶이지 않는다.</li>
+</ul>
+<h2 id="4-8-주의할-점-세-가지">4-8. 주의할 점 세 가지</h2>
+<p><strong>① rollback 은 RuntimeException 에서만</strong> 기본으로 일어난다. <code>IOException</code> 같은 <strong>체크 예외</strong>(throws 를 써야 하는 예외)는 commit 된다. 체크 예외에도 되돌리려면 <code>@Transactional(rollbackFor = Exception.class)</code>.</p>
+<p><strong>② 같은 클래스 안에서 부르면 <code>@Transactional</code> 이 안 먹는다.</strong> Spring 은 서비스 객체를 <strong>대리 객체(프록시)</strong> 로 감싸서, 바깥에서 메서드를 부를 때 트랜잭션을 연다. 그런데 클래스 <strong>안에서</strong> <code>this.다른메서드()</code> 로 부르면 대리 객체를 거치지 않는다. <code>PostService.writeTwoThenFail()</code> 이 안에서 <code>write()</code> 를 부르지만, 바깥 메서드에 이미 <code>@Transactional</code> 이 있어 그 트랜잭션 안에서 함께 돌았을 뿐이다. 만약 바깥 메서드에 <code>@Transactional</code> 이 없었다면 <code>write()</code> 의 <code>@Transactional</code> 은 무시된다.</p>
+<p><strong>③ <code>public</code> 메서드에만</strong> 붙인다. private 메서드에 붙여도 동작하지 않는다.</p>
+<h2 id="4-9-실습">4-9. 실습</h2>
+<ol>
+<li><code>PostService.writeTwoThenFail()</code> 의 <code>IllegalStateException</code> 을 <code>throw new Exception(...)</code> (체크 예외)로 바꾸면 남은 글 수는? (메서드에 <code>throws Exception</code> 을 붙여야 한다. 확인 뒤 되돌린다)</li>
+<li><code>editInReadOnly()</code> 에 <code>@Transactional</code> 을 붙이면 테스트 결과는?</li>
+<li><code>NoTxPostService</code> 에 <code>@Transactional</code> 을 붙이고 테스트를 다시 돌려 보시오. 어떤 테스트가 실패하나? 왜?</li>
+</ol>
+<h2 id="정리">정리</h2>
+<ul>
+<li>트랜잭션: 모두 commit 되거나 모두 rollback. <code>@Transactional</code> 메서드가 RuntimeException 으로 끝나면 rollback.</li>
+<li><code>@Transactional</code> 이 없으면 save 하나하나가 바로 commit → 반쪽짜리 데이터.</li>
+<li>변경 감지는 트랜잭션이 끝날 때. 조회 메서드는 <code>readOnly = true</code> (flush 안 함).</li>
+<li>트랜잭션은 <strong>서비스의 public 메서드</strong>에. 같은 클래스 안에서 부르면 적용되지 않는다.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li>트랜잭션이 필요한 예를 하나 들어 보시오.</li>
+<li><code>@Transactional</code> 메서드 안에서 <code>IllegalArgumentException</code> 이 나면? <code>IOException</code> 이 나면?</li>
+<li><code>readOnly = true</code> 트랜잭션에서 엔티티 값을 바꾸면 어떻게 되나?</li>
+<li>트랜잭션을 컨트롤러가 아니라 서비스에 두는 까닭은?</li>
+<li>같은 클래스의 <code>@Transactional</code> 메서드를 <code>this.save()</code> 로 부르면 왜 트랜잭션이 열리지 않나?</li>
+</ol>
+<nav class="pager"><a href="ch03.html"><small>← 이전</small>3장 영속성 컨텍스트</a><a class="next" href="ch05.html"><small>다음 →</small>5장 Spring Data JPA 저장소</a></nav>
+</article></div>
+<footer>JPA 보충 교안 · 강사 김대철 · <a href="https://github.com/sinaboro/spring-boot-basics">GitHub</a></footer>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/powershell.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/dockerfile.min.js"></script>
+<script>
+document.querySelectorAll('pre code').forEach(function(el){
+  if(window.hljs && !/language-(text|plaintext)/.test(el.className)){ try{ hljs.highlightElement(el); }catch(e){} }
+  var b=document.createElement('button'); b.className='copy'; b.textContent='복사';
+  b.onclick=function(){                       // 코드 상자의 글자를 그대로 클립보드에 복사
+    navigator.clipboard.writeText(el.innerText).then(function(){
+      b.textContent='복사됨'; b.classList.add('ok');
+      setTimeout(function(){ b.textContent='복사'; b.classList.remove('ok'); },1500);
+    });
+  };
+  el.parentNode.appendChild(b);
+});
+</script>
+</body></html>

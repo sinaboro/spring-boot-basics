@@ -14,15 +14,16 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class PostService {
 
-    private final PostRepository postRepository;
+    private final PostRepository postRepository;   // DB 일은 저장소에 맡긴다
 
-    public PostService(PostRepository postRepository) {
+    public PostService(PostRepository postRepository) {   // 생성자 주입 (2장)
         this.postRepository = postRepository;
     }
 
     // 목록: 검색어가 비어 있으면 "" 로 찾으므로 모든 글이 나온다 (LIKE '%%')
     public Page<PostResponse> list(String keyword, Pageable pageable) {
-        String word = keyword == null ? "" : keyword.trim();
+        String word = keyword == null ? "" : keyword.trim();   // 검색어가 없으면(null) 빈 글자, 앞뒤 빈칸은 지운다
+        // Page<Post> → Page<PostResponse>: map 으로 글마다 DTO 로 바꾼다 (쪽 정보는 그대로)
         return postRepository.findByTitleContaining(word, pageable).map(PostResponse::from);
     }
 
@@ -40,23 +41,29 @@ public class PostService {
         return new PostForm(post.getTitle(), post.getContent(), post.getAuthor());
     }
 
+    // 글쓰기: 폼(DTO) → 엔티티로 바꿔 저장하고, 새 글 번호를 돌려준다 (컨트롤러가 그 번호로 redirect)
     @Transactional
     public Long create(PostForm form) {
-        Post saved = postRepository.save(new Post(form.getTitle(), form.getContent(), form.getAuthor()));
-        return saved.getId();
+        Post saved = postRepository.save(new Post(form.getTitle(), form.getContent(), form.getAuthor()));   // INSERT
+        return saved.getId();   // DB 가 매긴 번호
     }
+
+    // 고치기: 찾아서 값만 바꾼다. save() 가 없다
 
     @Transactional
     public void update(Long id, PostForm form) {
         findPost(id).update(form.getTitle(), form.getContent());   // 역시 변경 감지로 UPDATE
     }
 
+    // 지우기
     @Transactional
     public void delete(Long id) {
         postRepository.delete(findPost(id));   // 없는 번호면 findPost 에서 예외
     }
 
+    // 번호로 글을 찾는다. 없으면 PostNotFoundException (여러 메서드가 함께 쓰므로 따로 뺐다)
     private Post findPost(Long id) {
+        // findById 는 Optional<Post>. orElseThrow: 비어 있으면 괄호 안에서 만든 예외를 던진다
         return postRepository.findById(id).orElseThrow(() -> new PostNotFoundException(id));
     }
 }

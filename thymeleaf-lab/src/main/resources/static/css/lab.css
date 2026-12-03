@@ -1,0 +1,43 @@
+/* Thymeleaf 실습 화면의 모양. static 폴더의 파일은 주소 /css/lab.css 로 그대로 내려간다 */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Malgun Gothic", sans-serif; color: #1f2937; background: #f5f6f8; }
+header { display: flex; justify-content: space-between; align-items: center; padding: 12px 28px; background: #005f0f; }
+header a { color: #e8f5e9; text-decoration: none; margin-left: 14px; padding: 4px 8px; border-radius: 4px; }
+header a.active { background: #fff; color: #005f0f; font-weight: bold; }   /* 지금 보고 있는 메뉴 (th:classappend) */
+header .logo { font-weight: bold; font-size: 20px; margin-left: 0; color: #fff; }
+main { max-width: 860px; margin: 24px auto; padding: 22px 32px; background: #fff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+h1 { margin-top: 0; font-size: 26px; }
+h2 { font-size: 18px; margin-top: 26px; color: #005f0f; border-left: 4px solid #6db33f; padding-left: 8px; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+th, td { padding: 7px 10px; border-bottom: 1px solid #e5e7eb; text-align: left; vertical-align: top; }
+th { background: #eef6e8; }
+td code, li code, p code { background: #f3f4f6; padding: 1px 5px; border-radius: 4px; font-family: Consolas, monospace; color: #b5245e; }
+a { color: #1d6b0b; }
+.muted { color: #6b7280; }
+.card { padding: 12px 18px; border: 1px solid #d8e9cc; border-radius: 8px; background: #f8fcf5; margin: 8px 0; }
+.odd { background: #f8fafc; }
+.first { font-weight: bold; }
+.sold-out { color: #9ca3af; text-decoration: line-through; }
+.badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; background: #e0f2fe; color: #075985; margin-right: 4px; }
+.badge.red { background: #fee2e2; color: #b91c1c; }
+.box { padding: 10px 14px; border-radius: 6px; margin: 6px 0; }
+.box.info { background: #e0f2fe; }
+.box.warning { background: #fef3c7; border-left: 4px solid #d97706; }
+.pass { color: #15803d; font-weight: bold; }
+.fail { color: #c0392b; font-weight: bold; }
+.flash { padding: 10px 14px; background: #dcfce7; border-left: 4px solid #16a34a; border-radius: 6px; }
+form .row { margin: 12px 0; }
+form label.title { display: block; font-weight: bold; margin-bottom: 4px; }
+form input[type=text], form input[type=number], form select { width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 15px; }
+form .inline label { margin-right: 14px; }
+.field-error { border-color: #c0392b !important; background: #fff5f5; }   /* th:errorclass 가 붙여 주는 클래스 */
+.error-text { color: #c0392b; font-size: 13px; margin-top: 3px; }
+.error-box { padding: 10px 14px; background: #fde8e8; border-radius: 6px; color: #9b1c1c; }
+button, .button { padding: 8px 18px; border: 0; border-radius: 4px; background: #6db33f; color: #fff; cursor: pointer; font-size: 15px; text-decoration: none; display: inline-block; }
+.frame { border: 2px dashed #f59e0b; padding: 6px 10px; margin: 6px 0; border-radius: 6px; }
+.frame-label { font-size: 12px; color: #b45309; }
+footer { text-align: center; color: #9ca3af; font-size: 13px; padding: 14px; }
+.with-side { max-width: 1000px; margin: 24px auto; display: flex; gap: 20px; align-items: flex-start; }   /* 7장 레이아웃 */
+.with-side nav.side { width: 190px; flex: none; margin: 0; }
+.with-side main { flex: 1; margin: 0; }
+nav.side a { display: block; padding: 6px 0; }

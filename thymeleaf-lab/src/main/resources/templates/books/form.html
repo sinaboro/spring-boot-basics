@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<!--
+  6장: 책 등록 폼.
+  th:object="${bookForm}"  : 이 폼이 다룰 객체 (컨트롤러가 Model 에 bookForm 을 담아 두어야 한다)
+  th:field="*{title}"      : id="title" name="title" value="(bookForm.title 값)" 세 가지를 한 번에 만든다
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head(#{menu.new})}"></head>
+<body>
+<header th:replace="~{fragments/common :: header('books')}"></header>
+<main>
+    <h1 th:text="#{menu.new}">책 등록</h1>
+
+    <form th:action="@{/books}" th:object="${bookForm}" method="post" novalidate>   <!-- novalidate: 브라우저 검사를 끄고 서버 검사를 본다 -->
+
+        <!-- 오류가 하나라도 있으면 위쪽에 모아서 보여 준다. #fields.allErrors(): 모든 오류 글 목록 -->
+        <div class="error-box" th:if="${#fields.hasErrors('*')}">
+            <b>입력을 확인하세요</b>
+            <ul><li th:each="err : ${#fields.allErrors()}" th:text="${err}">오류</li></ul>
+        </div>
+
+        <!-- ① 글 입력 칸 -->
+        <div class="row">
+            <label class="title" for="title">제목</label>
+            <!-- th:errorclass: 이 칸에 오류가 있을 때만 class 에 field-error 를 덧붙인다 (빨간 테두리) -->
+            <input type="text" th:field="*{title}" th:errorclass="field-error" placeholder="30자까지">
+            <!-- th:errors: 이 칸의 오류 글. th:if 로 오류가 있을 때만 그린다 -->
+            <div class="error-text" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">제목 오류</div>
+        </div>
+        <div class="row">
+            <label class="title" for="author">지은이</label>
+            <input type="text" th:field="*{author}" th:errorclass="field-error">
+            <div class="error-text" th:if="${#fields.hasErrors('author')}" th:errors="*{author}">지은이 오류</div>
+        </div>
+        <div class="row">
+            <label class="title" for="price">가격</label>
+            <input type="number" th:field="*{price}" th:errorclass="field-error">
+            <div class="error-text" th:if="${#fields.hasErrors('price')}" th:errors="*{price}">가격 오류</div>
+        </div>
+
+        <!-- ② 선택 상자(select): 고를 수 있는 값은 컨트롤러의 @ModelAttribute("categories") -->
+        <div class="row">
+            <label class="title" for="category">분류</label>
+            <select th:field="*{category}" th:errorclass="field-error">
+                <option value="">-- 고르세요 --</option>
+                <!-- value 는 enum 이름(IT), 화면 글은 label(IT·컴퓨터). 지금 값과 같으면 selected 가 저절로 붙는다 -->
+                <option th:each="c : ${categories}" th:value="${c}" th:text="${c.label}">분류</option>
+            </select>
+            <div class="error-text" th:if="${#fields.hasErrors('category')}" th:errors="*{category}">분류 오류</div>
+        </div>
+
+        <!-- ③ 체크 상자 여러 개 → List<String> tags. 고른 것만 목록에 들어간다 -->
+        <div class="row inline">
+            <span class="title" style="font-weight:bold">꼬리표</span><br>
+            <label th:each="tag : ${allTags}">
+                <!-- th:field + th:value 를 함께 쓰면 id 는 tags1, tags2 ... 로 저절로 나뉜다 -->
+                <input type="checkbox" th:field="*{tags}" th:value="${tag}"><span th:text="${tag}">꼬리표</span>
+            </label>
+        </div>
+
+        <!-- ④ 라디오 단추 → String format. 하나만 고른다 -->
+        <div class="row inline">
+            <span style="font-weight:bold">형태</span><br>
+            <label th:each="f : ${ {'종이책', '전자책'} }">   <!-- {a, b}: 템플릿 안에서 바로 만든 목록 -->
+                <input type="radio" th:field="*{format}" th:value="${f}"><span th:text="${f}">형태</span>
+            </label>
+        </div>
+
+        <!-- ⑤ 체크 상자 하나 → boolean soldOut -->
+        <div class="row">
+            <label><input type="checkbox" th:field="*{soldOut}"> 품절</label>
+        </div>
+
+        <button type="submit">등록</button>
+        <a th:href="@{/books}">취소</a>
+    </form>
+</main>
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

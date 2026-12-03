@@ -35,7 +35,8 @@ for d in [os.environ.get("D2CODING_DIR", ""), str(ROOT / "tools" / "fonts")]:
         D2 = next((h for h in hits if "bold" not in h.lower()), hits[0])
         font_manager.fontManager.addfont(D2)
         break
-MONO = "D2Coding" if D2 else "Consolas"
+# D2Coding 이 없으면 Consolas 로 그리고, Consolas 에 없는 한글은 맑은 고딕으로 (matplotlib 3.6+ 글꼴 대체)
+MONO = "D2Coding" if D2 else ["Consolas", "Malgun Gothic"]
 
 NAVY, BLUE, GREEN, ORANGE, RED, PURPLE, GREY = ("#1f3a5f", "#2b6cb0", "#2f8f6b", "#e8890c", "#c0392b",
                                                 "#7d3c98", "#6b7280")
@@ -107,9 +108,15 @@ def brace(ax, x1, x2, y, label, color, size=10, up=False, sub=""):
 
 
 def main():
+    """python tools/make_figures.py            모든 그림
+       python tools/make_figures.py fig_t_ssr  이름이 맞는 그림만"""
+    import sys
+    import figures_lab
     import figures_spring
-    for f in figures_spring.ALL:
-        f()
+    only = sys.argv[1:]
+    for f in figures_spring.ALL + figures_lab.ALL:
+        if not only or f.__name__ in only:
+            f()
 
 
 if __name__ == "__main__":

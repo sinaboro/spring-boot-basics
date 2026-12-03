@@ -1,21 +1,22 @@
 <!DOCTYPE html>
 <!-- 메뉴 한 개 화면 (4장). 메뉴가 없으면(null) 안내 글을 보여 준다 -->
 <html xmlns:th="http://www.thymeleaf.org">
+<!-- th:replace: 이 태그를 fragments/layout.html 의 head 조각으로 바꾼다. '메뉴 보기' 는 창 제목 -->
 <head th:replace="~{fragments/layout :: head('메뉴 보기')}"></head>
 <body>
-<header th:replace="~{fragments/layout :: header}"></header>
+<header th:replace="~{fragments/layout :: header}"></header>   <!-- 공통 머리 메뉴 -->
 
 <main>
     <!-- th:if / th:unless: 조건이 참일 때 / 거짓일 때만 그린다 -->
     <div th:if="${menu != null}" class="card">
-        <h1 th:text="${menu.name}">아메리카노</h1>
+        <h1 th:text="${menu.name}">아메리카노</h1>   <!-- ${menu.name}: Model 의 menu 에서 name() 을 꺼낸다 -->
         <p>가격: <b th:text="${#numbers.formatInteger(menu.price, 1, 'COMMA')} + '원'">3,000원</b></p>
         <!-- 삼항 연산: 조건 ? 참일 때 : 거짓일 때 -->
         <p th:text="${menu.price >= 4000} ? '조금 비싼 메뉴예요' : '부담 없는 메뉴예요'">설명</p>
     </div>
     <p th:unless="${menu != null}" class="error">그런 메뉴가 없습니다.</p>
 
-    <p><a th:href="@{/menus}">← 목록으로</a></p>
+    <p><a th:href="@{/menus}">← 목록으로</a></p>   <!-- @{/menus}: 앱 안의 주소 /menus 를 만든다 -->
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>

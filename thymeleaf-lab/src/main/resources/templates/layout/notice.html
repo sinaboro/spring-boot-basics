@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<!--
+  7장: 레이아웃을 쓰는 화면 ①.
+  html 태그 전체를 layout/base 의 layout 조각으로 바꾸면서,
+    첫 번째 값: 제목 '공지사항'
+    두 번째 값: ~{::main} = "이 파일 안의 <main> 태그" 를 넘긴다.
+  그래서 이 파일에는 자기 내용(<main>)만 쓰면 된다.
+-->
+<html th:replace="~{layout/base :: layout('공지사항', ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<main>
+    <h1>공지사항</h1>
+    <ol>
+        <li th:each="n : ${notices}" th:text="${n}">공지</li>
+    </ol>
+    <p class="muted">왼쪽 메뉴·머리·꼬리는 layout/base.html 에서 왔다. 이 파일에는 &lt;main&gt; 만 있다.</p>
+</main>
+</html>

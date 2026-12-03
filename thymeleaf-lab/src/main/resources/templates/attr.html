@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<!-- 3장: 태그의 글과 속성 바꾸기 -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('속성 바꾸기')}"></head>
+<body>
+<header th:replace="~{fragments/common :: header('attr')}"></header>
+<main>
+    <h1>속성 바꾸기 연습</h1>
+
+    <h2>① th:text 와 th:utext</h2>
+    <!-- th:text: <, > 를 &lt; &gt; 로 바꿔 "글자 그대로" 보여 준다 (안전) -->
+    <div class="card">th:text  → <span th:text="${plain}">글</span></div>
+    <!-- th:utext: 값을 HTML 로 해석한다 (unescaped). <b> 가 진짜 굵은 글씨가 된다 -->
+    <div class="card">th:utext → <span th:utext="${plain}">글</span></div>
+    <!-- 사용자가 쓴 글에 <script> 가 있으면? th:text 는 글자로만 보이므로 안전하다 -->
+    <div class="card">사용자 글을 th:text 로 → <span th:text="${script}">글</span></div>
+
+    <h2>② th:value · th:checked · th:disabled - 입력 칸의 속성</h2>
+    <p>
+        <input type="text" value="원래 값" th:value="${plain}">                       <!-- value 속성을 바꾼다 -->
+        <label><input type="checkbox" th:checked="${agree}"> 약관 동의</label>         <!-- true 면 checked, false 면 속성을 아예 지운다 -->
+        <button type="button" th:disabled="${!agree}">동의 안 하면 못 누름</button>    <!-- !agree 가 false 라 disabled 가 없다 -->
+    </p>
+
+    <h2>③ th:href · th:src · th:attr - 아무 속성이나</h2>
+    <!-- th:속성이름 을 쓰면 대부분의 HTML 속성을 바꿀 수 있다 -->
+    <p><a href="#" th:href="@{/books/{id}(id=${books[0].id})}" th:title="${books[0].title}">첫 책 (마우스를 올려 보세요)</a></p>
+    <!-- data-* 같은 나만의 속성은 th:data-이름 으로 -->
+    <p th:data-book-id="${books[0].id}" th:data-price="${books[0].price}">data-book-id, data-price 속성이 붙은 문단</p>
+
+    <h2>④ th:classappend · th:styleappend - 모양 바꾸기</h2>
+    <!-- class="box" 는 그대로 두고 level 값(warning)을 덧붙인다 → class="box warning" -->
+    <div class="box" th:classappend="${level}">경고 상자 (class="box" + warning)</div>
+    <ul>
+        <!-- 다 팔린 책만 sold-out 클래스(취소선)를 덧붙인다 -->
+        <li th:each="book : ${books}" th:text="${book.title}" th:classappend="${book.soldOut} ? 'sold-out'">책</li>
+    </ul>
+    <p th:styleappend="${agree} ? 'color: #16a34a; font-weight: bold;'">agree 가 true 면 초록 굵은 글씨</p>
+
+    <h2>⑤ th:with · th:block - 화면에 안 보이는 도우미</h2>
+    <!-- th:with: 이 태그 안에서만 쓰는 지역 변수. 긴 식을 짧은 이름으로 -->
+    <p th:with="first=${books[0]}, total=${books.size()}">
+        첫 책은 <b th:text="${first.title}">제목</b>, 모두 <b th:text="${total}">0</b>권
+    </p>
+    <!-- th:block: 그려진 뒤 자기 자신은 사라지는 태그. 태그 없이 여러 줄을 묶어 되풀이할 때 -->
+    <dl>
+        <th:block th:each="book : ${books}">
+            <dt th:text="${book.title}">제목</dt>
+            <dd th:text="${book.author}">지은이</dd>
+        </th:block>
+    </dl>
+</main>
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

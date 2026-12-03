@@ -18,10 +18,11 @@
 <!-- file: board-ch07/build.gradle -->
 
 ```gradle
+// 게시판 빌드 설정 (5장). hello 와 같은 모양에 데이터베이스(JPA, PostgreSQL)와 검증 스타터가 더해졌다.
 plugins {
 	id 'java'
-	id 'org.springframework.boot' version '4.2.0'
-	id 'io.spring.dependency-management' version '1.1.7'
+	id 'org.springframework.boot' version '4.2.0'                // Spring Boot 버전
+	id 'io.spring.dependency-management' version '1.1.7'         // 라이브러리 버전을 Spring Boot 에 맞춰 준다
 }
 
 group = 'com.example'
@@ -30,7 +31,7 @@ description = 'Spring Boot basic board'
 
 java {
 	toolchain {
-		languageVersion = JavaLanguageVersion.of(21)
+		languageVersion = JavaLanguageVersion.of(21)   // JDK 21
 	}
 }
 
@@ -39,12 +40,12 @@ repositories {
 }
 
 dependencies {
-	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
-	implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
-	implementation 'org.springframework.boot:spring-boot-starter-validation'
-	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
-	runtimeOnly 'org.postgresql:postgresql'
-	testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'     // JPA(Hibernate) + Spring Data JPA - 객체로 DB 를 다룬다 (5장)
+	implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'    // HTML 화면 (7장)
+	implementation 'org.springframework.boot:spring-boot-starter-validation'   // @NotBlank 같은 입력 검증 (8장)
+	implementation 'org.springframework.boot:spring-boot-starter-webmvc'       // 웹 서버 + Spring MVC
+	runtimeOnly 'org.postgresql:postgresql'                                    // PostgreSQL 접속 드라이버. 컴파일에는 필요 없고 실행할 때만
+	testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'     // 테스트용 (9장)
 	testImplementation 'org.springframework.boot:spring-boot-starter-thymeleaf-test'
 	testImplementation 'org.springframework.boot:spring-boot-starter-validation-test'
 	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
@@ -52,7 +53,7 @@ dependencies {
 }
 
 tasks.named('test') {
-	useJUnitPlatform()
+	useJUnitPlatform()   // JUnit 5 로 테스트
 }
 ```
 
@@ -157,6 +158,12 @@ server:
 ## 5-4. 엔티티 - 클래스와 테이블의 짝
 
 **JPA** 는 Java 객체와 데이터베이스 테이블을 짝지어 주는 기술이다. SQL 을 직접 쓰지 않아도 객체를 저장하면 `INSERT` 가, 찾으면 `SELECT` 가 실행된다.
+
+![JDBC 로 직접 하면 SQL 과 옮겨 담기를 모두 손으로, JPA 는 객체를 맡기면 SQL 을 만들어 준다](../images/fig_j_jdbc_vs_jpa.png)
+
+이름이 비슷한 것이 셋 있다. **JPA** 는 자바의 표준 규칙(`@Entity`, `@Id` 같은 어노테이션), **Hibernate** 는 그 규칙을 실제로 구현해 SQL 을 만드는 라이브러리, **Spring Data JPA** 는 저장소 인터페이스(`JpaRepository`)만 만들면 구현을 만들어 주는 Spring 의 도구다. `spring-boot-starter-data-jpa` 하나가 셋을 모두 가져온다.
+
+![내 코드 → Spring Data JPA → JPA → Hibernate → JDBC → PostgreSQL](../images/fig_j_stack.png)
 
 ![엔티티 클래스 Post 와 posts 테이블 - 필드 하나가 열 하나](../images/fig_entity.png)
 
@@ -307,6 +314,8 @@ public interface PostRepository extends JpaRepository<Post, Long> {
 | `countByAuthor(String author)` | `SELECT count(*) ... WHERE author = ?` |
 | `existsByTitle(String title)` | 있으면 `true` |
 
+![메서드 이름을 조각조각 읽어서 SQL 을 만든다](../images/fig_j_query_method.png)
+
 이름이 규칙에 맞지 않으면(예: 없는 필드 이름) **서버가 켜질 때 오류**가 난다. 오타를 일찍 알 수 있어서 좋다.
 
 ## 5-6. 실행하고 테이블 확인하기
@@ -375,6 +384,8 @@ PS C:\study\spring-boot-basics> docker exec spring-basic-db psql -U board -d boa
 자바 필드 `viewCount`, `createdAt` 이 열 이름 `view_count`, `created_at` 으로 바뀐 것을 보자. Spring Boot 는 자바의 낙타 모양 이름을 **밑줄 이름**으로 바꿔 준다.
 
 > IntelliJ 오른쪽의 **데이터베이스** 창이나 DBeaver 같은 프로그램으로 접속해도 된다. 접속 정보는 `localhost`, 포트 `5435`, DB `board`, 사용자 `board`, 비밀번호 `board1234`.
+
+> **더 깊이 공부하려면 - JPA 보충 교안** 이 장과 6장은 게시판에 필요한 만큼만 JPA 를 다룬다. 저장소의 **`jpa-lab`** 프로젝트와 **JPA 교안**(`docs/SpringBoot_JPA_교안.pdf`)에서는 장마다 테스트를 ▶ 로 돌리면서 영속성 컨텍스트, 변경 감지, 트랜잭션, 쿼리 메서드·`@Query`·쪽 나누기, 연관관계(`@ManyToOne`·`@OneToMany`), 지연 로딩과 N+1 문제를 **실제로 나가는 SQL** 로 확인한다. 이 장을 마친 뒤 보충 교안 1~3장, 10장 전에 6·7장을 보면 좋다.
 
 ## 5-7. 실습
 

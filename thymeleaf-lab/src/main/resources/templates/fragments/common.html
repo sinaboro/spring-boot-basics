@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<!--
+  여러 화면이 함께 쓰는 조각(fragment) 모음 (7장).
+  th:fragment="이름" 으로 이름을 붙이고, 다른 화면에서 th:replace="~{fragments/common :: 이름}" 으로 끼워 넣는다.
+  이 파일 자체는 화면으로 쓰지 않는다 (컨트롤러가 "fragments/common" 을 돌려주는 일은 없다).
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+
+<!-- ① head 조각: 괄호 안의 title 은 쓰는 쪽에서 넘겨주는 값 (매개변수) -->
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <!-- |...| : 글자와 값을 섞어 쓰는 간단한 방법. title 이 '책 목록' 이면 '책 목록 - 책방 실습' -->
+    <title th:text="|${title} - #{site.title}|">제목</title>
+    <link rel="stylesheet" th:href="@{/css/lab.css}">   <!-- @{...}: 앱 주소 → /css/lab.css (static/css/lab.css) -->
+</head>
+
+<body>
+<!-- ② header 조각: menu 값과 같은 메뉴에 active 클래스를 붙여 "지금 여기" 를 표시한다 -->
+<header th:fragment="header(menu)">
+    <a class="logo" th:href="@{/}" th:text="#{site.title}">책방 실습</a>
+    <nav>
+        <!-- th:classappend: 원래 class 는 두고, 조건이 참이면 active 를 덧붙인다 -->
+        <a th:href="@{/hello}" th:classappend="${menu == 'hello'} ? 'active'">1 처음</a>
+        <a th:href="@{/expr}" th:classappend="${menu == 'expr'} ? 'active'">2 표현식</a>
+        <a th:href="@{/attr}" th:classappend="${menu == 'attr'} ? 'active'">3 속성</a>
+        <a th:href="@{/loop}" th:classappend="${menu == 'loop'} ? 'active'">4 반복·조건</a>
+        <a th:href="@{/util}" th:classappend="${menu == 'util'} ? 'active'">5 도움 객체</a>
+        <a th:href="@{/books}" th:classappend="${menu == 'books'} ? 'active'" th:text="#{menu.books}">책 목록</a>
+        <a th:href="@{/layout/notice}" th:classappend="${menu == 'layout'} ? 'active'">7 레이아웃</a>
+    </nav>
+</header>
+
+<!-- ③ footer 조각: 매개변수 없이 그대로 끼운다 -->
+<footer th:fragment="footer">
+    Thymeleaf 실습 · Spring Boot 기초 보충 교안
+</footer>
+</body>
+</html>

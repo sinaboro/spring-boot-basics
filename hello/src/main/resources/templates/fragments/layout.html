@@ -1,12 +1,14 @@
 <!DOCTYPE html>
 <!-- 여러 화면이 함께 쓰는 조각(fragment) 모음 (4장). th:fragment 로 이름을 붙이고, 다른 화면에서 th:replace 로 끼워 넣는다 -->
 <html xmlns:th="http://www.thymeleaf.org">
+<!-- head(title): 괄호 안 title 은 쓰는 쪽이 넘겨주는 값. th:replace="~{fragments/layout :: head('메뉴 목록')}" -->
 <head th:fragment="head(title)">
-    <meta charset="UTF-8">
+    <meta charset="UTF-8">   <!-- 한글이 깨지지 않도록 글자판을 UTF-8 로 -->
     <title th:text="${title} + ' - 카페 메뉴'">제목</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">  <!-- @{...}: 앱의 주소를 만들어 준다 (static/css/style.css) -->
 </head>
 <body>
+<!-- 모든 화면 위쪽의 초록 띠. 메뉴를 더하려면 여기 한 곳만 고치면 된다 -->
 <header th:fragment="header">
     <a class="logo" th:href="@{/menus}">☕ 카페 메뉴</a>
     <nav><a th:href="@{/menus}">메뉴 목록</a> <a th:href="@{/api/menus}">JSON 보기</a></nav>

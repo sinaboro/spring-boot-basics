@@ -24,6 +24,8 @@ public class PostService {
         this.memberRepository = memberRepository;
     }
 
+    // 목록: 검색어가 없으면 "" 로 찾아 모든 글. 글마다 DTO 로 바꿀 때(PostResponse.from) 글쓴이 이름을 꺼낸다
+    //       → 트랜잭션 안이라 LAZY 인 글쓴이를 읽어 올 수 있다
     public Page<PostResponse> list(String keyword, Pageable pageable) {
         String word = keyword == null ? "" : keyword.trim();
         return postRepository.findByTitleContaining(word, pageable).map(PostResponse::from);
@@ -34,10 +36,11 @@ public class PostService {
         return PostResponse.from(findPost(id));
     }
 
+    // 글 읽기 화면: 조회수를 1 올린다 → 값을 바꾸므로 readOnly 가 아닌 @Transactional
     @Transactional
     public PostResponse read(Long id) {
         Post post = findPost(id);
-        post.increaseViewCount();
+        post.increaseViewCount();     // save 없이 변경 감지로 UPDATE
         return PostResponse.from(post);
     }
 
@@ -47,18 +50,22 @@ public class PostService {
         return new PostForm(post.getTitle(), post.getContent());
     }
 
+    // 글쓰기: username 은 컨트롤러가 로그인 정보(Principal)에서 꺼내 넘겨준다. 화면 입력으로 받지 않는다
     @Transactional
     public Long create(PostForm form, String username) {
+        // 로그인한 아이디로 회원 엔티티를 찾는다 (글에 회원 객체를 이어 주어야 author_id 가 저장된다)
         Member author = memberRepository.findByUsername(username)
                 .orElseThrow(() -> new IllegalStateException("로그인한 회원을 찾을 수 없습니다: " + username));
         return postRepository.save(new Post(form.getTitle(), form.getContent(), author)).getId();
     }
 
+    // 고치기: 글쓴이인지 확인한 뒤 값만 바꾼다 (변경 감지)
     @Transactional
     public void update(Long id, PostForm form, String username) {
         findOwnPost(id, username).update(form.getTitle(), form.getContent());
     }
 
+    // 지우기: 글쓴이만
     @Transactional
     public void delete(Long id, String username) {
         postRepository.delete(findOwnPost(id, username));

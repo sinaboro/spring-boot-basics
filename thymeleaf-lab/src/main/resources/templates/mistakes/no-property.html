@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<!-- 8장 실수 ④: User 에 없는 속성 nickname 을 꺼낸다 → 오류 화면 -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('실수 - 없는 속성')}"></head>
+<body>
+<main>
+    <!-- 고치는 법: 이름을 바로 쓴다 (User 의 필드는 id, name, age, email) -->
+    <p th:text="${user.nickname}">별명</p>
+</main>
+</body>
+</html>

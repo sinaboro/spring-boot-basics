@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<!-- 첫 화면: 장별 연습 화면으로 가는 링크 모음 -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('처음 화면')}"></head>
+<body>
+<header th:replace="~{fragments/common :: header('home')}"></header>
+<main>
+    <h1>Thymeleaf 실습</h1>
+    <p class="muted">교안의 장마다 아래 화면을 열어 보면서 템플릿 파일(src/main/resources/templates)과 비교하세요.</p>
+    <table>
+        <thead><tr><th>장</th><th>주소</th><th>배우는 것</th></tr></thead>
+        <tbody>
+        <tr><td>1</td><td><a th:href="@{/hello}">/hello</a></td><td>처음 만드는 템플릿, 내추럴 템플릿</td></tr>
+        <tr><td>2</td><td><a th:href="@{/expr}">/expr</a></td><td>표현식 <code>${}</code> <code>*{}</code> <code>#{}</code> <code>@{}</code> <code>~{}</code></td></tr>
+        <tr><td>3</td><td><a th:href="@{/attr}">/attr</a></td><td><code>th:text</code> <code>th:utext</code> <code>th:value</code> <code>th:classappend</code></td></tr>
+        <tr><td>4</td><td><a th:href="@{/loop}">/loop</a></td><td><code>th:each</code> 와 상태 변수, <code>th:if</code> <code>th:switch</code></td></tr>
+        <tr><td>5</td><td><a th:href="@{/util}">/util</a></td><td><code>#strings</code> <code>#numbers</code> <code>#temporals</code> <code>#lists</code></td></tr>
+        <tr><td>6</td><td><a th:href="@{/books}">/books</a>, <a th:href="@{/books/new}">/books/new</a></td><td>폼 <code>th:object</code> <code>th:field</code>, 검증 오류</td></tr>
+        <tr><td>7</td><td><a th:href="@{/layout/compare}">/layout/compare</a>, <a th:href="@{/layout/notice}">/layout/notice</a></td><td>fragment, insert 와 replace, 레이아웃</td></tr>
+        <tr><td>8</td><td><a th:href="@{/mistakes/no-template}">/mistakes/...</a></td><td>자주 하는 실수와 오류 화면</td></tr>
+        </tbody>
+    </table>
+</main>
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

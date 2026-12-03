@@ -40,9 +40,15 @@ SITES = {
                                   hero_cap="터미널 편집기 nano 로 파일 고치기 (3장)", icon=">_"),
     "spring-boot-basics": dict(acc="#6db33f", acc2="#3d7d1e", logo=("Spring Boot", "기초"),
                                pdf="SpringBoot_기초_학습교안.pdf", hero="b10_detail_owner.png",
-                               hero_cap="10장에서 완성하는 로그인 게시판", icon="🌱"),
+                               hero_cap="10장에서 완성하는 로그인 게시판", icon="🌱",
+                               # 보충 교안: (원고 폴더 이름, 제목, PDF, 실습 폴더, 한 줄 소개)
+                               extra=[("thymeleaf", "Thymeleaf 보충 교안", "SpringBoot_Thymeleaf_교안.pdf",
+                                       "thymeleaf-lab", "표현식 · 반복 · 폼과 검증 오류 · 레이아웃 · 자주 하는 실수 (본 과정 4·7·8장과 함께)"),
+                                      ("jpa", "JPA 보충 교안", "SpringBoot_JPA_교안.pdf", "jpa-lab",
+                                       "영속성 컨텍스트 · 트랜잭션 · 쿼리 메서드 · 연관관계 · N+1 을 SQL 로 확인 (본 과정 5·6·10장과 함께)")]),
 }
 CFG = SITES[NAME]
+EXTRA = CFG.get("extra", [])   # 보충 교안이 없는 저장소는 빈 목록 (예전과 같은 결과)
 
 
 def web_name(md_file):
@@ -56,9 +62,9 @@ def menu_name(title):
     return re.sub(r"^(\d+장|부록 [A-Z])\.\s*", r"\1 ", title)
 
 
-def chapters():
+def chapters(folder=GUIDE):
     out = []
-    for f in sorted(GUIDE.glob("*.md")):
+    for f in sorted(folder.glob("*.md")):
         md = f.read_text(encoding="utf-8").replace("\r\n", "\n")   # Windows 줄 끝(CRLF)을 LF 로
         title = re.search(r"^# (.+)$", md, re.M)[1]
         shot = re.search(r"!\[[^\]]*\]\(\.\./images/((?!fig_)[^)]+\.(?:png|jpg))\)", md)   # 실행 화면 먼저
@@ -108,6 +114,7 @@ def to_html(md):
                              f'<figcaption>{m[1]}</figcaption></figure>'), body)
     body = re.sub(r'<img alt="([^"]*)" src="([^"]+)" ?/?>',
                   lambda m: f'<img src="{m[2]}" alt="{m[1]}" loading="lazy">', body)
+    body = body.replace("\\|", "|")   # 표 칸 안의 `\|` (글자 | 를 뜻하는 표시)가 코드 속에 그대로 남는 것을 되돌린다
     body = body.replace("<blockquote>", '<blockquote class="note">')
     body = body.replace("<table>", '<div class="tbl"><table>').replace("</table>", "</table></div>")
     return body
@@ -253,12 +260,17 @@ def page(title, body, rel="", code=False):
 
 
 # ------------------------------------------------------------------ 장별 화면
-def build_chapters():
-    chs = chapters()
+def build_chapters(folder=GUIDE, book_title=None, pdf=None):
+    """원고 폴더 하나(본 교안 docs/guide 또는 보충 교안 docs/thymeleaf ...)의 장별 화면을 그 폴더에 만든다"""
+    book_title = book_title or TITLE
+    pdf = pdf or CFG["pdf"]
+    chs = chapters(folder)
     for i, ch in enumerate(chs):
         side = "".join(f'<a href="{c["name"]}.html"{" class=on" if c is ch else ""}>{html.escape(c["menu"])}</a>'
                        for c in chs)
-        side += f'<div class="pdf"><a href="../{quote(CFG["pdf"])}" target="_blank">📕 PDF 교안 (인쇄용)</a></div>'
+        side += f'<div class="pdf"><a href="../{quote(pdf)}" target="_blank">📕 PDF 교안 (인쇄용)</a></div>'
+        if folder != GUIDE:   # 보충 교안에서는 본 교안으로 돌아가는 길을 둔다
+            side += '<div class="pdf"><a href="../index.html#extra">← 본 과정·보충 교안 목록</a></div>'
         jump = "".join(f'<option value="{c["name"]}.html"{" selected" if c is ch else ""}>{html.escape(c["menu"])}</option>'
                        for c in chs)
         prev = chs[i - 1] if i > 0 else None
@@ -275,13 +287,31 @@ def build_chapters():
 {to_html(ch["md"])}
 {pager}
 </article></div>
-<footer>{html.escape(TITLE)} · 강사 김대철 · <a href="https://github.com/{REPO}">GitHub</a></footer>"""
-        (GUIDE / f"{ch['name']}.html").write_text(page(f"{ch['title']} - {TITLE}", body, "../", code=True),
-                                                  encoding="utf-8")
-    print(f"  장별 화면: {len(chs)}개")
+<footer>{html.escape(book_title)} · 강사 김대철 · <a href="https://github.com/{REPO}">GitHub</a></footer>"""
+        (folder / f"{ch['name']}.html").write_text(page(f"{ch['title']} - {book_title}", body, "../", code=True),
+                                                   encoding="utf-8")
+    print(f"  장별 화면: {folder.name} {len(chs)}개")
 
 
 # ------------------------------------------------------------------ 첫 화면
+def extra_sections():
+    """첫 화면의 '보충 교안' 부분 (보충 교안이 없으면 빈 글자)"""
+    if not EXTRA:
+        return ""
+    out = ('<section id="extra"><h2>보충 교안</h2><p class="lead">본 과정에서 짧게 지나간 주제를 따로 깊게 다룬다. '
+           '실습 프로젝트가 따로 있고, 그 장을 마친 뒤나 복습할 때 본다.</p>')
+    for folder, title, pdf, lab, lead in EXTRA:
+        items = ""
+        for c in chapters(DOCS / folder):
+            img = (f'<img src="images/{quote(c["thumb"])}" alt="" loading="lazy">' if c["thumb"]
+                   else '<span class="noimg"></span>')
+            items += f'<li><a href="{folder}/{c["name"]}.html">{img}<span>{html.escape(c["menu"])}</span></a></li>'
+        out += (f'<h3>{html.escape(title)}</h3><p class="lead">{html.escape(lead)} · 실습 폴더 '
+                f'<a href="{TREE}{quote(lab)}" target="_blank"><code>{html.escape(lab)}</code></a> · '
+                f'<a href="{quote(pdf)}" target="_blank">PDF</a></p><ol class="toc">{items}</ol>')
+    return out + "</section>"
+
+
 def build_index():
     items = ""
     for c in chapters():
@@ -291,6 +321,8 @@ def build_index():
     folders = "".join(f'<a href="{(TREE if d else BLOB)}{quote(p)}" target="_blank"><b>{html.escape(p)}{"/" if d else ""}</b>'
                       f'<small>{html.escape(t)}</small></a>' for p, t, d in readme_folders())
     intro = markdown.markdown(INTRO)
+    extra_pdfs = "".join(f'<a href="{quote(p)}" target="_blank"><b>{html.escape(p)}</b><small>{html.escape(t)}</small></a>'
+                         for _, t, p, _, _ in EXTRA)
     title = html.escape(TITLE)
     title = title.replace(CFG["logo"][0], f"<b>{CFG['logo'][0]}</b>", 1)
     body = f"""<div class="hero"><div class="wrap">
@@ -309,11 +341,12 @@ def build_index():
 <section id="chapters"><h2>과정 목차</h2><p class="lead">각 장은 개념 → 따라 하기 → 실행 결과 → 확인 문제 순서입니다. 풀이는 마지막 부록에 있습니다.
 실행 결과는 모두 실제로 실행해서 얻은 것입니다.</p>
 <ol class="toc">{items}</ol></section>
+{extra_sections()}
 <section id="code"><h2>실습 폴더</h2><p class="lead">한 번에 받으려면 <code>git clone https://github.com/{REPO}.git</code> 또는
 <a href="{ZIP}">전체 ZIP</a> 이 편합니다.</p>
 <div class="dl">{folders}</div></section>
 <section id="pdf"><h2>PDF 교안</h2><p class="lead">웹 교안과 같은 내용입니다. 인쇄하거나 내려받아 볼 때 쓰세요.</p>
-<div class="dl"><a href="{quote(CFG['pdf'])}" target="_blank"><b>{html.escape(CFG['pdf'])}</b><small>전체 (인쇄용)</small></a></div></section>
+<div class="dl"><a href="{quote(CFG['pdf'])}" target="_blank"><b>{html.escape(CFG['pdf'])}</b><small>전체 (인쇄용)</small></a>{extra_pdfs}</div></section>
 </div>
 <footer>강사 김대철 · <a href="https://github.com/{REPO}">GitHub 저장소</a></footer>"""
     (DOCS / "index.html").write_text(page(f"{TITLE} 학습 교안", body), encoding="utf-8")
@@ -322,5 +355,7 @@ def build_index():
 
 if __name__ == "__main__":
     build_chapters()
+    for folder, title, pdf, _, _ in EXTRA:
+        build_chapters(DOCS / folder, title, pdf)
     build_index()
     (DOCS / ".nojekyll").write_text("", encoding="utf-8")    # Jekyll 변환 끄기 (파일을 있는 그대로 공개)

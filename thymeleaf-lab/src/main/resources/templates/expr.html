@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!-- 2장: 표현식 다섯 가지와 연산. 왼쪽 칸은 템플릿에 쓴 식, 오른쪽 칸은 서버가 계산한 결과 -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('표현식')}"></head>
+<body>
+<header th:replace="~{fragments/common :: header('expr')}"></header>
+<main>
+    <h1>표현식 연습</h1>
+
+    <h2>① ${...} 변수 표현식 - Model 의 값 꺼내기</h2>
+    <table>
+        <tr><th>템플릿에 쓴 식</th><th>결과</th></tr>
+        <tr><td><code>${user.name}</code></td><td th:text="${user.name}">이름</td></tr>          <!-- user.name() 을 부른다 -->
+        <tr><td><code>${user.age + 1}</code></td><td th:text="${user.age + 1}">0</td></tr>     <!-- 식 안에서 계산도 된다 -->
+        <tr><td><code>${book.title}</code></td><td th:text="${book.title}">책</td></tr>
+        <tr><td><code>${book.category.label}</code></td><td th:text="${book.category.label}">분류</td></tr>   <!-- 점을 이어 깊이 들어간다 -->
+        <tr><td><code>${book.title.length()}</code></td><td th:text="${book.title.length()}">0</td></tr>     <!-- 메서드도 부를 수 있다 -->
+    </table>
+
+    <h2>② *{...} 선택 표현식 - th:object 로 고른 객체의 속성</h2>
+    <!-- th:object 로 user 를 "골라" 두면, 안쪽에서는 *{name} 만 써도 ${user.name} 과 같다 (6장 폼에서 많이 쓴다) -->
+    <table th:object="${user}">
+        <tr><th>템플릿에 쓴 식</th><th>결과</th></tr>
+        <tr><td><code>*{id}</code></td><td th:text="*{id}">아이디</td></tr>
+        <tr><td><code>*{name}</code></td><td th:text="*{name}">이름</td></tr>
+        <tr><td><code>*{age}</code></td><td th:text="*{age}">0</td></tr>
+    </table>
+
+    <h2>③ #{...} 메시지 표현식 - messages.properties 의 글</h2>
+    <table>
+        <tr><th>템플릿에 쓴 식</th><th>결과</th></tr>
+        <tr><td><code>#{site.title}</code></td><td th:text="#{site.title}">사이트</td></tr>
+        <tr><td><code>#{welcome(${user.name})}</code></td><td th:text="#{welcome(${user.name})}">환영</td></tr>   <!-- {0} 자리에 값 -->
+        <tr><td><code>#{book.count(5)}</code></td><td th:text="#{book.count(5)}">개수</td></tr>
+    </table>
+
+    <h2>④ @{...} 링크 표현식 - 앱 안의 주소 만들기</h2>
+    <table>
+        <tr><th>템플릿에 쓴 식</th><th>만들어진 주소 (th:text 로 찍어 보기)</th></tr>
+        <tr><td><code>@{/books}</code></td><td th:text="@{/books}">주소</td></tr>
+        <!-- {id} 자리를 괄호 안의 id 값으로 채운다 -->
+        <tr><td><code>@{/books/{id}(id=${bookId})}</code></td><td th:text="@{/books/{id}(id=${bookId})}">주소</td></tr>
+        <!-- 주소에 없는 이름(page, keyword)은 ?page=2&keyword=... 로 붙는다. 한글은 알아서 인코딩 -->
+        <tr><td><code>@{/books(page=2, keyword=${keyword})}</code></td><td th:text="@{/books(page=2, keyword=${keyword})}">주소</td></tr>
+        <tr><td><code>@{https://www.thymeleaf.org}</code></td><td th:text="@{https://www.thymeleaf.org}">주소</td></tr>
+    </table>
+    <p>링크로 쓰면: <a th:href="@{/books/{id}(id=${bookId})}">2번 책 보기</a></p>
+
+    <h2>⑤ 글자 · 연산 · 조건</h2>
+    <table>
+        <tr><th>템플릿에 쓴 식</th><th>결과</th></tr>
+        <tr><td><code>'책: ' + ${book.title}</code></td><td th:text="'책: ' + ${book.title}">글</td></tr>      <!-- 작은따옴표 = 글자 -->
+        <tr><td><code>|책: ${book.title}|</code></td><td th:text="|책: ${book.title}|">글</td></tr>          <!-- |...| 안에 섞어 쓰기 -->
+        <tr><td><code>${book.price * 2}</code></td><td th:text="${book.price * 2}">0</td></tr>
+        <tr><td><code>${user.age >= 20}</code></td><td th:text="${user.age >= 20}">참</td></tr>              <!-- 비교 결과 true/false -->
+        <tr><td><code>${user.age >= 20} ? '성인' : '미성년'</code></td><td th:text="${user.age >= 20} ? '성인' : '미성년'">조건</td></tr>
+        <tr><td><code>${user.email}</code> (null)</td><td th:text="${user.email}">빈칸이 된다</td></tr>        <!-- null 이면 아무것도 안 찍는다 -->
+        <tr><td><code>${user.email} ?: '이메일 없음'</code></td><td th:text="${user.email} ?: '이메일 없음'">기본값</td></tr>   <!-- 엘비스: null 이면 오른쪽 -->
+        <tr><td><code>${user.email?.length()}</code></td><td th:text="${user.email?.length()}">안전</td></tr>  <!-- ?. : null 이면 멈추고 null -->
+        <tr><td><code>${user.email} ?: _</code></td><td th:text="${user.email} ?: _">원래 글을 그대로 둔다</td></tr>   <!-- _ : 아무것도 하지 마라 -->
+    </table>
+</main>
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

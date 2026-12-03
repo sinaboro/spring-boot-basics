@@ -333,6 +333,7 @@ public class PostController {
 &lt;body&gt;
 &lt;header th:replace=&quot;~{fragments/layout :: header}&quot;&gt;&lt;/header&gt;
 &lt;main&gt;
+    &lt;!-- 글을 쓰거나 고친 뒤 redirect 되어 왔다면 &quot;저장했습니다&quot; 알림이 한 번 보인다 (layout.html 의 flash 조각) --&gt;
     &lt;div th:replace=&quot;~{fragments/layout :: flash}&quot;&gt;&lt;/div&gt;
 
     &lt;article class=&quot;post&quot;&gt;
@@ -351,6 +352,7 @@ public class PostController {
 
     &lt;div class=&quot;actions&quot;&gt;
         &lt;a class=&quot;button light&quot; th:href=&quot;@{/posts}&quot;&gt;목록&lt;/a&gt;
+        &lt;!-- @{/posts/{id}/edit(id=3)} → /posts/3/edit --&gt;
         &lt;a class=&quot;button&quot; th:href=&quot;@{/posts/{id}/edit(id=${post.id})}&quot;&gt;고치기&lt;/a&gt;
         &lt;!-- 지우기는 POST 폼으로 보낸다. onsubmit 의 confirm 이 &quot;정말?&quot; 을 묻고, 취소하면 보내지 않는다 --&gt;
         &lt;form th:action=&quot;@{/posts/{id}/delete(id=${post.id})}&quot; method=&quot;post&quot; onsubmit=&quot;return confirm('정말 지울까요?')&quot;&gt;
@@ -370,15 +372,19 @@ public class PostController {
 <pre><code class="language-html">&lt;!DOCTYPE html&gt;
 &lt;!-- 글쓰기·고치기 화면 (7장). postId 가 있으면 고치기, 없으면 글쓰기 --&gt;
 &lt;html xmlns:th=&quot;http://www.thymeleaf.org&quot;&gt;
+&lt;!-- 창 제목도 삼항 연산으로: postId 가 있으면(null 이 아니면) '글 고치기' --&gt;
 &lt;head th:replace=&quot;~{fragments/layout :: head(${postId} ? '글 고치기' : '글쓰기')}&quot;&gt;&lt;/head&gt;
 &lt;body&gt;
 &lt;header th:replace=&quot;~{fragments/layout :: header}&quot;&gt;&lt;/header&gt;
 &lt;main&gt;
     &lt;h1 th:text=&quot;${postId} ? '글 고치기' : '글쓰기'&quot;&gt;글쓰기&lt;/h1&gt;
 
+    &lt;!-- th:action 도 두 갈래: 고치기면 POST /posts/3/edit, 글쓰기면 POST /posts --&gt;
+
     &lt;!-- th:object: 이 폼과 짝이 되는 객체 (컨트롤러가 넣어 준 postForm)
          th:field=&quot;*{title}&quot;: 그 객체의 title 과 연결 → name=&quot;title&quot;, id=&quot;title&quot;, value=&quot;지금 값&quot; 을 만들어 준다 --&gt;
     &lt;form th:action=&quot;${postId} ? @{/posts/{id}/edit(id=${postId})} : @{/posts}&quot; th:object=&quot;${postForm}&quot; method=&quot;post&quot; class=&quot;form&quot;&gt;
+        &lt;!-- label 의 for 와 입력 칸의 id 가 같으면, 글자를 눌러도 입력 칸으로 간다 (th:field 가 id=&quot;title&quot; 을 만든다) --&gt;
         &lt;label for=&quot;title&quot;&gt;제목&lt;/label&gt;
         &lt;input type=&quot;text&quot; th:field=&quot;*{title}&quot; placeholder=&quot;제목을 쓰세요&quot;&gt;
 
@@ -387,9 +393,11 @@ public class PostController {
         &lt;input type=&quot;text&quot; th:field=&quot;*{author}&quot; th:readonly=&quot;${postId != null}&quot; placeholder=&quot;이름&quot;&gt;
 
         &lt;label for=&quot;content&quot;&gt;내용&lt;/label&gt;
+        &lt;!-- textarea 도 th:field 로: 고칠 때는 지금 내용이 태그 안에 채워진다 --&gt;
         &lt;textarea th:field=&quot;*{content}&quot; rows=&quot;10&quot; placeholder=&quot;내용을 쓰세요&quot;&gt;&lt;/textarea&gt;
 
         &lt;div class=&quot;actions&quot;&gt;
+            &lt;!-- 취소: 고치기면 그 글 보기로, 글쓰기면 목록으로 돌아간다 --&gt;
             &lt;a class=&quot;button light&quot; th:href=&quot;${postId} ? @{/posts/{id}(id=${postId})} : @{/posts}&quot;&gt;취소&lt;/a&gt;
             &lt;button type=&quot;submit&quot; th:text=&quot;${postId} ? '고치기' : '등록'&quot;&gt;등록&lt;/button&gt;
         &lt;/div&gt;
@@ -443,11 +451,13 @@ public class DataInitializer implements CommandLineRunner {
         if (postRepository.count() &gt; 0) {
             return;   // 이미 글이 있으면 아무것도 하지 않는다
         }
+        // 제목 여덟 가지를 돌려 가며 쓴다
         String[] topics = {&quot;Spring Boot 시작하기&quot;, &quot;의존성 주입이란&quot;, &quot;JPA 엔티티 만들기&quot;, &quot;Thymeleaf 반복문&quot;,
                 &quot;PostgreSQL 을 Docker 로&quot;, &quot;REST API 설계&quot;, &quot;입력 검증&quot;, &quot;트랜잭션 이야기&quot;};
         for (int i = 1; i &lt;= 23; i++) {
+            // % (나머지): 0~7 을 되풀이 → topics[0], topics[1] ... topics[7], topics[0] ...
             String title = topics[(i - 1) % topics.length] + &quot; (&quot; + i + &quot;)&quot;;
-            String author = i % 3 == 0 ? &quot;kim&quot; : &quot;hong&quot;;
+            String author = i % 3 == 0 ? &quot;kim&quot; : &quot;hong&quot;;   // 3, 6, 9 ... 번째 글은 kim, 나머지는 hong
             postRepository.save(new Post(title, i + &quot;번째 연습용 글입니다.\n여러 줄도 그대로 보입니다.&quot;, author));
         }
     }

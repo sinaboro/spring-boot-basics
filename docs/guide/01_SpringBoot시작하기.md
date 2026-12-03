@@ -56,36 +56,40 @@ Spring Boot 프로젝트는 **https://start.spring.io** (Spring Initializr) 에�
 <!-- file: hello/build.gradle -->
 
 ```gradle
+// Gradle 빌드 설정 (1장). 이 프로젝트가 쓰는 Java 버전과 라이브러리(의존성)를 적는다.
+// 고친 뒤에는 IntelliJ 오른쪽 위의 코끼리 단추(Gradle 변경 사항 불러오기)를 눌러야 반영된다.
 plugins {
-	id 'java'
-	id 'org.springframework.boot' version '4.2.0'
-	id 'io.spring.dependency-management' version '1.1.7'
+	id 'java'                                                     // Java 프로젝트로 빌드한다
+	id 'org.springframework.boot' version '4.2.0'                // Spring Boot 버전. bootRun·bootJar 작업이 생긴다
+	id 'io.spring.dependency-management' version '1.1.7'         // 아래 라이브러리들의 버전을 Spring Boot 에 맞춰 준다 (그래서 버전을 안 쓴다)
 }
 
-group = 'com.example'
-version = '0.0.1-SNAPSHOT'
+group = 'com.example'              // 만든 곳 (보통 회사 도메인을 거꾸로)
+version = '0.0.1-SNAPSHOT'         // 이 프로젝트의 버전
 description = 'Spring Boot first steps'
 
 java {
 	toolchain {
-		languageVersion = JavaLanguageVersion.of(21)
+		languageVersion = JavaLanguageVersion.of(21)   // JDK 21 로 컴파일한다
 	}
 }
 
 repositories {
-	mavenCentral()
+	mavenCentral()   // 라이브러리를 내려받는 인터넷 저장소
 }
 
 dependencies {
-	implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
-	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+	// implementation: 프로그램을 만들고 실행할 때 쓰는 라이브러리
+	implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'   // HTML 템플릿 엔진 (4장)
+	implementation 'org.springframework.boot:spring-boot-starter-webmvc'      // 웹 서버(톰캣) + Spring MVC + JSON (1·3장)
+	// testImplementation: 테스트 코드에서만 쓰는 라이브러리 (9장)
 	testImplementation 'org.springframework.boot:spring-boot-starter-thymeleaf-test'
 	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
-	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'              // 테스트를 실행하는 도구 (JUnit)
 }
 
 tasks.named('test') {
-	useJUnitPlatform()
+	useJUnitPlatform()   // 테스트는 JUnit 5 로 돌린다
 }
 ```
 
@@ -111,6 +115,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class HelloApplication {
 
+    // Java 프로그램의 시작 메서드. IntelliJ 에서 왼쪽의 ▶ 를 누르면 여기서부터 실행된다
     public static void main(String[] args) {
         SpringApplication.run(HelloApplication.class, args); // 내장 서버를 켜고 요청을 기다린다
     }
@@ -128,7 +133,7 @@ Spring Boot 프로그램도 보통의 Java 프로그램처럼 `main` 에서 시�
 <!-- file: hello/src/main/java/com/example/hello/HelloController.java -->
 
 ```java
-package com.example.hello;
+package com.example.hello;   // 이 파일이 들어 있는 폴더(패키지). HelloApplication 과 같은 곳이라 자동으로 찾아진다
 
 import java.time.LocalDateTime;
 import java.util.Map;
@@ -140,23 +145,26 @@ import org.springframework.web.bind.annotation.RestController;
  * 첫 컨트롤러 (1장).
  * @RestController: 메서드가 돌려준 값을 "그대로" 응답 본문으로 보낸다 (글자, JSON).
  *                  화면(HTML 템플릿)을 돌려주는 @Controller 와 다르다 (4장).
+ * 스프링이 시작할 때 이 클래스의 객체를 하나 만들어(빈) 두고, 요청이 오면 알맞은 메서드를 부른다.
  */
 @RestController
 public class HelloController {
 
     // 브라우저에서 http://localhost:8080/hello 를 열면 이 메서드가 실행된다
+    // @GetMapping("/hello"): "GET 방식으로 /hello 주소가 오면 이 메서드" 라는 표시
     @GetMapping("/hello")
     public String hello() {
-        return "안녕하세요, Spring Boot!";
+        return "안녕하세요, Spring Boot!";   // 이 글자가 그대로 응답 본문이 된다 (Content-Type: text/plain)
     }
 
     // Map 이나 객체를 돌려주면 Spring 이 JSON 으로 바꿔서 보낸다 (Jackson 라이브러리)
     @GetMapping("/hello/json")
     public Map<String, Object> helloJson() {
+        // Map.of(키, 값, 키, 값 ...) → {"message":"안녕하세요", "framework":"Spring Boot", "time":"..."}
         return Map.of(
                 "message", "안녕하세요",
                 "framework", "Spring Boot",
-                "time", LocalDateTime.now().withNano(0).toString());
+                "time", LocalDateTime.now().withNano(0).toString());   // 지금 시각. withNano(0): 소수점 아래 초는 버린다
     }
 }
 ```

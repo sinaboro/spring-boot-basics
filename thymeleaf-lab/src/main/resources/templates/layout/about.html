@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<!-- 7장: 레이아웃을 쓰는 화면 ②. notice.html 과 같은 틀, 내용만 다르다 -->
+<html th:replace="~{layout/base :: layout('책방 소개', ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<main>
+    <h1>책방 소개</h1>
+    <div class="card">
+        <p>Thymeleaf 실습용 작은 책방입니다.</p>
+        <p>문 여는 시간: 오전 10시 ~ 오후 8시</p>
+    </div>
+    <p class="muted">공지사항 화면과 머리·옆 메뉴·꼬리가 똑같다. 틀은 한 곳(layout/base.html)에만 있다.</p>
+</main>
+</html>

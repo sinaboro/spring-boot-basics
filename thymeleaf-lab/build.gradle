@@ -1,0 +1,33 @@
+// Thymeleaf 실습 프로젝트 (Thymeleaf 교안). 데이터베이스 없이 화면만 연습한다.
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '4.2.0'                // Spring Boot 버전
+	id 'io.spring.dependency-management' version '1.1.7'         // 라이브러리 버전을 Spring Boot 에 맞춰 준다
+}
+
+group = 'com.example'
+version = '0.0.1-SNAPSHOT'
+description = 'Thymeleaf lab'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(21)   // JDK 21 로 컴파일한다
+	}
+}
+
+repositories {
+	mavenCentral()   // 라이브러리를 받아 오는 곳
+}
+
+dependencies {
+	implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'    // 템플릿 엔진 Thymeleaf
+	implementation 'org.springframework.boot:spring-boot-starter-validation'   // 폼 입력 검증 (@NotBlank 등, 6장)
+	implementation 'org.springframework.boot:spring-boot-starter-webmvc'       // 웹 서버(톰캣) + Spring MVC
+	testImplementation 'org.springframework.boot:spring-boot-starter-thymeleaf-test'
+	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}

@@ -1,0 +1,33 @@
+// JPA 실습 프로젝트 (JPA 교안). 웹 화면 없이 테스트 코드로 JPA 의 동작(SQL)을 눈으로 확인한다.
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '4.2.0'
+	id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.example'
+version = '0.0.1-SNAPSHOT'
+description = 'JPA lab'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(21)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'   // JPA(Hibernate) + Spring Data JPA
+	runtimeOnly 'org.postgresql:postgresql'                                  // PostgreSQL 접속 드라이버 (실행할 때만 필요)
+	testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+	// 테스트는 같은 PostgreSQL 을 함께 쓰므로 한 번에 하나씩 차례로 돌린다
+	maxParallelForks = 1
+}

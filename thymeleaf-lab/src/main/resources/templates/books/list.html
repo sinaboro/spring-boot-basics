@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<!-- 6장: 책 목록. 1~5장에서 배운 문법을 모아 쓴 화면 -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head(#{menu.books})}"></head>   <!-- 조각에 넘기는 값으로 메시지도 쓸 수 있다 -->
+<body>
+<header th:replace="~{fragments/common :: header('books')}"></header>
+<main>
+    <h1 th:text="#{menu.books}">책 목록</h1>
+    <p class="muted" th:text="#{book.count(${#lists.size(books)})}">책이 모두 0권 있습니다.</p>
+
+    <table>
+        <thead><tr><th>번호</th><th>제목</th><th>분류</th><th>가격</th><th>펴낸 날</th></tr></thead>
+        <tbody>
+        <tr th:each="book : ${books}">
+            <td th:text="${book.id}">1</td>
+            <td>
+                <!-- 다 팔린 책은 취소선 + 빨간 꼬리표 -->
+                <a th:href="@{/books/{id}(id=${book.id})}" th:text="${book.title}"
+                   th:classappend="${book.soldOut} ? 'sold-out'">제목</a>
+                <span th:if="${book.soldOut}" class="badge red">품절</span>
+            </td>
+            <td th:text="${book.category.label}">분류</td>
+            <td th:text="${#numbers.formatInteger(book.price, 1, 'COMMA')} + '원'">0원</td>
+            <td th:text="${#temporals.format(book.publishedAt, 'yyyy.MM.dd')}">2000.01.01</td>
+        </tr>
+        </tbody>
+    </table>
+    <p><a class="button" th:href="@{/books/new}" th:text="#{menu.new}">책 등록</a></p>
+</main>
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

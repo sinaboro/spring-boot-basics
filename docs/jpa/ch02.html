@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2장. 엔티티 매핑 - JPA 보충 교안</title>
+<meta name="description" content="Java 기초 문법을 배운 학생이  Spring Boot 로 웹 서비스를 처음 만들어 보는 40시간(5일) 과정 의 교안과 실습 코드입니다. 작은 예제로 스프링의 원리(빈·의존성 주입·MVC)를 익힌 뒤,  회원 가입·로그인이 되는 게시판 을 완성합니다. 코드 편집·실행은  IntelliJ IDEA , 데이터베이스는 Docker 로 띄운  PostgreSQL  을 씁니다.">
+<meta property="og:title" content="2장. 엔티티 매핑 - JPA 보충 교안"><meta property="og:description" content="Java 기초 문법을 배운 학생이  Spring Boot 로 웹 서비스를 처음 만들어 보는 40시간(5일) 과정 의 교안과 실습 코드입니다. 작은 예제로 스프링의 원리(빈·의존성 주입·MVC)를 익힌 뒤,  회원 가입·로그인이 되는 게시판 을 완성합니다. 코드 편집·실행은  IntelliJ IDEA , 데이터베이스는 Docker 로 띄운  PostgreSQL  을 씁니다.">
+<meta property="og:image" content="https://sinaboro.github.io/spring-boot-basics/images/b10_detail_owner.png"><meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Crect%20width%3D%2724%27%20height%3D%2724%27%20rx%3D%275%27%20fill%3D%27%236db33f%27/%3E%3Ctext%20x%3D%2712%27%20y%3D%2717%27%20font-size%3D%2712%27%20text-anchor%3D%27middle%27%20fill%3D%27white%27%20font-family%3D%27monospace%27%20font-weight%3D%27bold%27%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
+<script>
+if(/KAKAOTALK/i.test(navigator.userAgent)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);}
+</script>
+<style>
+:root{--ink:#1f2328;--sub:#59636e;--line:#e3e6ea;--bg:#f7f8fa;--card:#fff;--navy:#1f2a37;--acc:#6db33f;--acc2:#3d7d1e;
+--note:#fff7e8;--noteline:#e8890c;--code:#f3f5f7;--out:#fbfbf3;--link:#0969da}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e6edf3;--sub:#9da7b3;--line:#30363d;--bg:#0f141a;
+--card:#161b22;--navy:#0b1017;--note:#2a2312;--noteline:#c77a12;--code:#1b222b;--out:#1d1f16;--link:#58a6ff;--acc2:#6db33f}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+a{color:var(--link)}img{max-width:100%;height:auto}
+header.top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:5}
+header.top .in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;gap:10px;align-items:center}
+header.top a{color:#fff;text-decoration:none}.logo{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.logo b{color:var(--acc)}
+header.top .sp{flex:1}header.top .btn{font-size:14px;border:1px solid #ffffff55;border-radius:8px;padding:4px 10px;white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.doc{display:grid;grid-template-columns:250px minmax(0,1fr);gap:32px;padding:24px 16px 60px;max-width:1180px;margin:0 auto}
+.side{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px}
+.side a{display:block;padding:5px 10px;border-radius:6px;color:var(--ink);text-decoration:none;line-height:1.45}
+.side a.on{background:var(--acc);color:#fff;font-weight:700}.side a:hover:not(.on){background:var(--line)}
+.side .pdf{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+article{min-width:0}
+article h1{font-size:28px;line-height:1.35;margin:0 0 20px;padding-bottom:12px;border-bottom:4px solid var(--acc)}
+article h2{font-size:22px;margin:40px 0 12px;padding-left:10px;border-left:5px solid var(--acc2)}
+article h3{font-size:18px;margin:28px 0 8px}
+figure{margin:18px 0;text-align:center}.heroimg img{max-width:760px;width:100%}figure img{border:1px solid var(--line);border-radius:8px;background:#fff}
+figcaption{font-size:13px;color:var(--sub);margin-top:6px}
+.tbl{overflow-x:auto;margin:14px 0}table{border-collapse:collapse;width:100%;font-size:15px}
+th{background:var(--navy);color:#fff;text-align:left}th,td{padding:7px 10px;border:1px solid var(--line);vertical-align:top}
+blockquote.note{margin:16px 0;padding:10px 16px;background:var(--note);border-left:5px solid var(--noteline);border-radius:6px}
+blockquote.note p{margin:6px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-family:Consolas,"D2Coding",monospace;font-size:.92em}
+p.where{margin:18px 0 -8px;font-size:14px;color:var(--sub)}p.where b{color:#1d5fa8;margin-right:6px}
+.file,.out{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:18px 0 -6px;padding:6px 12px;
+background:var(--navy);color:#dfe6ee;border-radius:8px 8px 0 0;font:13px Consolas,"Malgun Gothic",monospace}
+.out{background:#6b6b4e;color:#fff;width:max-content}
+.file a{color:var(--acc);font-family:inherit;white-space:nowrap}.file span{overflow-wrap:anywhere}
+.file+pre,.out+pre{border-top-left-radius:0;margin-top:6px}.file+pre{border-top-right-radius:0}
+.out+pre{background:var(--out)}
+pre{position:relative;background:var(--code);padding:34px 14px 12px;border-radius:8px;overflow-x:auto;border:1px solid var(--line)}
+pre{line-height:1.55}pre code{display:block;background:none;padding:0;font-size:14px;line-height:1.55}
+pre code.hljs{padding:0!important;background:none!important}
+.copy{position:absolute;top:6px;right:6px;font-size:12px;padding:3px 9px;border-radius:6px;border:1px solid var(--line);
+background:var(--card);color:var(--ink);cursor:pointer;opacity:.85}.copy:hover{opacity:1}.copy.ok{background:#2da44e;color:#fff;border-color:#2da44e}
+.pager{display:flex;gap:12px;justify-content:space-between;margin-top:48px;padding-top:20px;border-top:1px solid var(--line)}
+.pager a{flex:1;padding:12px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);background:var(--card)}
+.pager a small{display:block;color:var(--sub)}.pager .next{text-align:right}
+select.jump{display:none;width:100%;font-size:16px;padding:8px;margin-bottom:12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+@media (max-width:860px){.doc{display:block;padding-top:16px}.side{display:none}select.jump{display:block}article h1{font-size:23px}
+header.top .hide-s{display:none}}
+.hero{background:var(--navy);color:#fff;padding:44px 0 36px}
+.hero h1{font-size:38px;margin:0 0 10px;line-height:1.25}.hero h1 b{color:var(--acc)}
+.hero p{margin:6px 0;color:#c9d4e0;max-width:780px}.hero p strong{color:#fff}.hero .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.cta a{padding:11px 18px;border-radius:10px;text-decoration:none;font-weight:700}
+.cta .main{background:var(--acc);color:#fff}.cta .sub{border:1px solid #ffffff66;color:#fff}
+section{padding:36px 0 8px}section h2{font-size:24px;margin:0 0 6px}section .lead{color:var(--sub);margin:0 0 18px}
+.toc{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
+.toc a{display:flex;gap:12px;align-items:center;padding:8px;border-radius:10px;text-decoration:none;color:var(--ink);
+background:var(--card);border:1px solid var(--line)}
+.toc a:hover{border-color:var(--acc)}
+.toc img{width:96px;height:58px;object-fit:cover;object-position:left top;border:1px solid var(--line);border-radius:6px;background:#fff;flex:none}
+.toc .noimg{width:96px;height:58px;border-radius:6px;background:var(--code);flex:none}
+.dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.dl a{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;text-decoration:none;color:var(--ink)}
+.dl a:hover{border-color:var(--acc)}.dl b{font-family:Consolas,monospace}.dl small{display:block;color:var(--sub)}
+footer{padding:40px 0 50px;color:var(--sub);font-size:14px;text-align:center}
+@media (max-width:600px){.hero h1{font-size:28px}.toc{grid-template-columns:1fr}}
+</style></head><body>
+<header class="top"><div class="in">
+<a class="logo" href="../index.html"><b>Spring Boot</b> 기초</a><span class="sp"></span>
+<a class="btn hide-s" href="../guide/ch00.html">처음부터</a>
+<a class="btn" href="../index.html#chapters">목차</a>
+<a class="btn" href="../SpringBoot_%EA%B8%B0%EC%B4%88_%ED%95%99%EC%8A%B5%EA%B5%90%EC%95%88.pdf" target="_blank">PDF</a>
+<a class="btn" href="https://github.com/sinaboro/spring-boot-basics" target="_blank">GitHub</a>
+</div></header>
+<div class="doc">
+<nav class="side"><a href="ch00.html">0장 이 교안을 쓰는 법</a><a href="ch01.html">1장 JPA 한눈에 보기</a><a href="ch02.html" class=on>2장 엔티티 매핑</a><a href="ch03.html">3장 영속성 컨텍스트</a><a href="ch04.html">4장 트랜잭션</a><a href="ch05.html">5장 Spring Data JPA 저장소</a><a href="ch06.html">6장 연관관계</a><a href="ch07.html">7장 지연 로딩과 N+1 문제</a><a href="ch08.html">8장 정리 - 실무 규칙과 게시판 코드 다시 읽기</a><a href="appA.html">부록 A 확인 문제 풀이</a><div class="pdf"><a href="../SpringBoot_JPA_%EA%B5%90%EC%95%88.pdf" target="_blank">📕 PDF 교안 (인쇄용)</a></div><div class="pdf"><a href="../index.html#extra">← 본 과정·보충 교안 목록</a></div></nav>
+<article>
+<select class="jump" onchange="location.href=this.value" aria-label="장 이동"><option value="ch00.html">0장 이 교안을 쓰는 법</option><option value="ch01.html">1장 JPA 한눈에 보기</option><option value="ch02.html" selected>2장 엔티티 매핑</option><option value="ch03.html">3장 영속성 컨텍스트</option><option value="ch04.html">4장 트랜잭션</option><option value="ch05.html">5장 Spring Data JPA 저장소</option><option value="ch06.html">6장 연관관계</option><option value="ch07.html">7장 지연 로딩과 N+1 문제</option><option value="ch08.html">8장 정리 - 실무 규칙과 게시판 코드 다시 읽기</option><option value="appA.html">부록 A 확인 문제 풀이</option></select>
+<h1 id="2장-엔티티-매핑">2장. 엔티티 매핑</h1>
+<h2 id="학습-목표">학습 목표</h2>
+<ul>
+<li><code>@Entity</code> <code>@Table</code> <code>@Id</code> <code>@GeneratedValue</code> <code>@Column</code> 의 옵션이 테이블의 무엇이 되는지 안다.</li>
+<li>enum 을 <code>@Enumerated(EnumType.STRING)</code> 으로 저장해야 하는 까닭을 설명한다.</li>
+<li><code>@MappedSuperclass</code> + Auditing 으로 만든 시각·고친 시각을 자동으로 채운다.</li>
+<li><code>@Transient</code>, <code>unique</code> 제약을 실험으로 확인한다.</li>
+</ul>
+<h2 id="2-1-엔티티-클래스-테이블-설계도">2-1. 엔티티 클래스 = 테이블 설계도</h2>
+<p>본 과정 5장에서 본 그림을 다시 보자. 엔티티 클래스 하나가 테이블 하나, 필드 하나가 열 하나, 객체 하나가 행 하나다.</p>
+<figure><a href="../images/fig_entity.png" target="_blank"><img src="../images/fig_entity.png" alt="엔티티 클래스와 테이블 - 필드 하나가 열 하나" loading="lazy"></a><figcaption>엔티티 클래스와 테이블 - 필드 하나가 열 하나</figcaption></figure>
+<p>jpa-lab 의 회원 엔티티를 보자.</p>
+<div class="file"><span>📄 jpa-lab/src/main/java/com/example/jpalab/member/Member.java</span><a href="https://github.com/sinaboro/spring-boot-basics/blob/main/jpa-lab/src/main/java/com/example/jpalab/member/Member.java" target="_blank">GitHub 에서 보기</a></div>
+
+<pre><code class="language-java">package com.example.jpalab.member;
+
+import com.example.jpalab.common.BaseTimeEntity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+
+/**
+ * 회원 엔티티 (JPA 교안 2장). members 테이블과 짝.
+ * BaseTimeEntity 를 물려받아 created_at, updated_at 열이 더해진다.
+ */
+@Entity
+@Table(name = &quot;members&quot;)
+public class Member extends BaseTimeEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)   // 번호는 DB 가 매긴다 (PostgreSQL 의 identity 열)
+    private Long id;
+
+    @Column(nullable = false, unique = true, length = 20)   // unique = true: 같은 아이디는 두 번 저장할 수 없다 (UNIQUE 제약)
+    private String username;
+
+    @Column(nullable = false, length = 30)
+    private String name;
+
+    @Enumerated(EnumType.STRING)          // enum 을 글자('USER')로 저장. 안 쓰면 순서 번호(0, 1)로 저장된다 → 위험
+    @Column(nullable = false, length = 10)
+    private Role role;
+
+    @Transient                            // 테이블의 열이 되지 않는 필드 (잠깐 쓰는 값)
+    private boolean justJoined;
+
+    protected Member() {
+        // JPA 가 DB 에서 읽은 값으로 객체를 만들 때 쓰는 빈 생성자. 우리 코드에서는 쓰지 않으므로 protected
+    }
+
+    public Member(String username, String name, Role role) {
+        this.username = username;
+        this.name = name;
+        this.role = role;
+        this.justJoined = true;
+    }
+
+    /** 이름 바꾸기 - setter 대신 하는 일이 드러나는 메서드 */
+    public void changeName(String name) {
+        this.name = name;
+    }
+
+    public Long getId() { return id; }
+    public String getUsername() { return username; }
+    public String getName() { return name; }
+    public Role getRole() { return role; }
+    public boolean isJustJoined() { return justJoined; }
+
+    @Override
+    public String toString() {   // 출력해서 볼 때 편하게
+        return &quot;Member(id=&quot; + id + &quot;, username=&quot; + username + &quot;, name=&quot; + name + &quot;)&quot;;
+    }
+}
+</code></pre>
+<p>1장 실행 결과의 <code>create table</code> 문과 짝지어 보면 어노테이션이 무엇이 되는지 보인다.</p>
+<pre><code class="language-text">create table jpa_lab.members (
+    created_at timestamp(6) not null,                       ← BaseTimeEntity 의 @CreatedDate
+    id bigint generated by default as identity,             ← @Id @GeneratedValue(IDENTITY)
+    updated_at timestamp(6) not null,                       ← BaseTimeEntity 의 @LastModifiedDate
+    role varchar(10) not null check ((role in ('USER','ADMIN'))),   ← @Enumerated(STRING) + length = 10
+    username varchar(20) not null unique,                   ← @Column(nullable = false, unique = true, length = 20)
+    name varchar(30) not null,
+    primary key (id))
+</code></pre>
+<p><code>justJoined</code> 필드는 <code>@Transient</code> 라서 열이 없다.</p>
+<h2 id="2-2-어노테이션-정리">2-2. 어노테이션 정리</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>어노테이션</th>
+<th>뜻</th>
+<th>테이블에서</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@Entity</code></td>
+<td>JPA 가 관리하는 클래스</td>
+<td>테이블 하나</td>
+</tr>
+<tr>
+<td><code>@Table(name = "members")</code></td>
+<td>테이블 이름 (없으면 클래스 이름 <code>member</code>)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>@Id</code></td>
+<td>기본 키</td>
+<td><code>primary key</code></td>
+</tr>
+<tr>
+<td><code>@GeneratedValue(strategy = IDENTITY)</code></td>
+<td>번호를 DB 가 매긴다</td>
+<td><code>generated by default as identity</code></td>
+</tr>
+<tr>
+<td><code>@Column(nullable = false)</code></td>
+<td>비어 있으면 안 된다</td>
+<td><code>not null</code></td>
+</tr>
+<tr>
+<td><code>@Column(length = 20)</code></td>
+<td>글자 길이 (기본 255)</td>
+<td><code>varchar(20)</code></td>
+</tr>
+<tr>
+<td><code>@Column(unique = true)</code></td>
+<td>같은 값이 두 번 올 수 없다</td>
+<td><code>unique</code></td>
+</tr>
+<tr>
+<td><code>@Column(updatable = false)</code></td>
+<td>UPDATE 문에 넣지 않는다 (처음 값을 지킨다)</td>
+<td>(SQL 에만 영향)</td>
+</tr>
+<tr>
+<td><code>@Enumerated(EnumType.STRING)</code></td>
+<td>enum 을 이름 글자로 저장</td>
+<td><code>varchar</code></td>
+</tr>
+<tr>
+<td><code>@Transient</code></td>
+<td>테이블에 저장하지 않는 필드</td>
+<td>열 없음</td>
+</tr>
+<tr>
+<td><code>@Lob</code></td>
+<td>아주 긴 글 (게시글 본문 등)</td>
+<td><code>text</code>/<code>oid</code> 등 DB 마다 다름</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote class="note">
+<p><strong><code>@Column</code> 을 안 쓰면?</strong> 필드는 <code>@Column</code> 이 없어도 <strong>모두</strong> 열이 된다 (기본값: null 가능, 길이 255). <code>@Column</code> 은 옵션을 바꾸고 싶을 때 쓴다.</p>
+</blockquote>
+<h2 id="2-3-기본-키-만들기---identity-와-sequence">2-3. 기본 키 만들기 - IDENTITY 와 SEQUENCE</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>전략</th>
+<th>번호를 누가</th>
+<th>특징</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>IDENTITY</code></td>
+<td>DB 가 INSERT 할 때 매긴다 (PostgreSQL identity, MySQL auto_increment)</td>
+<td>번호를 알려면 INSERT 를 <strong>바로</strong> 해야 한다 (3장에서 다시 본다)</td>
+</tr>
+<tr>
+<td><code>SEQUENCE</code></td>
+<td>DB 의 번호표 기계(시퀀스)에서 먼저 받아 온다</td>
+<td>INSERT 를 미뤄 모아 보낼 수 있다. PostgreSQL·Oracle 에 어울린다</td>
+</tr>
+<tr>
+<td><code>AUTO</code> (기본)</td>
+<td>Hibernate 가 DB 에 맞게 고른다</td>
+<td>PostgreSQL 이면 SEQUENCE</td>
+</tr>
+</tbody>
+</table></div>
+<p>본 과정과 이 교안은 이해하기 쉬운 <code>IDENTITY</code> 를 쓴다. 번호는 <code>Long</code> (null 이면 "아직 저장 안 된 객체" 라는 표시가 된다)으로 둔다.</p>
+<h2 id="2-4-enum-은-string-으로">2-4. enum 은 STRING 으로</h2>
+<div class="file"><span>📄 jpa-lab/src/main/java/com/example/jpalab/member/Role.java</span><a href="https://github.com/sinaboro/spring-boot-basics/blob/main/jpa-lab/src/main/java/com/example/jpalab/member/Role.java" target="_blank">GitHub 에서 보기</a></div>
+
+<pre><code class="language-java">package com.example.jpalab.member;
+
+/**
+ * 회원 등급. 엔티티에서 @Enumerated(EnumType.STRING) 으로 저장한다 (2장).
+ * STRING: DB 에 'USER', 'ADMIN' 글자로 저장 → 순서를 바꾸거나 중간에 새 값을 넣어도 안전하다.
+ */
+public enum Role {
+    USER,
+    ADMIN
+}
+</code></pre>
+<p><code>@Enumerated</code> 를 안 쓰면 기본은 <code>EnumType.ORDINAL</code> - enum 의 <strong>순서 번호</strong>(USER=0, ADMIN=1)를 저장한다. 나중에 누군가 <code>GUEST</code> 를 맨 앞에 끼워 넣으면 GUEST=0, USER=1, ADMIN=2 가 되어, <strong>이미 저장된 0 은 이제 GUEST 로 읽힌다.</strong> 회원 전원이 손님이 되어 버리는 사고다. 그래서 <strong>늘 <code>EnumType.STRING</code></strong> 을 쓴다. 저장 공간이 조금 더 들지만 안전하고, DB 를 직접 봐도 뜻을 알 수 있다.</p>
+<h2 id="2-5-만든-시각고친-시각-자동으로">2-5. 만든 시각·고친 시각 자동으로</h2>
+<p>글·회원·댓글 … 거의 모든 테이블에 "만든 시각", "고친 시각" 이 있다. 엔티티마다 같은 필드를 쓰는 대신 <strong>부모 클래스 하나</strong>로 뽑는다.</p>
+<div class="file"><span>📄 jpa-lab/src/main/java/com/example/jpalab/common/BaseTimeEntity.java</span><a href="https://github.com/sinaboro/spring-boot-basics/blob/main/jpa-lab/src/main/java/com/example/jpalab/common/BaseTimeEntity.java" target="_blank">GitHub 에서 보기</a></div>
+
+<pre><code class="language-java">package com.example.jpalab.common;
+
+import java.time.LocalDateTime;
+
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.MappedSuperclass;
+
+/**
+ * 만든 시각·고친 시각을 여러 엔티티가 함께 쓰도록 뽑아 둔 부모 클래스 (JPA 교안 2장).
+ *
+ * @MappedSuperclass : 이 클래스는 테이블이 되지 않는다. 물려받은 엔티티(Member, Post)의 테이블에 열만 더해 준다.
+ * @EntityListeners(AuditingEntityListener.class) : 저장·수정 직전에 스프링이 시각을 채워 준다.
+ *                                                    (JpaLabApplication 의 @EnableJpaAuditing 이 켜져 있어야 한다)
+ */
+@MappedSuperclass
+@EntityListeners(AuditingEntityListener.class)
+public abstract class BaseTimeEntity {
+
+    @CreatedDate                                   // 처음 저장(INSERT)할 때의 시각
+    @Column(nullable = false, updatable = false)   // updatable = false: UPDATE 문에 이 열을 넣지 않는다
+    private LocalDateTime createdAt;
+
+    @LastModifiedDate                              // 고칠(UPDATE) 때마다 바뀌는 시각
+    @Column(nullable = false)
+    private LocalDateTime updatedAt;
+
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public LocalDateTime getUpdatedAt() { return updatedAt; }
+}
+</code></pre>
+<ul>
+<li><code>@MappedSuperclass</code> - 이 클래스는 테이블이 되지 않는다. <strong>물려받은 엔티티의 테이블에 열만 더한다.</strong> (<code>Member extends BaseTimeEntity</code> → members 에 created_at, updated_at)</li>
+<li><code>@CreatedDate</code> / <code>@LastModifiedDate</code> - Spring Data 의 <strong>Auditing</strong> 기능이 저장·수정 직전에 시각을 채운다.</li>
+<li>이 기능은 <code>JpaLabApplication</code> 의 <strong><code>@EnableJpaAuditing</code></strong> 으로 켠다. 빠뜨리면 시각이 null 이라 <code>not null</code> 위반 오류가 난다.</li>
+</ul>
+<blockquote class="note">
+<p><strong>본 과정 게시판은 왜 이 방법을 쓰지 않았나?</strong> Auditing 의 <code>@LastModifiedDate</code> 는 <strong>어떤 열이든 바뀌면</strong> 고친 시각을 바꾼다. 게시판은 글을 열 때마다 조회수가 오르므로, 글을 고치지 않아도 "고친 시각" 이 바뀌어 버린다. 그래서 본 과정은 <code>update()</code> 메서드 안에서 직접 바꾸는 방법을 골랐다 (본 과정 5장 <code>Post</code>). 무엇을 "고침" 으로 볼지에 따라 고르면 된다.</p>
+</blockquote>
+<h2 id="2-6-실험---mappingtest">2-6. 실험 - MappingTest</h2>
+<div class="file"><span>📄 jpa-lab/src/test/java/com/example/jpalab/ch2/MappingTest.java</span><a href="https://github.com/sinaboro/spring-boot-basics/blob/main/jpa-lab/src/test/java/com/example/jpalab/ch2/MappingTest.java" target="_blank">GitHub 에서 보기</a></div>
+
+<pre><code class="language-java">package com.example.jpalab.ch2;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.dao.DataIntegrityViolationException;
+
+import com.example.jpalab.LabTestSupport;
+import com.example.jpalab.member.Member;
+import com.example.jpalab.member.Role;
+
+/**
+ * JPA 교안 2장 - 엔티티 매핑.
+ * IntelliJ: 클래스나 메서드 왼쪽의 ▶ 를 눌러 실행하고, 아래 실행 창에 찍힌 SQL 을 본다.
+ */
+class MappingTest extends LabTestSupport {
+
+    @Test
+    void 엔티티를_저장하면_INSERT_가_나간다() {
+        step(&quot;save() 호출&quot;);
+        Member saved = memberRepository.save(new Member(&quot;hong&quot;, &quot;홍길동&quot;, Role.USER));
+        step(&quot;저장된 객체: &quot; + saved + &quot;, 만든 시각 = &quot; + saved.getCreatedAt());
+
+        step(&quot;DB 에 정말 들어갔는지 SQL 로 직접 확인 (JDBC)&quot;);
+        jdbc.queryForList(&quot;SELECT id, username, name, role FROM jpa_lab.members&quot;)
+                .forEach(row -&gt; System.out.println(&quot;  &quot; + row));
+
+        assertThat(saved.getId()).isEqualTo(1L);   // 번호는 DB 가 매겼다
+    }
+
+    @Test
+    void 고친_시각은_저절로_바뀐다() throws InterruptedException {
+        Member saved = memberRepository.save(new Member(&quot;hong&quot;, &quot;홍길동&quot;, Role.USER));
+        step(&quot;처음:   createdAt=&quot; + saved.getCreatedAt() + &quot;, updatedAt=&quot; + saved.getUpdatedAt());
+
+        Thread.sleep(1000);   // 시각 차이가 보이도록 1초 쉰다
+        tx.executeWithoutResult(status -&gt; {
+            Member m = memberRepository.findById(1L).orElseThrow();
+            m.changeName(&quot;홍길순&quot;);                 // save() 없이 값만 바꾼다 → 트랜잭션 끝에 UPDATE (3장 변경 감지)
+        });
+
+        Member after = memberRepository.findById(1L).orElseThrow();
+        step(&quot;고친 뒤: createdAt=&quot; + after.getCreatedAt() + &quot;, updatedAt=&quot; + after.getUpdatedAt());
+        assertThat(after.getUpdatedAt()).isAfter(after.getCreatedAt());
+    }
+
+    @Test
+    void Transient_필드는_저장되지_않는다() {
+        Member m = new Member(&quot;hong&quot;, &quot;홍길동&quot;, Role.USER);
+        step(&quot;new 로 만든 직후 justJoined = &quot; + m.isJustJoined());
+        memberRepository.save(m);
+
+        Member fromDb = tx.execute(status -&gt; {
+            em.clear();                            // 들고 있던 객체를 버리고 DB 에서 새로 읽게 한다
+            return memberRepository.findById(1L).orElseThrow();
+        });
+        step(&quot;DB 에서 다시 읽은 justJoined = &quot; + fromDb.isJustJoined() + &quot;  (열이 없으니 기본값 false)&quot;);
+        assertThat(fromDb.isJustJoined()).isFalse();
+    }
+
+    @Test
+    void 같은_아이디를_두_번_저장하면_UNIQUE_위반() {
+        memberRepository.save(new Member(&quot;hong&quot;, &quot;홍길동&quot;, Role.USER));
+        step(&quot;같은 username 으로 한 번 더 저장&quot;);
+        DataIntegrityViolationException e = assertThrows(DataIntegrityViolationException.class,
+                () -&gt; memberRepository.save(new Member(&quot;hong&quot;, &quot;가짜홍&quot;, Role.USER)));
+        step(&quot;예외: &quot; + e.getClass().getSimpleName());
+    }
+}
+</code></pre>
+<h3 id="저장하면-insert">저장하면 INSERT</h3>
+<div class="out">실행 결과</div>
+
+<pre><code class="language-text">▶ save() 호출
+Hibernate: insert into jpa_lab.members (created_at,name,role,updated_at,username) values (?,?,?,?,?)
+▶ 저장된 객체: Member(id=1, username=hong, name=홍길동), 만든 시각 = 2026-12-03T10:30:07.525254900
+▶ DB 에 정말 들어갔는지 SQL 로 직접 확인 (JDBC)
+  {id=1, username=hong, name=홍길동, role=USER}
+</code></pre>
+<p><code>save()</code> 직후에 <code>getId()</code> 가 1 이다. IDENTITY 전략이라 INSERT 를 바로 보내고 DB 가 매긴 번호를 받아 왔다. <code>role</code> 은 글자 <code>USER</code> 로 들어갔다.</p>
+<h3 id="고친-시각은-저절로-바뀐다">고친 시각은 저절로 바뀐다</h3>
+<div class="out">실행 결과</div>
+
+<pre><code class="language-text">Hibernate: insert into jpa_lab.members (created_at,name,role,updated_at,username) values (?,?,?,?,?)
+▶ 처음:   createdAt=2026-12-03T10:30:07.712389900, updatedAt=2026-12-03T10:30:07.712389900
+Hibernate: select m1_0.id,m1_0.created_at,m1_0.name,m1_0.role,m1_0.updated_at,m1_0.username from jpa_lab.members m1_0 where m1_0.id=?
+Hibernate: update jpa_lab.members set name=?,role=?,updated_at=?,username=? where id=?
+Hibernate: select m1_0.id,m1_0.created_at,m1_0.name,m1_0.role,m1_0.updated_at,m1_0.username from jpa_lab.members m1_0 where m1_0.id=?
+▶ 고친 뒤: createdAt=2026-12-03T10:30:07.712390, updatedAt=2026-12-03T10:30:08.725756
+</code></pre>
+<p>트랜잭션 안에서 이름만 바꿨는데 UPDATE 가 나가고 <code>updated_at</code> 이 1초 뒤의 시각으로 바뀌었다. <strong>save() 를 부르지 않았는데도</strong> UPDATE 가 나간 까닭은 3장(변경 감지)에서 본다.</p>
+<p>UPDATE 문을 잘 보면 <code>set name=?,role=?,updated_at=?,username=?</code> 이다. Hibernate 는 바뀐 열만이 아니라 <strong>고칠 수 있는 열을 모두</strong> 넣는다 (같은 모양의 SQL 을 다시 쓰려고). 그 속에 <code>created_at</code> 은 없다. <code>@Column(updatable = false)</code> 덕분이다.</p>
+<blockquote class="note">
+<p>처음 찍은 시각은 <code>...17.891448200</code>(나노초 9자리), DB 에서 다시 읽은 시각은 <code>...17.891448</code> 이다. PostgreSQL 의 <code>timestamp(6)</code> 은 <strong>마이크로초(6자리)까지만</strong> 저장하기 때문이다. 본 과정 5장 <code>Post</code> 가 시각을 <code>truncatedTo(ChronoUnit.MICROS)</code> 로 미리 잘라 두는 까닭이 이것이다.</p>
+</blockquote>
+<h3 id="transient-는-저장되지-않는다">@Transient 는 저장되지 않는다</h3>
+<div class="out">실행 결과</div>
+
+<pre><code class="language-text">▶ new 로 만든 직후 justJoined = true
+Hibernate: insert into jpa_lab.members (created_at,name,role,updated_at,username) values (?,?,?,?,?)
+Hibernate: select m1_0.id,m1_0.created_at,m1_0.name,m1_0.role,m1_0.updated_at,m1_0.username from jpa_lab.members m1_0 where m1_0.id=?
+▶ DB 에서 다시 읽은 justJoined = false  (열이 없으니 기본값 false)
+</code></pre>
+<h3 id="unique-위반">unique 위반</h3>
+<div class="out">실행 결과</div>
+
+<pre><code class="language-text">Hibernate: insert into jpa_lab.members (created_at,name,role,updated_at,username) values (?,?,?,?,?)
+▶ 같은 username 으로 한 번 더 저장
+Hibernate: insert into jpa_lab.members (created_at,name,role,updated_at,username) values (?,?,?,?,?)
+2026-12-03T10:30:07.657+09:00  WARN 18172 --- [jpa-lab] [    Test worker] org.hibernate.orm.jdbc.error             : HHH000247: ErrorCode: 0, SQLState: 23505
+2026-12-03T10:30:07.657+09:00  WARN 18172 --- [jpa-lab] [    Test worker] org.hibernate.orm.jdbc.error             : ERROR: duplicate key value violates unique constraint &quot;members_username_key&quot;
+  세부 정보: Key (username)=(hong) already exists.
+▶ 예외: DataIntegrityViolationException
+</code></pre>
+<p>DB 가 <code>duplicate key value violates unique constraint "members_username_key"</code> (같은 키가 이미 있다)로 두 번째 INSERT 를 막았고, Spring 은 그것을 <code>DataIntegrityViolationException</code> 으로 바꿔 알려 준다. 실제 회원 가입에서는 저장 전에 <code>existsByUsername()</code> 으로 먼저 확인해서 친절한 오류 글을 보여 준다 (본 과정 10장 <code>MemberService</code>).</p>
+<h2 id="2-7-엔티티를-만들-때의-약속">2-7. 엔티티를 만들 때의 약속</h2>
+<ul>
+<li><strong>빈 생성자</strong>를 <code>protected</code> 로 둔다. JPA 가 DB 에서 읽은 값으로 객체를 만들 때 쓴다. 우리 코드에서는 쓰지 않으니 public 일 필요가 없다.</li>
+<li><strong>setter 를 만들지 않는다.</strong> <code>changeName()</code>, <code>update()</code> 처럼 하는 일이 드러나는 메서드로만 바꾼다 (본 과정 5장).</li>
+<li><code>toString()</code> 에 연관된 엔티티(글쓴이, 댓글 목록)를 넣지 않는다. 출력만 해도 SQL 이 나가거나(7장), 서로를 부르다 끝없이 돈다.</li>
+<li>엔티티를 그대로 화면·API 로 내보내지 않는다. DTO 로 바꿔 내보낸다 (본 과정 6장, 이 교안 8장).</li>
+</ul>
+<h2 id="2-8-실습">2-8. 실습</h2>
+<ol>
+<li><code>Member</code> 에 <code>@Column(length = 50) private String email;</code> 을 더하고 <code>JpaLabApplication</code> 을 실행해 create table 문이 어떻게 바뀌는지 보시오.</li>
+<li><code>Role</code> 의 <code>@Enumerated(EnumType.STRING)</code> 을 지우고 실행하면 role 열의 타입과 값은? (psql 로 확인. 확인 뒤 되돌린다)</li>
+<li><code>JpaLabApplication</code> 의 <code>@EnableJpaAuditing</code> 을 지우고 <code>MappingTest</code> 를 돌리면 어떤 오류가 나나?</li>
+</ol>
+<h2 id="정리">정리</h2>
+<ul>
+<li>필드는 모두 열이 된다. <code>@Column</code> 으로 not null·길이·unique 를 정하고, 저장하지 않을 필드는 <code>@Transient</code>.</li>
+<li>기본 키는 <code>@Id</code> + <code>@GeneratedValue(IDENTITY)</code>, 타입은 <code>Long</code>.</li>
+<li>enum 은 <strong>반드시 <code>EnumType.STRING</code></strong>.</li>
+<li>시각 자동 기록: <code>@MappedSuperclass</code> + <code>@CreatedDate</code>/<code>@LastModifiedDate</code> + <code>@EnableJpaAuditing</code>.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li><code>@Column</code> 이 없는 <code>String nickname</code> 필드는 어떤 열이 되나?</li>
+<li><code>EnumType.ORDINAL</code> 이 위험한 까닭을 예를 들어 설명하시오.</li>
+<li><code>@MappedSuperclass</code> 와 <code>@Entity</code> 의 차이는?</li>
+<li><code>@Column(updatable = false)</code> 는 언제 쓰나?</li>
+<li>엔티티에 빈 생성자가 필요한 까닭은?</li>
+</ol>
+<nav class="pager"><a href="ch01.html"><small>← 이전</small>1장 JPA 한눈에 보기</a><a class="next" href="ch03.html"><small>다음 →</small>3장 영속성 컨텍스트</a></nav>
+</article></div>
+<footer>JPA 보충 교안 · 강사 김대철 · <a href="https://github.com/sinaboro/spring-boot-basics">GitHub</a></footer>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/powershell.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/dockerfile.min.js"></script>
+<script>
+document.querySelectorAll('pre code').forEach(function(el){
+  if(window.hljs && !/language-(text|plaintext)/.test(el.className)){ try{ hljs.highlightElement(el); }catch(e){} }
+  var b=document.createElement('button'); b.className='copy'; b.textContent='복사';
+  b.onclick=function(){                       // 코드 상자의 글자를 그대로 클립보드에 복사
+    navigator.clipboard.writeText(el.innerText).then(function(){
+      b.textContent='복사됨'; b.classList.add('ok');
+      setTimeout(function(){ b.textContent='복사'; b.classList.remove('ok'); },1500);
+    });
+  };
+  el.parentNode.appendChild(b);
+});
+</script>
+</body></html>

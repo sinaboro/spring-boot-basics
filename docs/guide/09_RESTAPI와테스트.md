@@ -71,6 +71,8 @@ import org.springframework.data.domain.Page;
  */
 public record PageResponse<T>(List<T> content, int page, int size, long totalElements, int totalPages) {
 
+    // <T>: 글이든 회원이든 어떤 목록에도 쓸 수 있게 타입을 비워 둔 것 (제네릭). PageResponse<PostResponse> 처럼 쓴다
+    // page.getNumber() 는 0 부터 센 쪽 번호
     public static <T> PageResponse<T> from(Page<T> page) {
         return new PageResponse<>(page.getContent(), page.getNumber(), page.getSize(),
                 page.getTotalElements(), page.getTotalPages());

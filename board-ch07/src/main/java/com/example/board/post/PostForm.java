@@ -7,13 +7,15 @@ package com.example.board.post;
  */
 public class PostForm {
 
-    private String title;
-    private String content;
-    private String author;
+    private String title;     // 입력 칸 name="title" 의 값이 들어온다
+    private String content;   // <textarea name="content">
+    private String author;    // 글쓴이 (10장에서 로그인한 회원으로 바뀐다)
 
+    // 빈 생성자: 글쓰기 화면을 처음 열 때 빈 폼을 만들고, 폼을 보낼 때 Spring 이 이것으로 만든 뒤 setter 로 값을 넣는다
     public PostForm() {
     }
 
+    // 고치기 화면: 이미 쓴 글의 값을 채운 폼을 만들 때 (PostService.getForm)
     public PostForm(String title, String content, String author) {
         this.title = title;
         this.content = content;
