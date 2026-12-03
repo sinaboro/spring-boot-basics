@@ -341,6 +341,7 @@ Hibernate: select p1_0.id,p1_0.author_id,p1_0.content,p1_0.created_at,p1_0.title
 <h2 id="4-8-주의할-점-세-가지">4-8. 주의할 점 세 가지</h2>
 <p><strong>① rollback 은 RuntimeException 에서만</strong> 기본으로 일어난다. <code>IOException</code> 같은 <strong>체크 예외</strong>(throws 를 써야 하는 예외)는 commit 된다. 체크 예외에도 되돌리려면 <code>@Transactional(rollbackFor = Exception.class)</code>.</p>
 <p><strong>② 같은 클래스 안에서 부르면 <code>@Transactional</code> 이 안 먹는다.</strong> Spring 은 서비스 객체를 <strong>대리 객체(프록시)</strong> 로 감싸서, 바깥에서 메서드를 부를 때 트랜잭션을 연다. 그런데 클래스 <strong>안에서</strong> <code>this.다른메서드()</code> 로 부르면 대리 객체를 거치지 않는다. <code>PostService.writeTwoThenFail()</code> 이 안에서 <code>write()</code> 를 부르지만, 바깥 메서드에 이미 <code>@Transactional</code> 이 있어 그 트랜잭션 안에서 함께 돌았을 뿐이다. 만약 바깥 메서드에 <code>@Transactional</code> 이 없었다면 <code>write()</code> 의 <code>@Transactional</code> 은 무시된다.</p>
+<figure><a href="../images/fig_j_tx_proxy.png" target="_blank"><img src="../images/fig_j_tx_proxy.png" alt="바깥에서 부르면 프록시가 트랜잭션을 열고 닫는다. 진짜 객체 안에서 this 로 부르면 프록시를 거치지 않는다" loading="lazy"></a><figcaption>바깥에서 부르면 프록시가 트랜잭션을 열고 닫는다. 진짜 객체 안에서 this 로 부르면 프록시를 거치지 않는다</figcaption></figure>
 <p><strong>③ <code>public</code> 메서드에만</strong> 붙인다. private 메서드에 붙여도 동작하지 않는다.</p>
 <h2 id="4-9-실습">4-9. 실습</h2>
 <ol>

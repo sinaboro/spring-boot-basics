@@ -316,6 +316,10 @@ implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1'
 
 기능을 고칠 때마다 브라우저와 curl 로 모든 것을 다시 확인하기는 힘들다. **테스트 코드**를 써 두면 명령 하나로 모든 기능을 확인할 수 있다.
 
+![두 가지 테스트가 켜는 범위 - @DataJpaTest 는 저장소와 DB 만, @SpringBootTest + MockMvc 는 요청부터 DB 까지 전부](../images/fig_test_kinds.png)
+
+이 장에서는 두 종류를 쓴다. **저장소 테스트(@DataJpaTest)** 는 JPA 부분만 켜서 빠르고, 쿼리 메서드가 맞는지 본다. **API 테스트(@SpringBootTest + MockMvc)** 는 스프링을 통째로 켜고 가짜 요청을 보내서, 주소·상태 코드·JSON 까지 확인한다. 둘 다 진짜 PostgreSQL 대신 메모리 DB(H2)를 쓰므로 Docker 를 켜지 않아도 된다.
+
 ### 테스트용 DB - H2
 
 테스트할 때마다 Docker DB 를 켜고 데이터를 지우기는 번거롭다. 테스트에서는 메모리 안에서 도는 **H2** 데이터베이스를 쓴다.

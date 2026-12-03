@@ -112,9 +112,10 @@ def main():
        python tools/make_figures.py fig_t_ssr  이름이 맞는 그림만"""
     import sys
     import figures_lab
+    import figures_more
     import figures_spring
     only = sys.argv[1:]
-    for f in figures_spring.ALL + figures_lab.ALL:
+    for f in figures_spring.ALL + figures_lab.ALL + figures_more.ALL:
         if not only or f.__name__ in only:
             f()
 

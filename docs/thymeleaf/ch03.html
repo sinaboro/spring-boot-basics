@@ -251,6 +251,8 @@ footer{padding:40px 0 50px;color:var(--sub);font-size:14px;text-align:center}
     ...
 </code></pre>
 <p>세 번째 카드를 보자. 사용자가 쓴 <code>&lt;script&gt;</code> 가 <code>&amp;lt;script&amp;gt;</code> 로 바뀌어 들어갔다. 브라우저는 이것을 <strong>글자</strong>로 보여 줄 뿐 실행하지 않는다.</p>
+<figure><a href="../images/fig_t_xss.png" target="_blank"><img src="../images/fig_t_xss.png" alt="같은 글을 th:text 로 넣으면 글자로만 보이고(안전), th:utext 로 넣으면 브라우저가 스크립트를 실행한다(XSS)" loading="lazy"></a><figcaption>같은 글을 th:text 로 넣으면 글자로만 보이고(안전), th:utext 로 넣으면 브라우저가 스크립트를 실행한다(XSS)</figcaption></figure>
+<p><code>&amp;lt;</code> 는 "글자 &lt; 를 보여 줘라" 라는 HTML 의 약속(엔티티)이다. <code>&amp;gt;</code> 는 <code>&gt;</code>, <code>&amp;amp;</code> 는 <code>&amp;</code>, <code>&amp;#39;</code> 는 작은따옴표다. 브라우저 화면에는 <code>&lt;script&gt;</code> 로 보이지만 태그로 해석되지 않는다.</p>
 <blockquote class="note">
 <p><strong>XSS (교차 사이트 스크립팅)</strong> 게시판 글이나 댓글에 <code>&lt;script&gt;남의 쿠키를 훔치는 코드&lt;/script&gt;</code> 를 써 두면, 그 글을 여는 다른 사람의 브라우저에서 코드가 실행된다. 이것이 XSS 공격이다. <strong>사용자가 입력한 값은 반드시 <code>th:text</code> 로</strong> 보여 준다. <code>th:utext</code> 에 사용자 입력을 넣는 순간 구멍이 생긴다.</p>
 </blockquote>

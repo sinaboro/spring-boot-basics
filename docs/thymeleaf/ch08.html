@@ -109,21 +109,50 @@ footer{padding:40px 0 50px;color:var(--sub);font-size:14px;text-align:center}
 
 <pre><code class="language-text">org.thymeleaf.exceptions.TemplateInputException: Error resolving template [book/lsit], template might not exist or might not be accessible by any of the configured Template Resolvers
 org.thymeleaf.exceptions.TemplateInputException: An error happened during template parsing (template: &quot;class path resource [templates/mistakes/null-value.html]&quot; - line 8, col 8)
-Caused by: org.attoparser.ParseException: (Line = 8, Column = 30)
 Caused by: org.thymeleaf.exceptions.TemplateProcessingException: Exception evaluating SpringEL expression: &quot;user.name&quot; (template: &quot;mistakes/null-value&quot; - line 8, col 8)
 Caused by: org.springframework.expression.spel.SpelEvaluationException: EL1007E: Property or field 'name' cannot be found on null
 org.springframework.expression.spel.SpelEvaluationException: EL1007E: Property or field 'name' cannot be found on null
 org.thymeleaf.exceptions.TemplateInputException: An error happened during template parsing (template: &quot;class path resource [templates/mistakes/no-object.html]&quot; - line 9, col 28)
-Caused by: org.attoparser.ParseException: (Line = 9, Column = 47)
 Caused by: org.thymeleaf.exceptions.TemplateProcessingException: Error during execution of processor 'org.thymeleaf.spring6.processor.SpringInputGeneralFieldTagProcessor' (template: &quot;mistakes/no-object&quot; - line 9, col 28)
 Caused by: java.lang.IllegalStateException: Neither BindingResult nor plain target object for bean name 'bookForm' available as request attribute
 java.lang.IllegalStateException: Neither BindingResult nor plain target object for bean name 'bookForm' available as request attribute
 org.thymeleaf.exceptions.TemplateInputException: An error happened during template parsing (template: &quot;class path resource [templates/mistakes/no-property.html]&quot; - line 8, col 8)
-Caused by: org.attoparser.ParseException: (Line = 8, Column = 34)
 Caused by: org.thymeleaf.exceptions.TemplateProcessingException: Exception evaluating SpringEL expression: &quot;user.nickname&quot; (template: &quot;mistakes/no-property&quot; - line 8, col 8)
 Caused by: org.springframework.expression.spel.SpelEvaluationException: EL1008E: Property or field 'nickname' cannot be found on object of type 'com.example.thymeleaf.lab.LabController$User' - maybe not public or not valid?
 org.springframework.expression.spel.SpelEvaluationException: EL1008E: Property or field 'nickname' cannot be found on object of type 'com.example.thymeleaf.lab.LabController$User' - maybe not public or not valid?
 </code></pre>
+<p><strong>왜 같은 내용이 두세 번 나오나?</strong> 예외는 겹겹이 포장되어 올라온다. 맨 안쪽의 진짜 원인(<code>SpelEvaluationException</code>)을 Thymeleaf 가 "식을 계산하다 실패했다(<code>TemplateProcessingException</code>)" 로 한 번 싸고, 다시 "템플릿을 처리하다 실패했다(<code>TemplateInputException</code>)" 로 싼다. 로그에는 바깥 포장부터 찍히고, 안쪽으로 갈수록 <code>Caused by:</code> 가 붙는다. 그래서 <strong>맨 마지막 <code>Caused by:</code></strong> 가 진짜 원인이고, 맨 위 줄의 <code>line 8, col 8</code> 이 틀린 곳이다. Spring 이 원인 예외를 한 번 더 따로 찍기 때문에 같은 줄이 바로 아래에 또 보인다.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>맨 마지막 Caused by</th>
+<th>뜻</th>
+<th>실수</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Error resolving template [book/lsit]</code></td>
+<td>그 이름의 템플릿 파일이 없다</td>
+<td>① 이름 오타</td>
+</tr>
+<tr>
+<td><code>EL1007E ... cannot be found on null</code></td>
+<td>null 인 값에서 속성을 꺼냈다</td>
+<td>② null</td>
+</tr>
+<tr>
+<td><code>Neither BindingResult nor plain target object for bean name 'bookForm'</code></td>
+<td>th:object 에 쓸 객체가 Model 에 없다</td>
+<td>③ 폼 객체</td>
+</tr>
+<tr>
+<td><code>EL1008E ... cannot be found on object of type ...User</code></td>
+<td>그 클래스에 그런 속성(getter)이 없다</td>
+<td>④ 속성 이름</td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="8-2-자주-하는-실수-네-가지">8-2. 자주 하는 실수 네 가지</h2>
 <h3 id="①-템플릿-이름-오타">① 템플릿 이름 오타</h3>
 <div class="file"><span>📄 thymeleaf-lab/src/main/java/com/example/thymeleaf/lab/MistakeController.java</span><a href="https://github.com/sinaboro/spring-boot-basics/blob/main/thymeleaf-lab/src/main/java/com/example/thymeleaf/lab/MistakeController.java" target="_blank">GitHub 에서 보기</a></div>
@@ -482,6 +511,7 @@ Consider enabling configuration cache to speed up this build: https://docs.gradl
 </tr>
 </tbody>
 </table></div>
+<figure><a href="../images/fig_paging.png" target="_blank"><img src="../images/fig_paging.png" alt="주소의 page → Pageable → SQL → Page → 화면의 쪽 번호. 번호는 0 부터라서 화면에는 +1" loading="lazy"></a><figcaption>주소의 page → Pageable → SQL → Page → 화면의 쪽 번호. 번호는 0 부터라서 화면에는 +1</figcaption></figure>
 <p><strong>쪽 번호 부분</strong>을 자세히 보자. <code>page</code> 는 Spring Data 의 <code>Page</code> 객체로, <code>number</code> 는 <strong>0 부터</strong> 센 지금 쪽 번호, <code>totalPages</code> 는 전체 쪽 수다 (JPA 교안 5장).</p>
 <pre><code class="language-html">&lt;a th:each=&quot;i : ${#numbers.sequence(0, page.totalPages - 1)}&quot;
    th:href=&quot;@{/posts(page=${i}, keyword=${keyword})}&quot;

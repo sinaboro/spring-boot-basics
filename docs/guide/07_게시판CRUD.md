@@ -19,6 +19,10 @@
 
 > HTML 폼은 **GET 과 POST 만** 보낼 수 있다. 그래서 화면용 주소는 고치기·지우기도 POST 로 받고, 주소 끝에 `/edit`, `/delete` 를 붙여 구별한다. PUT·DELETE 는 9장의 API 에서 쓴다.
 
+![게시판 화면과 주소의 흐름 - 화면을 여는 것은 GET, 데이터를 바꾸는 것은 POST, POST 가 끝나면 redirect](../images/fig_crud_flow.png)
+
+그림의 규칙 두 가지만 기억하면 컨트롤러가 쉽게 읽힌다. **① 화면을 여는 주소는 GET** (`/posts`, `/posts/{id}`, `/posts/new`, `/posts/{id}/edit`), **② 데이터를 바꾸는 주소는 POST 이고 끝나면 redirect** 한다 (저장 → 읽기 화면, 지우기 → 목록).
+
 ## 7-2. 컨트롤러
 
 <!-- file: board-ch07/src/main/java/com/example/board/post/PostController.java -->
@@ -121,7 +125,9 @@ public class PostController {
 글이 1000개라면 한 화면에 모두 보여 줄 수 없다. 10개씩 **쪽(page)** 으로 나눈다.
 
 - 컨트롤러의 `Pageable` 매개변수는 주소의 `?page=1&size=10&sort=id,desc` 를 받아 준다. 값이 없으면 `@PageableDefault` 의 값(10개씩, 번호 큰 것부터)을 쓴다.
-- 저장소에 `Pageable` 을 넘기면 SQL 에 `LIMIT`·`OFFSET`·`ORDER BY` 를 붙이고, 전체 개수를 세는 `count` 쿼리까지 실행해 **`Page`** 로 돌려준다.
+- 저장소에 `Pageable` 을 넘기면 SQL 에 "몇 개 건너뛰고(OFFSET) 몇 개만(LIMIT)" 과 `ORDER BY` 를 붙이고, 전체 개수를 세는 `count` 쿼리까지 실행해 **`Page`** 로 돌려준다. (PostgreSQL 로그에는 `offset ? rows fetch first ? rows only` 모양으로 찍힌다. LIMIT·OFFSET 과 같은 뜻이다)
+
+![주소의 page 가 Pageable → SQL(offset) → Page → 화면의 쪽 번호로 이어진다. 쪽 번호는 0 부터](../images/fig_paging.png)
 
 | `Page` 의 값 | 뜻 |
 |---|---|
@@ -306,6 +312,8 @@ return "redirect:/posts/" + id;
 ```
 
 `fragments/layout.html` 의 `flash` 조각이 `${message}` 가 있을 때만 초록 띠를 그린다.
+
+![flash 값은 redirect 너머 다음 화면에 딱 한 번 전해지고, 새로고침하면 사라진다](../images/fig_flash.png)
 
 ## 7-7. 연습용 데이터 - CommandLineRunner
 

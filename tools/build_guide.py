@@ -170,12 +170,14 @@ S["body"] = ParagraphStyle("body", fontName="Body", fontSize=9.6, leading=15.5, 
 S["bullet"] = ParagraphStyle("bullet", parent=S["body"], leftIndent=13, bulletIndent=3, spaceAfter=2)
 S["bullet2"] = ParagraphStyle("bullet2", parent=S["bullet"], leftIndent=26, bulletIndent=16)
 S["h1"] = ParagraphStyle("h1", fontName="BodyB", fontSize=18, leading=24, textColor=colors.white)
+# 제목은 keepWithNext 로 다음 것과 묶지 않는다. 다음 것이 긴 코드 상자면 제목과 함께 통째로 다음 쪽으로 넘어가
+# 앞 쪽이 반쯤 비기 때문이다. 대신 제목 앞에 CondPageBreak(남은 높이가 모자라면 쪽 넘김)를 넉넉히 둔다 (parse 참고).
 S["h2"] = ParagraphStyle("h2", fontName="BodyB", fontSize=13.5, leading=19, textColor=NAVY,
-                         spaceBefore=12, spaceAfter=5, keepWithNext=1)
+                         spaceBefore=12, spaceAfter=5)
 S["h3"] = ParagraphStyle("h3", fontName="BodyB", fontSize=11, leading=16, textColor=BLUE,
-                         spaceBefore=8, spaceAfter=3, keepWithNext=1)
+                         spaceBefore=8, spaceAfter=3)
 S["h4"] = ParagraphStyle("h4", fontName="BodyB", fontSize=9.8, leading=15, textColor=colors.HexColor("#374151"),
-                         spaceBefore=5, spaceAfter=2, keepWithNext=1)
+                         spaceBefore=5, spaceAfter=2)
 S["where"] = ParagraphStyle("where", fontName="BodyB", fontSize=8.2, leading=11, spaceBefore=3,
                             spaceAfter=1.5, keepWithNext=1)
 S["cell"] = ParagraphStyle("cell", fontName="Body", fontSize=8.6, leading=12.5)
@@ -494,11 +496,11 @@ def parse(text):
         elif s.startswith("# "):
             flow += [NextPageTemplate("body"), PageBreak(), ChapterBanner(s[2:]), Spacer(1, 10)]
         elif s.startswith("## "):
-            flow += [CondPageBreak(35 * mm), Paragraph(inline(s[3:]), S["h2"])]
+            flow += [CondPageBreak(45 * mm), Paragraph(inline(s[3:]), S["h2"])]
         elif s.startswith("### "):
-            flow += [CondPageBreak(25 * mm), Paragraph(inline(s[4:]), S["h3"])]
+            flow += [CondPageBreak(35 * mm), Paragraph(inline(s[4:]), S["h3"])]
         elif s.startswith("#### "):
-            flow += [CondPageBreak(20 * mm), Paragraph(inline(s[5:]), S["h4"])]
+            flow += [CondPageBreak(25 * mm), Paragraph(inline(s[5:]), S["h4"])]
         elif s == "@@toc":
             toc = TableOfContents()
             toc.levelStyles = [S["toc1"], S["toc2"]]

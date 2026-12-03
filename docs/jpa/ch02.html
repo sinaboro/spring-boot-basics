@@ -290,6 +290,7 @@ public enum Role {
 }
 </code></pre>
 <p><code>@Enumerated</code> 를 안 쓰면 기본은 <code>EnumType.ORDINAL</code> - enum 의 <strong>순서 번호</strong>(USER=0, ADMIN=1)를 저장한다. 나중에 누군가 <code>GUEST</code> 를 맨 앞에 끼워 넣으면 GUEST=0, USER=1, ADMIN=2 가 되어, <strong>이미 저장된 0 은 이제 GUEST 로 읽힌다.</strong> 회원 전원이 손님이 되어 버리는 사고다. 그래서 <strong>늘 <code>EnumType.STRING</code></strong> 을 쓴다. 저장 공간이 조금 더 들지만 안전하고, DB 를 직접 봐도 뜻을 알 수 있다.</p>
+<figure><a href="../images/fig_j_enum.png" target="_blank"><img src="../images/fig_j_enum.png" alt="ORDINAL 은 순서 번호를 저장해서 enum 순서가 바뀌면 뜻이 바뀐다. STRING 은 이름을 저장해서 안전하다" loading="lazy"></a><figcaption>ORDINAL 은 순서 번호를 저장해서 enum 순서가 바뀌면 뜻이 바뀐다. STRING 은 이름을 저장해서 안전하다</figcaption></figure>
 <h2 id="2-5-만든-시각고친-시각-자동으로">2-5. 만든 시각·고친 시각 자동으로</h2>
 <p>글·회원·댓글 … 거의 모든 테이블에 "만든 시각", "고친 시각" 이 있다. 엔티티마다 같은 필드를 쓰는 대신 <strong>부모 클래스 하나</strong>로 뽑는다.</p>
 <div class="file"><span>📄 jpa-lab/src/main/java/com/example/jpalab/common/BaseTimeEntity.java</span><a href="https://github.com/sinaboro/spring-boot-basics/blob/main/jpa-lab/src/main/java/com/example/jpalab/common/BaseTimeEntity.java" target="_blank">GitHub 에서 보기</a></div>
@@ -331,6 +332,9 @@ public abstract class BaseTimeEntity {
 </code></pre>
 <ul>
 <li><code>@MappedSuperclass</code> - 이 클래스는 테이블이 되지 않는다. <strong>물려받은 엔티티의 테이블에 열만 더한다.</strong> (<code>Member extends BaseTimeEntity</code> → members 에 created_at, updated_at)</li>
+</ul>
+<figure><a href="../images/fig_j_mapped.png" target="_blank"><img src="../images/fig_j_mapped.png" alt="부모 클래스의 필드가 자식 엔티티마다의 테이블에 열로 더해진다. 부모의 테이블은 없다" loading="lazy"></a><figcaption>부모 클래스의 필드가 자식 엔티티마다의 테이블에 열로 더해진다. 부모의 테이블은 없다</figcaption></figure>
+<ul>
 <li><code>@CreatedDate</code> / <code>@LastModifiedDate</code> - Spring Data 의 <strong>Auditing</strong> 기능이 저장·수정 직전에 시각을 채운다.</li>
 <li>이 기능은 <code>JpaLabApplication</code> 의 <strong><code>@EnableJpaAuditing</code></strong> 으로 켠다. 빠뜨리면 시각이 null 이라 <code>not null</code> 위반 오류가 난다.</li>
 </ul>

@@ -139,6 +139,8 @@ footer{padding:40px 0 50px;color:var(--sub);font-size:14px;text-align:center}
 <blockquote class="note">
 <p>HTML 폼은 <strong>GET 과 POST 만</strong> 보낼 수 있다. 그래서 화면용 주소는 고치기·지우기도 POST 로 받고, 주소 끝에 <code>/edit</code>, <code>/delete</code> 를 붙여 구별한다. PUT·DELETE 는 9장의 API 에서 쓴다.</p>
 </blockquote>
+<figure><a href="../images/fig_crud_flow.png" target="_blank"><img src="../images/fig_crud_flow.png" alt="게시판 화면과 주소의 흐름 - 화면을 여는 것은 GET, 데이터를 바꾸는 것은 POST, POST 가 끝나면 redirect" loading="lazy"></a><figcaption>게시판 화면과 주소의 흐름 - 화면을 여는 것은 GET, 데이터를 바꾸는 것은 POST, POST 가 끝나면 redirect</figcaption></figure>
+<p>그림의 규칙 두 가지만 기억하면 컨트롤러가 쉽게 읽힌다. <strong>① 화면을 여는 주소는 GET</strong> (<code>/posts</code>, <code>/posts/{id}</code>, <code>/posts/new</code>, <code>/posts/{id}/edit</code>), <strong>② 데이터를 바꾸는 주소는 POST 이고 끝나면 redirect</strong> 한다 (저장 → 읽기 화면, 지우기 → 목록).</p>
 <h2 id="7-2-컨트롤러">7-2. 컨트롤러</h2>
 <div class="file"><span>📄 board-ch07/src/main/java/com/example/board/post/PostController.java</span><a href="https://github.com/sinaboro/spring-boot-basics/blob/main/board-ch07/src/main/java/com/example/board/post/PostController.java" target="_blank">GitHub 에서 보기</a></div>
 
@@ -237,8 +239,9 @@ public class PostController {
 <p>글이 1000개라면 한 화면에 모두 보여 줄 수 없다. 10개씩 <strong>쪽(page)</strong> 으로 나눈다.</p>
 <ul>
 <li>컨트롤러의 <code>Pageable</code> 매개변수는 주소의 <code>?page=1&amp;size=10&amp;sort=id,desc</code> 를 받아 준다. 값이 없으면 <code>@PageableDefault</code> 의 값(10개씩, 번호 큰 것부터)을 쓴다.</li>
-<li>저장소에 <code>Pageable</code> 을 넘기면 SQL 에 <code>LIMIT</code>·<code>OFFSET</code>·<code>ORDER BY</code> 를 붙이고, 전체 개수를 세는 <code>count</code> 쿼리까지 실행해 <strong><code>Page</code></strong> 로 돌려준다.</li>
+<li>저장소에 <code>Pageable</code> 을 넘기면 SQL 에 "몇 개 건너뛰고(OFFSET) 몇 개만(LIMIT)" 과 <code>ORDER BY</code> 를 붙이고, 전체 개수를 세는 <code>count</code> 쿼리까지 실행해 <strong><code>Page</code></strong> 로 돌려준다. (PostgreSQL 로그에는 <code>offset ? rows fetch first ? rows only</code> 모양으로 찍힌다. LIMIT·OFFSET 과 같은 뜻이다)</li>
 </ul>
+<figure><a href="../images/fig_paging.png" target="_blank"><img src="../images/fig_paging.png" alt="주소의 page 가 Pageable → SQL(offset) → Page → 화면의 쪽 번호로 이어진다. 쪽 번호는 0 부터" loading="lazy"></a><figcaption>주소의 page 가 Pageable → SQL(offset) → Page → 화면의 쪽 번호로 이어진다. 쪽 번호는 0 부터</figcaption></figure>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -421,6 +424,7 @@ public class PostController {
 return &quot;redirect:/posts/&quot; + id;
 </code></pre>
 <p><code>fragments/layout.html</code> 의 <code>flash</code> 조각이 <code>${message}</code> 가 있을 때만 초록 띠를 그린다.</p>
+<figure><a href="../images/fig_flash.png" target="_blank"><img src="../images/fig_flash.png" alt="flash 값은 redirect 너머 다음 화면에 딱 한 번 전해지고, 새로고침하면 사라진다" loading="lazy"></a><figcaption>flash 값은 redirect 너머 다음 화면에 딱 한 번 전해지고, 새로고침하면 사라진다</figcaption></figure>
 <h2 id="7-7-연습용-데이터---commandlinerunner">7-7. 연습용 데이터 - CommandLineRunner</h2>
 <p>목록의 쪽 나누기를 보려면 글이 많아야 한다. <code>DataInitializer</code> 가 서버가 켜질 때 글이 하나도 없으면 23개를 넣는다.</p>
 <div class="file"><span>📄 board-ch07/src/main/java/com/example/board/DataInitializer.java</span><a href="https://github.com/sinaboro/spring-boot-basics/blob/main/board-ch07/src/main/java/com/example/board/DataInitializer.java" target="_blank">GitHub 에서 보기</a></div>

@@ -439,7 +439,8 @@ Hibernate: update jpa_lab.posts p1_0 set view_count=0
 Hibernate: select p1_0.id,p1_0.author_id,p1_0.content,p1_0.created_at,p1_0.title,p1_0.updated_at,p1_0.view_count from jpa_lab.posts p1_0 where p1_0.id=?
 ▶ 다시 찾은 조회수 = 0
 </code></pre>
-<p>여기서 함정이 하나 있다. 벌크 연산은 <strong>영속성 컨텍스트를 거치지 않고 DB 에 바로</strong> 간다. 그래서 이미 손에 들고 있던 <code>post</code> 객체는 여전히 <strong>옛 값 200</strong> 이다 (DB 는 0). 이대로 두면 화면에 틀린 값이 나가거나, 이 객체가 변경 감지로 200 을 다시 써 버릴 수도 있다.</p>
+<p>여기서 함정이 하나 있다. 벌크 연산은 <strong>영속성 컨텍스트를 거치지 않고 DB 에 바로</strong> 간다. 그래서 이미 손에 들고 있던 <code>post</code> 객체는 여전히 <strong>옛 값 200</strong> 이다 (DB 는 0). 이대로 두면 화면에 틀린 값이 나가거나, 이 객체의 다른 값을 고쳤을 때 변경 감지가 UPDATE 를 만들면서 옛 조회수 200 을 다시 써 버릴 수도 있다. (Hibernate 는 고칠 수 있는 열을 모두 UPDATE 하기 때문이다 - 2장)</p>
+<figure><a href="../images/fig_j_bulk.png" target="_blank"><img src="../images/fig_j_bulk.png" alt="벌크 UPDATE 는 DB 로 곧장 가고, 1차 캐시의 엔티티는 옛 값 그대로다. clearAutomatically 로 캐시를 비워 다시 읽게 한다" loading="lazy"></a><figcaption>벌크 UPDATE 는 DB 로 곧장 가고, 1차 캐시의 엔티티는 옛 값 그대로다. clearAutomatically 로 캐시를 비워 다시 읽게 한다</figcaption></figure>
 <p><code>clearAutomatically = true</code> 는 벌크 연산 뒤에 <strong>영속성 컨텍스트를 비운다.</strong> 그래서 다시 <code>findById</code> 하면 1차 캐시에 없으니 새로 SELECT 해서 0 을 얻는다. <strong>벌크 연산 뒤에는 들고 있던 엔티티를 믿지 말자.</strong></p>
 <blockquote class="note">
 <p><code>@Modifying</code> 을 빠뜨리면 "이것은 SELECT 가 아니다" 라는 오류(<code>Query executed via 'getResultList()' or 'getSingleResult()' must be a 'select' query</code>)가 난다. 그리고 벌크 연산은 트랜잭션 안에서 불러야 한다.</p>

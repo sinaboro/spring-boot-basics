@@ -224,7 +224,9 @@ footer{padding:40px 0 50px;color:var(--sub);font-size:14px;text-align:center}
 </tbody>
 </table></div>
 <h2 id="8-3-본-과정-게시판-서비스-다시-읽기">8-3. 본 과정 게시판 서비스 다시 읽기</h2>
-<p>본 과정 10장의 <code>PostService</code> 를 이 교안의 눈으로 다시 읽어 보자.</p>
+<p>본 과정 10장의 <code>PostService</code> 를 이 교안의 눈으로 다시 읽어 보자. 먼저 계층 그림에 이 교안에서 배운 것을 겹쳐 보면 이렇다.</p>
+<figure><a href="../images/fig_layers.png" target="_blank"><img src="../images/fig_layers.png" alt="본 과정 6장의 계층 - 컨트롤러는 DTO 만 주고받고(7장), 서비스 메서드 하나가 트랜잭션 하나(4장)이며, 그 안에서 엔티티를 바꾸면 변경 감지(3장), 저장소는 쿼리 메서드·@Query(5장)" loading="lazy"></a><figcaption>본 과정 6장의 계층 - 컨트롤러는 DTO 만 주고받고(7장), 서비스 메서드 하나가 트랜잭션 하나(4장)이며, 그 안에서 엔티티를 바꾸면 변경 감지(3장), 저장소는 쿼리 메서드·@Query(5장)</figcaption></figure>
+<figure><a href="../images/fig_j_dto_boundary.png" target="_blank"><img src="../images/fig_j_dto_boundary.png" alt="서비스 안(트랜잭션 안)에서 엔티티를 DTO 로 바꿔 내보낸다 - 규칙 10" loading="lazy"></a><figcaption>서비스 안(트랜잭션 안)에서 엔티티를 DTO 로 바꿔 내보낸다 - 규칙 10</figcaption></figure>
 <div class="file"><span>📄 board-ch10/src/main/java/com/example/board/post/PostService.java</span><a href="https://github.com/sinaboro/spring-boot-basics/blob/main/board-ch10/src/main/java/com/example/board/post/PostService.java" target="_blank">GitHub 에서 보기</a></div>
 
 <pre><code class="language-java">package com.example.board.post;

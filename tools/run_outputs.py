@@ -298,7 +298,7 @@ def group_tlab():
     # 실행 창의 오류 로그에서 "무엇이 틀렸나" 를 알려 주는 줄만 (예외 이름으로 시작하는 줄과 Caused by)
     err = [l for l in app.since(pos).split("\n")
            if l.startswith(("org.thymeleaf.exceptions", "Caused by", "org.springframework.expression",
-                            "java.lang.IllegalStateException"))]
+                            "java.lang.IllegalStateException")) and "org.attoparser" not in l]   # 위치만 다시 말하는 줄은 뺀다
     seen = []
     for l in err:
         if l not in seen:

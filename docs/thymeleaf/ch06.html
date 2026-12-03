@@ -393,6 +393,7 @@ public class BookController {
 <li>라디오 <code>format1</code> 에 <code>checked="checked"</code> - BookForm 의 기본값 <code>"종이책"</code> 과 같아서 골라져 있다.</li>
 <li><strong><code>&lt;input type="hidden" name="_tags" value="on"/&gt;</code></strong> 은 무엇일까? 체크 상자를 <strong>하나도 고르지 않으면</strong> 브라우저는 그 이름을 아예 보내지 않는다. 그러면 Spring 은 "안 고른 것" 인지 "그런 칸이 없었던 것" 인지 모른다. <code>_tags</code> 가 오면 "체크 상자가 있었는데 다 비었다" 로 알고 빈 목록(또는 false)을 넣어 준다. <code>th:field</code> 가 이것까지 챙겨 준다.</li>
 </ul>
+<figure><a href="../images/fig_t_checkbox.png" target="_blank"><img src="../images/fig_t_checkbox.png" alt="체크 상자를 고르면 tags 값이 오고, 하나도 고르지 않으면 _tags 만 온다 → Spring 이 빈 목록으로 알아듣는다" loading="lazy"></a><figcaption>체크 상자를 고르면 tags 값이 오고, 하나도 고르지 않으면 _tags 만 온다 → Spring 이 빈 목록으로 알아듣는다</figcaption></figure>
 <h3 id="선택-상자-체크-상자-라디오">선택 상자 · 체크 상자 · 라디오</h3>
 <pre><code class="language-html">&lt;select th:field=&quot;*{category}&quot;&gt;
     &lt;option value=&quot;&quot;&gt;-- 고르세요 --&lt;/option&gt;
